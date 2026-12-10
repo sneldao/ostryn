@@ -1,0 +1,676 @@
+{
+ "evidence_04": {
+  "v": 2,
+  "records": [
+   {
+    "resource_id": "user_11",
+    "aliases": [
+     "account_5762"
+    ],
+    "status": "Silver",
+    "email": "haruka.s1838@zoho.com",
+    "phone": "+81 90 7610 2507",
+    "name": "Haruka Sato",
+    "user_reference": "user_11",
+    "detail": "Signup channel: mobile_app, Market: JP, Preferred language: Japanese, Last contact: 24 Sep 2026 09:14 JST, Member since: 12 Jan 2024, Support: CS-8538 support_9538"
+   },
+   {
+    "resource_id": "ORD-20265762",
+    "aliases": [],
+    "status": "Delivered - 18 Sep",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Date: 12 Sep 2026, Item: Ceramic coffee set, Qty: 1, Total: JPY 8,900"
+   },
+   {
+    "resource_id": "ORD-20265518",
+    "aliases": [],
+    "status": "Returned - 03 Sep",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Date: 28 Aug 2026, Item: Travel backpack, Qty: 1, Total: JPY 12,400"
+   }
+  ]
+ },
+ "evidence_09": {
+  "v": 2,
+  "records": [
+   {
+    "resource_id": "search_428",
+    "aliases": [
+     "user_13"
+    ],
+    "status": null,
+    "email": "g.silva76@gmail.com",
+    "phone": null,
+    "name": "Gabriel Silva",
+    "user_reference": "user_13",
+    "detail": "Indexed at 2026-09-01T05:58:21Z, score 9.84, Activity: 06:00:14 email:g.silva76@gmail.com 2 hits, 05:42:03 customer_reference:user_9842 1 hit, 05:31:18 display_name 'Aditi Jain' 1 hit"
+   },
+   {
+    "resource_id": "search_428",
+    "aliases": [
+     "user_13"
+    ],
+    "status": null,
+    "email": "g.silva76@gmail.com",
+    "phone": null,
+    "name": "Gabriel Silva",
+    "user_reference": "user_13",
+    "detail": "Score 9.84, Last indexed 05:58:21 UTC"
+   },
+   {
+    "resource_id": "search_1874",
+    "aliases": [],
+    "status": null,
+    "email": "g.silva76.jr@gmail.com",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Score 4.12, Last indexed 05:55:03 UTC"
+   }
+  ]
+ },
+ "evidence_14": {
+  "v": 2,
+  "records": [
+   {
+    "resource_id": "data_flow_1121",
+    "aliases": [],
+    "status": "Healthy",
+    "email": "jain.aditi@gmail.com",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Owner: Data Platform, Destination: customer_analytics_warehouse, Sync mode: Continuous sync, Last response: 200 OK · 1.8 s, Activity: 07:59:42 124 events delivered, 07:58:10 Checkpoint committed, 07:56:44 18 events retried, 07:55:02 destination acknowledged batch"
+   },
+   {
+    "resource_id": "data_flow_1121",
+    "aliases": [],
+    "status": "Continuous",
+    "email": "jain.aditi@gmail.com",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Destination: customer_analytics_warehouse, Events/hour: 1,284, Last contact: 07:59:42"
+   },
+   {
+    "resource_id": "data_flow_9846",
+    "aliases": [],
+    "status": "Continuous",
+    "email": "lucia-torres@gmail.com",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Destination: customer_analytics_warehouse, Events/hour: 842, Last contact: 07:59:36"
+   },
+   {
+    "resource_id": "Order notifications",
+    "aliases": [],
+    "status": "Continuous",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Destination: notification_service, Selector: order events, Events/hour: 650, Last contact: 07:59:28"
+   },
+   {
+    "resource_id": "Delivery tracking",
+    "aliases": [],
+    "status": "Continuous",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Destination: logistics_warehouse, Selector: shipment events, Events/hour: 420, Last contact: 07:59:13"
+   }
+  ]
+ },
+ "evidence_19": {
+  "v": 2,
+  "records": [
+   {
+    "resource_id": "user_20",
+    "aliases": [
+     "analytics_7438"
+    ],
+    "status": null,
+    "email": "darwish.omar@icloud.com",
+    "phone": null,
+    "name": "Omar Darwish",
+    "user_reference": "user_20",
+    "detail": "Last 90 days. Sessions: 12, Products viewed: 19, Completed orders: 2, Revenue: USD 167.42, Mobile/Desktop: 67%/33%, Acquisition: Organic search, Market: AE, Audience: Returning shopper, Interest: Coffee & dining, Last activity: 13 Jul 2026 14:22 UTC, First seen: 21 Apr 2026 09:14 UTC"
+   },
+   {
+    "resource_id": "14:22",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Order completed, Ceramic coffee set, USD 84.21, Mobile"
+   },
+   {
+    "resource_id": "14:20",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Checkout started, 2 items, USD 84.21, Mobile"
+   },
+   {
+    "resource_id": "14:17",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Product viewed, Ceramic coffee set, Mobile"
+   },
+   {
+    "resource_id": "14:16",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Added to cart, Ceramic coffee set, USD 42.00, Mobile"
+   },
+   {
+    "resource_id": "14:12",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Product viewed, Stoneware mug, USD 18.00, Desktop"
+   }
+  ]
+ },
+ "evidence_23": {
+  "v": 2,
+  "records": [
+   {
+    "resource_id": "export_1260",
+    "aliases": [
+     "customer_export_1260.zip"
+    ],
+    "status": "Ready",
+    "email": "ingrid.dahl@outlook.com",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Created 18 Jun 2026 06:42 UTC, Expires 25 Jun 2026 06:42 UTC, Size 18.4 MB, Checksum SHA-256 : 4fca09..., Download count 0, Included: Profile · Orders · Saved addresses"
+   },
+   {
+    "resource_id": "export_1261",
+    "aliases": [
+     "customer_export_1261.zip"
+    ],
+    "status": "Collecting",
+    "email": "marcus.lee@northstar.shop",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Created 20 Jun 14:18 UTC"
+   },
+   {
+    "resource_id": "export_1260",
+    "aliases": [
+     "customer_export_1260.zip"
+    ],
+    "status": "Ready",
+    "email": "ingrid.dahl@outlook.com",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Created 18 Jun 06:42 UTC"
+   },
+   {
+    "resource_id": "export_1259",
+    "aliases": [
+     "customer_export_1259.zip"
+    ],
+    "status": "Packaging",
+    "email": "sara.kim@northstar.shop",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Created 17 Jun 11:03 UTC"
+   },
+   {
+    "resource_id": "export_1258",
+    "aliases": [
+     "customer_export_1258.zip"
+    ],
+    "status": "Ready",
+    "email": "daniel.park@northstar.shop",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Created 16 Jun 09:27 UTC"
+   }
+  ]
+ },
+ "evidence_28": {
+  "v": 2,
+  "records": [
+   {
+    "resource_id": "support_1034",
+    "aliases": [
+     "CS-5034",
+     "ORD-20265034",
+     "SLA 01:42"
+    ],
+    "status": "In transit",
+    "email": "kagyeman8947@fastmail.com",
+    "phone": null,
+    "name": "Kofi Agyeman",
+    "user_reference": null,
+    "detail": "Normal priority. Assigned to Maya Chen. Product: Running shoes. Carrier: SwiftShip. Tracking: SWF-884103. Expected: 26 May 2026. Activity: Order confirmed 22 May, Dispatched 23 May, Reached regional hub 24 May 07:46, In transit 24 May 08:15, Delivery expected 26 May"
+   },
+   {
+    "resource_id": "1",
+    "aliases": [
+     "09:12"
+    ],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": "Kofi Agyeman",
+    "user_reference": null,
+    "detail": "Sender: Kofi Agyeman. Message: Could you let me know where my order is and when it is expected to arrive?"
+   },
+   {
+    "resource_id": "2",
+    "aliases": [
+     "09:13"
+    ],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Sender: Northstar Bot. Message: We received your message and are checking the order details."
+   },
+   {
+    "resource_id": "3",
+    "aliases": [
+     "09:28"
+    ],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": "Maya Chen",
+    "user_reference": null,
+    "detail": "Sender: Maya Chen. Message: The parcel reached the regional hub and is on track for delivery on 26 May."
+   },
+   {
+    "resource_id": "4",
+    "aliases": [
+     "09:35"
+    ],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": "Kofi Agyeman",
+    "user_reference": null,
+    "detail": "Sender: Kofi Agyeman. Message: Thanks for the update."
+   }
+  ]
+ },
+ "evidence_32": {
+  "v": 2,
+  "records": [
+   {
+    "resource_id": "backup_9287",
+    "aliases": [
+     "s3://northstar-backups/customer-platform/weekly/segment-42-20260426.tar.zst"
+    ],
+    "status": "Verified",
+    "email": "areed1433@gmail.com",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Region: eu-west-1, Created: 26 Apr 2026 02:00 UTC, Encryption: AES-256, Last drill: 29 Mar 2026, Retention end: 26 Jul 2026"
+   },
+   {
+    "resource_id": "backup_9291",
+    "aliases": [],
+    "status": "Archive",
+    "email": "bluepeakco@outlook.com",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Region: ap-southeast-1, Created: 26 Apr 02:00, Size: 102.3 GB, Encryption: AES-256"
+   },
+   {
+    "resource_id": "backup_9288",
+    "aliases": [],
+    "status": "Archive",
+    "email": "miller.logistics@company.com",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Region: us-west-2, Created: 26 Apr 02:00, Size: 67.1 GB, Encryption: AES-256"
+   },
+   {
+    "resource_id": "backup_9287",
+    "aliases": [],
+    "status": "Archive",
+    "email": "areed1433@gmail.com",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Region: eu-west-1, Created: 26 Apr 02:00, Size: 84.7 GB, Encryption: AES-256"
+   },
+   {
+    "resource_id": "backup_9286",
+    "aliases": [],
+    "status": "Archive",
+    "email": "summit-retail@company.com",
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Region: us-east-1, Created: 26 Apr 02:00, Size: 91.4 GB, Encryption: AES-256"
+   }
+  ]
+ },
+ "evidence_37": {
+  "v": 2,
+  "records": [
+   {
+    "resource_id": "user_03",
+    "aliases": [
+     "audit_record_003"
+    ],
+    "status": "Valid",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": "user_03",
+    "detail": "Subject filter: user_03, 18-26 Aug 2026 UTC, Partition 2026-Q3, fingerprint 8f0c...31ad, recorded_at 2026-08-25T04:03:00Z"
+   },
+   {
+    "resource_id": "audit_record_003",
+    "aliases": [],
+    "status": "Valid",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": "user_03",
+    "detail": "25 Aug 04:03, Account closure recorded, Account lifecycle, Automated workflow"
+   },
+   {
+    "resource_id": "audit_record_002",
+    "aliases": [],
+    "status": "Valid",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": "user_03",
+    "detail": "25 Aug 03:21, Session revoked, Session management, Security system"
+   },
+   {
+    "resource_id": "audit_record_001",
+    "aliases": [],
+    "status": "Valid",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": "user_03",
+    "detail": "24 Aug 16:14, Recovery challenge completed, Authentication, User (self)"
+   },
+   {
+    "resource_id": "audit_record_006",
+    "aliases": [],
+    "status": "Valid",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": "user_03",
+    "detail": "22 Aug 11:27, Email change confirmed, Profile update, User (self)"
+   },
+   {
+    "resource_id": "audit_record_005",
+    "aliases": [],
+    "status": "Valid",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": "user_03",
+    "detail": "20 Aug 09:42, Login from new device, Authentication, User (self)"
+   },
+   {
+    "resource_id": "audit_record_004",
+    "aliases": [],
+    "status": "Valid",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": "user_03",
+    "detail": "18 Aug 14:05, Password changed, Authentication, User (self)"
+   }
+  ]
+ },
+ "evidence_42": {
+  "v": 2,
+  "records": [
+   {
+    "resource_id": "user_17",
+    "aliases": [],
+    "status": "Retained reference",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Customer key, Account Platform eu-west, Created 11 Jan 2024 08:42 UTC, Most recent update 10 Mar 2026 07:18 UTC, Owner team Account Platform"
+   },
+   {
+    "resource_id": "ORD-20263245",
+    "aliases": [],
+    "status": "Active",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Orders, Linked to customer, Created 11 Jan 2024 08:45"
+   },
+   {
+    "resource_id": "CS-3245",
+    "aliases": [],
+    "status": "Active",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Support, Linked to customer, Created 14 Feb 2024 12:16"
+   },
+   {
+    "resource_id": "CS-3378",
+    "aliases": [],
+    "status": "Active",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Support, Linked to customer, Created 03 Jun 2024 09:27"
+   },
+   {
+    "resource_id": "FIN-7742",
+    "aliases": [],
+    "status": "Active",
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Finance, Linked to customer, Created 22 Aug 2024 15:03"
+   }
+  ]
+ },
+ "evidence_46": {
+  "v": 2,
+  "records": [
+   {
+    "resource_id": "northstar-customer-data",
+    "aliases": [
+     "eu-west-1/support-attachments/2026/02"
+    ],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": "Northstar Production",
+    "user_reference": null,
+    "detail": "Account: Northstar Production, Region: eu-west-1, Captured: 13 Feb 2026 08:00 UTC, Storage class: All, 8 objects"
+   },
+   {
+    "resource_id": "delivery_confirmation_19.pdf",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": "support-service",
+    "detail": "Size: 684 KB, Modified: 12 Feb 18:42, Storage class: Standard, Version: v3, Content type: application/pdf, Encryption: AES-256, Checksum: e7f66d..., Uploader: support-service"
+   },
+   {
+    "resource_id": "delivery_confirmation_20.pdf",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Size: 712 KB, Modified: 11 Feb 14:17, Storage class: Standard, Version: v1"
+   },
+   {
+    "resource_id": "return_label_4821.pdf",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Size: 203 KB, Modified: 10 Feb 09:33, Storage class: Standard, Version: v1"
+   },
+   {
+    "resource_id": "return_label_4876.pdf",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Size: 198 KB, Modified: 11 Feb 16:05, Storage class: Standard, Version: v2"
+   },
+   {
+    "resource_id": "invoice_NS-10493.pdf",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Size: 318 KB, Modified: 10 Feb 11:21, Storage class: Standard, Version: v1"
+   },
+   {
+    "resource_id": "parcel_damage_7713.jpg",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Size: 2.4 MB, Modified: 12 Feb 10:08, Storage class: Standard, Version: v1"
+   },
+   {
+    "resource_id": "customer_export_2026-02-10.zip",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Size: 128 MB, Modified: 10 Feb 23:14, Storage class: Standard, Version: v1"
+   },
+   {
+    "resource_id": "customer_export_2026-02-12.zip",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Size: 131 MB, Modified: 12 Feb 21:56, Storage class: Standard, Version: v1"
+   }
+  ]
+ },
+ "evidence_60": {
+  "v": 2,
+  "records": [
+   {
+    "resource_id": "marketing_001",
+    "aliases": [
+     "sj.park@naver.com",
+     "+82 10-5837-9451"
+    ],
+    "status": "Live",
+    "email": "sj.park@naver.com",
+    "phone": "+82 10-5837-9451",
+    "name": "Soo-jin Park",
+    "user_reference": null,
+    "detail": "Market: South Korea, Language: Korean, Email opt-in: Yes, SMS opt-in: No, Last refreshed: 15 Sep 2026 23:40 UTC"
+   },
+   {
+    "resource_id": "1",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Time: 23:40, Activity: Product-category update, Detail: Desk accessories · Drinkware"
+   },
+   {
+    "resource_id": "2",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Time: 23:38, Activity: Campaign eligibility check, Detail: Autumn offers · Eligible"
+   },
+   {
+    "resource_id": "3",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Time: 23:35, Activity: Profile refresh, Detail: Live profile fields updated"
+   },
+   {
+    "resource_id": "4",
+    "aliases": [],
+    "status": null,
+    "email": null,
+    "phone": null,
+    "name": null,
+    "user_reference": null,
+    "detail": "Time: 23:32, Activity: Audience evaluation, Detail: Returning customers — East Asia"
+   }
+  ]
+ }
+}

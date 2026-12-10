@@ -21,9 +21,10 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from datasource import src
 
@@ -205,6 +206,7 @@ def _parse_sql(text: str, fid: str, avail: str) -> list[Obs]:
         )
         if "account_service" in SQL_COVERAGE[fid][1] or prof_tables:
             PROFILES_COVERAGE[fid] = (cap, non_empty)
+    con.close()
     return out
 
 

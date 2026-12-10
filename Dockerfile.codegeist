@@ -1,0 +1,17 @@
+FROM python:3.13-slim
+
+WORKDIR /app
+
+COPY requirements-codegeist.txt ./
+RUN pip install --no-cache-dir -r requirements-codegeist.txt
+
+COPY code ./code
+COPY service ./service
+COPY dataset ./dataset
+COPY fixtures ./fixtures
+
+ENV PYTHONUNBUFFERED=1
+ENV OSTRYN_REQUIRE_AUTH=true
+EXPOSE 8080
+
+CMD ["sh", "-c", "uvicorn service.main:app --host 0.0.0.0 --port ${PORT:-8080}"]

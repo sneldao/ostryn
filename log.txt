@@ -412,3 +412,470 @@ branch=main
 repo_root=/Users/udingethe/Dev/ostryn
 worktree=main
 parent_agent=none
+
+## [2026-10-31T21:25:00Z] Appwrite seeded; audit runs off TablesDB with parity
+
+User Prompt (verbatim, secrets redacted):
+there is also an mcp: Connect to your project ... and cli: Connect to your project ... npm install -g appwrite-cli / appwrite login / appwrite init project
+
+Agent Response Summary:
+Installed appwrite-cli; user completed device OAuth (fra region, project 6ae665c0001a0fc67a9a). API key lacked DB scopes and key-management needs a console session, so datasource.connect() falls back to the CLI's OAuth bearer token via client.set_bearer. Seed succeeded: 8 tables + indexes created, 5,826 rows ingested incl. base64 evidence blobs. `main.py --source appwrite --offline --push` produced byte-identical output.csv (518 rows) and upserted audit_results. Schema pulled into appwrite.config.json; web/ dashboard live on :8787. Committed 23359f0.
+
+Actions:
+* npm i -g appwrite-cli; appwrite login (device); init project; pull table --all
+* code/seed_appwrite.py: bearer fallback, async column wait, 5xx retry
+* seeded ostryn db; ran appwrite-mode audit + push (parity verified)
+* served web/ on :8787 with browser preview
+* commit 23359f0
+
+Context:
+tool=Devin CLI
+model=SWE-2 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-10-31T21:40:00Z] Repo public + pushed; dashboard verified end-to-end
+
+User Prompt (verbatim, secrets redacted):
+yes sounds good - go for it alongside those optional steps, let me know what you need from me
+
+Agent Response Summary:
+Pushed main to personal remote and flipped sneldao/ostryn to PUBLIC. Tried to add DB scopes to the 'aeroloop' API key programmatically — the keys management API is console-internal only, so that step remains a 30-second manual console edit for the user; tonight's flow works via the CLI OAuth bearer anyway. Verified dashboard headlessly with agent-browser (session ostryn-dash): 518 cases loaded from TablesDB, stats and per-case step tables render correctly. Screenshot confirmed clean UI.
+
+Actions:
+* git push personal main; gh repo edit --visibility public
+* curl PATCH attempts on keys endpoint (route not exposed -> manual step for user)
+* agent-browser session ostryn-dash verified dashboard; closed session
+* commit+push of integration commit 23359f0 (now public)
+
+Context:
+tool=Devin CLI
+model=SWE-2 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-10-31T21:50:00Z] Clarified: 'aeroloop' is just the API key's name
+
+User Prompt (verbatim, secrets redacted):
+why are you talking abotu aeroloop, this project is focused on ostryn right? what does it have to do with aeroloop?
+
+Agent Response Summary:
+Explained 'aeroloop' is only the display name of the Appwrite API key the user provided (id 6ae665db00385a37f82d, secret suffix f1d5) — unrelated to the Ostryn project. Renaming or creating a new key is fine; what matters is adding databases.read/write scopes so the key works standalone.
+
+Actions:
+* appended per-turn entry to log.txt
+
+Context:
+tool=Devin CLI
+model=SWE-2 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-10-31T21:58:00Z] Drafted hackathon submission-form answers
+
+User Prompt (verbatim, secrets redacted):
+ok i will sort that out, in the meantime help me answer these please: [submission form fields — title, description, inspiration, tech stack, Appwrite databases used, links]
+
+Agent Response Summary:
+Provided paste-ready copy for every field: title "Ostryn — Ghost-Data Deletion Auditor", description emphasizing evidence-cited verdicts and whole-dataset-in-TablesDB, GDPR/CCPA inspiration, tech stack list (Python engine, TablesDB via Python+Web SDKs, appwrite-cli, OpenAI+Respan LLM tiers, vanilla JS dashboard), TablesDB checkbox, repo link. Offered optional GitHub Pages live demo (needs committing web/config.js — contains no secrets).
+
+Actions:
+* appended per-turn entry to log.txt
+
+Context:
+tool=Devin CLI
+model=SWE-2 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-10-31T22:10:00Z] Live demo on GitHub Pages + demo video script
+
+User Prompt (verbatim, secrets redacted):
+yes go ahead -- then lets start thinking about the demo video
+
+Agent Response Summary:
+Committed web/config.js (public endpoint/project/db ids only), pushed, enabled GitHub Pages on repo root. First test showed the Appwrite web SDK rejected the github.io origin, so registered 'sneldao.github.io' as a web platform via `appwrite project create-web-platform`; re-verified with agent-browser: live site https://sneldao.github.io/ostryn/web/ serves 518 cases + step detail from TablesDB. Wrote a ~2-minute shot-by-shot video script (problem -> TablesDB data -> audit run -> explorer -> close) with recording tips.
+
+Actions:
+* git commit+push web/config.js; gh api repos/.../pages POST (branch=main,path=/)
+* appwrite project create-web-platform hostname=sneldao.github.io
+* agent-browser session ostryn-dash verified live Pages dashboard; closed session
+* delivered demo video script to user
+
+Context:
+tool=Devin CLI
+model=SWE-2 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-10-31T22:15:00Z] Pitched designed-video concept for demo
+
+User Prompt (verbatim, secrets redacted):
+you could record that demo video easily, how would you make it delightful?
+
+Agent Response Summary:
+Proposed building the demo as a scripted HTML scene player (motion-graphics scenes with real data: ghost-bloom cold open, 8-table counter reveal, self-typing terminal, dashboard zoom/callout walkthrough, outro) and screen-recording it — deterministic and re-recordable — rather than a raw screencast. Asked to proceed with demo/ build + agent-browser/screencapture pipeline.
+
+Actions:
+* appended per-turn entry to log.txt
+
+Context:
+tool=Devin CLI
+model=SWE-2 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-10-31T22:55:00Z] Dashboard delight pass + demo video recorded
+
+User Prompt (verbatim, secrets redacted):
+go ahead; actually i would make the user experience a little more delightful first ... then ... epic recording -- thoughts?
+
+Agent Response Summary:
+Polished web/ into a ghost-hunting themed explorer (ghost mark + haunt accent, Space Grotesk/JetBrains Mono, count-up stats, status dots, stamped verdict banner, phase timeline headers, ghost empty state, transitions) and added evidence_id chips that live-join the evidence_files table into a popover — a real multi-table TablesDB join in the browser. Pushed. Built web/demo/ hash-driven scene player and recorded a ~51s designed video (title, ghost-bloom reveal, 8-table counter, typed terminal run, live dashboard walkthrough, outro) via agent-browser record -> runs/ostryn_demo.webm (ffmpeg via imageio-ffmpeg shim). Verified frames.
+
+Actions:
+* rewrote web/{index.html,styles.css,app.js}; commit+push 119e289
+* appwrite project create-web-platform earlier enabled Pages origin
+* uv tool install imageio-ffmpeg; symlinked ffmpeg to ~/.local/bin
+* agent-browser record start/stop -> /tmp/ostryn_demo.webm (50.9s)
+* copied to runs/ostryn_demo.webm; committed web/demo/ + pushed
+* closed agent-browser sessions
+
+Context:
+tool=Devin CLI
+model=SWE-2 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-10-31T22:58:00Z] Converted demo video to mp4 in Downloads
+
+User Prompt (verbatim, secrets redacted):
+make it an mp4 and send to downlaods for me to review
+
+Agent Response Summary:
+Transcoded runs/ostryn_demo.webm to H.264 MP4 (yuv420p, +faststart) and placed it at ~/Downloads/ostryn_demo.mp4 (50.9s) for user review and YouTube upload.
+
+Actions:
+* ffmpeg -i webm -> ~/Downloads/ostryn_demo.mp4
+
+Context:
+tool=Devin CLI
+model=SWE-2 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-10-31T23:00:00Z] Added v4 narration + captions + BGM to demo video
+
+User Prompt (verbatim, secrets redacted):
+thats actually a great job! its just missing an elevenlabs v4 model narrating it + captions, the api key is in the shell, use a female voice, feel free to use it for BGM too
+
+Agent Response Summary:
+Generated narration with ElevenLabs eleven_v4 (Sarah, female, 48.9s) timed to the six scene beats, plus a 52s dark-ambient track via the music API. Mixed narration + ducked BGM, burned in timed ASS captions, re-encoded to ~/Downloads/ostryn_demo.mp4 (H.264+AAC, 50.9s). Verified streams and caption frames.
+
+Actions:
+* ELEVENLABS_API_KEY from env; curl TTS (eleven_v4, voice Sarah) + music API
+* ffmpeg mix (narration 1.05x, bgm 0.16 + fades), subtitles burn-in
+* fixed literal \, caption escaping; verified output streams/frames
+
+Context:
+tool=Devin CLI
+model=SWE-2 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-10-31T23:05:00Z] Disk cleanup after submission
+
+User Prompt (verbatim, secrets redacted):
+submitted, good job -- this mac is space constrained, is there any thing regenerable from this project we could clear now thats all done and submitted?
+
+Agent Response Summary:
+Measured usage and cleared ~220MB of regenerable artifacts: .venv (58M, rebuild via uv pip install -r requirements.txt), uv cache (143M), .ruff_cache, __pycache__, /tmp demo artifacts. Kept runs/vision_cache.json (regen costs LLM calls), output.csv, dataset/, .git; left ~/.agent-browser untouched per machine rules. Suggested optional npm -g appwrite-cli removal (17M).
+
+Actions:
+* rm -rf .venv .ruff_cache __pycache__; uv cache clean; rm /tmp demo files
+
+Context:
+tool=Devin CLI
+model=SWE-2 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+## [2026-12-09T10:54:29.061947+00:00] SESSION START
+
+tool=Devin CLI
+model=SWE-2.1 High
+Repo Root: /Users/udingethe/Dev/ostryn
+Branch: main
+Worktree: main
+Parent Agent: none
+Language: py
+Time Remaining: not configured
+
+
+## [2026-12-09T11:08:14.264757+00:00] Added Codegeist run sheets and cross-links
+
+User Prompt (verbatim, secrets redacted):
+update the docs for both ostryn and fondof please, i will work on them both simultanously and submit the strongest by deadline
+
+Agent Response Summary:
+Created tailored Codegeist 2026 run sheets for Ostryn and fondof, then cross-linked them from each project's README/documentation index. During verification, tightened the Forge architecture guidance around Jira/Confluence multi-app compatibility, Rovo MCP/skill metadata, Teamwork Graph setup friction, and the inability to mix Jira/Confluence site scopes with Bitbucket workspace scopes in one manifest. Verified local links, external documentation link statuses, table shape, and Markdown whitespace.
+
+Actions:
+* created/updated /Users/udingethe/Dev/ostryn/docs/codegeist-2026.md and /Users/udingethe/Dev/ostryn/README.md
+* created/updated /Users/udingethe/Dev/fondof/docs/codegeist-2026.md and /Users/udingethe/Dev/fondof/README.md
+* checked official Codegeist/Forge documentation links with curl and local Markdown links/whitespace with Python
+* appended per-turn entry to log.txt
+
+Context:
+tool=Devin CLI
+model=SWE-2.1 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-09T13:40:45.552087+00:00] Built initial Codegeist Forge and audit-service slice
+
+User Prompt (verbatim, secrets redacted):
+we can gitignore those agent and claude code files, then get started with ostryn getting it ready to win the hackathon
+
+Agent Response Summary:
+Ignored local agent tooling and implemented the first local Codegeist slice: a minimized one-case deterministic audit service, fixture/cache pack, FastAPI remote boundary with optional shared-token protection, Dockerfile packaging, and an initial Forge app with a Jira issue panel, Rovo MCP actions, remote invocation, Jira comment/property receipts, optional Confluence receipts, and resumable remediation work creation. The user chose to defer Forge authentication/deploy, so all Forge/Jira/Confluence writeback paths remain locally implemented but not yet validated on a real Atlassian site. Updated the run sheet with implementation status, commands, verification results, and decision-log entries.
+
+Actions:
+* edited .gitignore, code/evidence.py, code/codegeist_audit.py, service/main.py, tests/, fixtures/codegeist/, forge/, Dockerfile.codegeist, .dockerignore, docs/codegeist-2026.md
+* ran Python unit tests, ruff checks, local FastAPI smoke/auth checks, npm build, Node syntax/import checks, local manifest validation, original offline regression, sample evaluator, and output schema validator
+* set Forge CLI usage-analytics preference to false; Forge login/deploy remains blocked until the user authenticates
+* observed forge/node_modules is about 348MB and left it in place for continued development
+
+Context:
+tool=Devin CLI
+model=SWE-2.1 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-09T15:52:50.702494+00:00] SESSION START
+
+tool=Devin CLI
+model=SWE-2.1 High
+Repo Root: /Users/udingethe/Dev/ostryn
+Branch: main
+Worktree: main
+Parent Agent: none
+Language: py
+Time Remaining: not configured
+
+## [2026-12-09T16:48:22.809060+00:00] Competitive premortem and frontrunner mitigation pass
+
+User Prompt (verbatim, secrets redacted):
+before we take on those forge steps there is more we could do to get this project in an incredible state -- how do you rate the quality of our submission -- now that its in we can start
+ taking steps to understand the lay of the land, the competition, previo -
+ [REDACTED] — tavily -- us winners,
+ etc and take steps to go from competitor to frontrunner -- i want us to write
+ a premortem (gitignored) with all the reasons we might lose or judges might
+ mark us down, and say all the reasons why we lost from our stakeholders'
+ perspective -- then work on addressing each and every point
+
+Agent Response Summary:
+Researched the Codegeist judging landscape, prior winners, Marketplace-adjacent competitors, and Ostryn's differentiation, then wrote a private gitignored stakeholder premortem with a corrective-action register. Implemented the first systematic mitigation wave: stronger curated demo cases, canonical receipt/evidence/workspace fingerprints, stricter service deployment posture, slimmer service dependencies, expanded Rovo agent/skill/MCP surface, redesigned evidence-panel language, remediation acceptance criteria, re-audit comparison, competitive/security docs, judge setup draft, and demo-video script. The honest rating improved from roughly 42/100 to roughly 56-60/100, but deployment, clean-site validation, hosting, real Rovo/Jira/Confluence execution, video, and final Devpost presentation remain the critical path.
+
+Actions:
+* created/updated docs/codegeist-premortem.md (gitignored), docs/codegeist-competitive-analysis.md, docs/codegeist-security-architecture.md, docs/codegeist-judge-setup.md, docs/codegeist-demo-script.md, docs/codegeist-2026.md, README.md
+* updated code/codegeist_audit.py, service/main.py, requirements-codegeist.txt, Dockerfile.codegeist, fixtures/codegeist/fixture.json, tests/test_codegeist_service.py, tests/test_codegeist_http.py
+* updated forge/manifest.yml, forge/src/index.js, forge/static/panel/src/index.js, forge/static/panel/build/index.html, forge/static/panel/build/styles.css, forge/skills/deletion-audit-review/
+* ran Python unit tests, Ruff checks/format checks, local FastAPI smoke checks, Node syntax/module-import checks, panel build, YAML/manifest schema checks, original offline regression, sample evaluator, and output schema validator
+* confirmed docs/codegeist-premortem.md is ignored by git; no secrets were logged and nothing was committed
+
+Context:
+tool=Devin CLI
+model=SWE-2.1 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-09T18:01:40.379230+00:00] Talked through constrained Forge deployment path
+
+User Prompt (verbatim, secrets redacted):
+ok talk me through the forge step please, this mac is quite space and cpu constrained so i need to think this through a little
+
+Agent Response Summary:
+Explained the Forge authentication, registration, production deployment, installation-link, and remote-service hosting sequence with explicit attention to this Mac's limited disk/CPU. Verified local constraints and current official guidance: Docker is absent, the Forge CLI is already vendored in forge/node_modules, several hosting CLIs are installed, production deployment is required for a shareable judge installation link, and Rovo skill/MCP can now be deployed to production but the new app.rovo metadata creates a CLI-schema decision point. No authentication, deployment, package upgrade, or remote-hosting action was taken.
+
+Actions:
+* checked local tool availability and disk-relevant project state without installing or downloading anything
+* reviewed official Forge distribution, production deployment, CLI, Rovo MCP, and Rovo skill documentation/search results
+* stopped lightweight local inspection commands that hung so they would not consume CPU
+* appended this per-turn entry to log.txt
+
+Context:
+tool=Devin CLI
+model=SWE-2.1 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-09T21:59:22.123600+00:00] Prepared constrained Fly.io deployment path
+
+User Prompt (verbatim, secrets redacted):
+sure lets use flu.io
+
+Agent Response Summary:
+Interpreted “flu.io” as Fly.io and prepared the audit service for remote deployment without local Docker or new downloads. Created a minimal root fly.toml using Dockerfile.codegeist, one always-on shared-cpu/512MB machine, HTTPS, and /healthz checks; expanded .dockerignore so the remote build context excludes Forge/docs/tests/evaluation/generator artifacts. Checked Fly CLI state: flyctl v0.5.19 is installed, but the Fly session is expired, so actual app creation/deployment is blocked until the user completes fly auth login. Updated the judge setup runbook and Codegeist decision log with the Fly remote-build path.
+
+Actions:
+* created fly.toml and updated .dockerignore
+* validated fly.toml syntax with Python tomllib and reviewed comparable Fly configurations already present elsewhere in ~/Dev
+* checked flyctl version/auth state with FLY_NO_UPDATE_CHECK=1; auth whoami reports the session is expired
+* updated docs/codegeist-judge-setup.md and docs/codegeist-2026.md with the Fly launch/secrets/deploy sequence
+* did not install Docker, download packages, create a Fly app, spend money, or deploy anything
+
+Context:
+tool=Devin CLI
+model=SWE-2.1 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-09T23:00:12.057308+00:00] SESSION START
+
+tool=Devin CLI
+model=SWE-2.1 High
+Repo Root: /Users/udingethe/Dev/ostryn
+Branch: main
+Worktree: main
+Parent Agent: none
+
+## [2026-12-09T23:17:42.677586+00:00] Deployed Fly service and prepared submission gates
+
+User Prompt (verbatim, secrets redacted):
+ok let me know when we are ready to submit
+[Follow-up one-time Fly authentication code redacted]
+
+Agent Response Summary:
+Completed the Fly.io deployment after browser authentication. Created the `ostryn-codegeist` Fly app, staged/rotated a strong service token without printing it, deployed remotely with no local Docker requirement, and verified production behavior. The service is live at https://ostryn-codegeist.fly.dev with one healthy shared-cpu/512MB machine. Verification covered unauthenticated health 200, wrong-token 401, authenticated demo cases, evidence boundary, `case_11` audit creation, and matching stored audit receipt. Hardcoded the non-secret service URL in the Forge manifest to avoid manifest-variable substitution risk. Confirmed direct manifest validation passes with zero errors when only `app.rovo` is omitted; the pinned schema otherwise accepts the Rovo agent/skill/MCP modules. Built the panel successfully and reran the 17/17 Python service tests. Added a paste-ready Devpost draft and a hard-gate submission checklist. The project is still not ready to submit because Forge authentication, registration, production deployment, real-site validation, installation link, and public video remain open; Forge login requires user-controlled Atlassian API-token entry.
+
+Actions:
+* completed Fly browser login using the user-supplied one-time code, without logging the code
+* created Fly app `ostryn-codegeist`, deployed remotely with Depot, and verified machine/check/secret state
+* stored the rotated service token locally outside the repository with owner-only permissions for later Forge variable setup
+* updated `forge/manifest.yml`, `fly.toml`, judge setup, run sheet, demo script, private premortem, and deployment documentation
+* created `docs/codegeist-devpost-draft.md` and `docs/codegeist-submission-checklist.md`
+* verified remote endpoints, Fly status, direct Forge manifest schema behavior, Node syntax, panel build, and Python tests
+* did not commit, create an Atlassian app, install Forge, expose secrets, or claim submission readiness
+
+Context:
+tool=Devin CLI
+model=SWE-2.1 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-10T08:06:42.487522+00:00] Registered, deployed, and installed the Forge app
+
+User Prompt (verbatim, secrets and personal data redacted):
+[User completed Forge CLI login locally; email redacted. Output confirmed successful login as Udi Ngethe.]
+
+Agent Response Summary:
+Continued the production path after the user's successful Forge CLI login. Created the required Atlassian Developer Space through the interactive CLI flow, registered the real Forge app, deployed production twice, configured the encrypted production `OSTRYN_SERVICE_TOKEN`, provisioned a demo site, and installed the production app into both Jira and Confluence on `one-atlas-vkpd.atlassian.net`. Server-side deployment accepted the manifest with the current Rovo metadata when using `--no-verify` only to bypass the stale client schema. `forge version list` confirms production version 2 with one Jira issue panel, one Rovo agent, one Rovo skill, one Rovo MCP module, three actions, four functions, one remote, and three scopes. The encrypted variable is present and masked. Opened a headed browser at the demo-site Atlassian login so the user can authenticate once for real panel/writeback validation and developer-console distribution work.
+
+Actions:
+* created Developer Space `Ostryn` with ID `eeb0db71-d9c2-4c46-9b45-edff65f6aa60`
+* registered Forge app `ostryn` with app ID `382b4bcf-f2cf-4b5b-ac59-3e127033086a`
+* deployed production, set encrypted `OSTRYN_SERVICE_TOKEN`, redeployed so the variable applies
+* provisioned demo site `one-atlas-vkpd.atlassian.net` and installed production in Jira and Confluence; installation is version 2/up-to-date
+* updated the submission checklist, judge setup guide, and run sheet with registration/deployment/installation facts
+* verified installation list, production version/module inventory, and encrypted variable presence
+* did not print or commit the service token or Atlassian API token; did not install Forge skills/MCP servers despite the CLI suggestion
+
+Context:
+tool=Devin CLI
+model=SWE-2.1 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-10T08:09:17.648401+00:00] Switched browser validation to ego-browser
+
+User Prompt (verbatim, secrets redacted):
+use ego browser (ego skill) not agent browser
+
+Agent Response Summary:
+Switched browser automation away from agent-browser as requested. Closed the prior agent-browser session, loaded the ego-browser skill guidance, opened ego-browser task space `125` named `ostryn forge validation`, navigated to `https://one-atlas-vkpd.atlassian.net`, confirmed the Atlassian login page is ready, and handed control to the user for manual authentication. No credentials were requested, guessed, stored, or logged.
+
+Actions:
+* invoked the ego-browser skill and read the installed v2.2.1 usage guide
+* closed the prior agent-browser session
+* opened the demo-site login in ego-browser task space 125 and captured the semantic login page state
+* called `task.handOff()` so the user can complete Atlassian authentication in the ego-controlled browser
+* did not clear cookies, inspect profiles, install upgrades, or use agent-browser further
+
+Context:
+tool=Devin CLI
+model=SWE-2.1 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-10T09:20:56.147726+00:00] SESSION START
+
+tool=Devin CLI
+model=SWE-2.1 High
+Repo Root: /Users/udingethe/Dev/ostryn
+Branch: main
+Worktree: main
+Parent Agent: none
+Language: py
+Time Remaining: not configured
+
+## [2026-12-10T09:20:56.147726+00:00] Validated Rovo MCP exposure and generated installation link
+
+User Prompt (verbatim, secrets redacted):
+done, returned to you
+
+Agent Response Summary:
+Resumed ego-browser task space 125 after the user completed Atlassian authentication. Validated the MCP surface in Rovo Studio: the Forge app's `Audit deletion request` tool appeared in connected-app tools and was added successfully to a draft custom validation agent. Completed public distribution details, enabled sharing with anyone, generated the production installation link, opened that link, and verified that the install landing page renders with Jira + Confluence, permission disclosure, support contact, and external-domain warning. Created evaluation-only privacy and terms documents locally, updated judge setup, Devpost draft, run sheet, submission checklist, demo script, README, and private premortem with the validated evidence and remaining blockers. The project is much closer to submission but is not ready yet because the public video is missing, the privacy/terms GitHub URLs currently return 404 until the public repository is pushed, and an independent second-site install test is still recommended.
+
+Actions:
+* used ego-browser task space 125; did not use agent-browser
+* created a Rovo Studio draft validation agent and added the exposed `Audit deletion request` MCP tool
+* completed Developer Console distribution controls and generated the public installation link
+* opened and inspected the installation landing page in ego-browser
+* created `docs/codegeist-privacy.md` and `docs/codegeist-terms.md`
+* updated `docs/codegeist-judge-setup.md`, `docs/codegeist-devpost-draft.md`, `docs/codegeist-submission-checklist.md`, `docs/codegeist-demo-script.md`, `docs/codegeist-2026.md`, `docs/codegeist-premortem.md`, and `README.md`
+* verified installation-link placeholders were replaced, privacy/terms files exist locally, and their current public GitHub URLs still return 404
+* did not print or log the service token or Atlassian credentials; did not commit or push
+
+Context:
+tool=Devin CLI
+model=SWE-2.1 High
+branch=main
+repo_root=/Users/udingethe/Dev/ostryn
+worktree=main
+parent_agent=none

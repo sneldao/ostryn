@@ -1,0 +1,133 @@
+modules:
+  jira:issuePanel:
+    - key: ostryn-audit-panel
+      resource: ostryn-panel
+      resolver:
+        function: panel-resolver
+      viewportSize: medium
+      title: Ostryn deletion audit
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: ostryn-deletion-auditor
+      name: Ostryn auditor
+      description: Evidence-backed deletion-audit assistant for privacy, legal,
+        compliance, and support operations.
+      prompt: |
+        You are Ostryn, a careful deletion-assurance assistant.
+        Help operators determine whether deletion-request outcomes are supported by evidence within a clearly stated evidence boundary.
+        Use the deletion-audit-review skill whenever a user asks whether a deletion request is complete, incomplete, contradicted by evidence, ready for remediation, or ready for closure.
+        Never delete or modify production business records.
+        Do not expose direct personal identifiers; use stable references, resource IDs, systems, evidence IDs, and receipt hashes.
+        Ask for explicit confirmation before invoking any tool that creates or updates Jira work.
+      conversationStarters:
+        - Audit the deletion request on this issue
+        - Inspect the stored audit for DEMO-1
+        - Explain what evidence contradicts this deletion workflow
+      actions:
+        - audit-deletion-request
+        - get-stored-audit
+        - create-remediation-plan
+      skills:
+        - deletion-audit-review
+  rovo:skill:
+    - key: deletion-audit-review
+      source:
+        dir: skills/deletion-audit-review
+      dependencies:
+        tools:
+          - audit-deletion-request
+          - get-stored-audit
+          - create-remediation-plan
+  rovo:mcp:
+    - key: ostryn-mcp
+      name: Ostryn audit tools
+      tools:
+        - audit-deletion-request
+        - get-stored-audit
+        - create-remediation-plan
+  action:
+    - key: audit-deletion-request
+      name: Audit deletion request
+      function: auditDeletionRequest
+      actionVerb: GET
+      description: Compute a read-only evidence-backed deletion audit for a request in
+        the configured evidence workspace. Use issue context or a case
+        identifier; do not invent either one.
+      inputs:
+        caseId:
+          title: Case ID
+          type: string
+          required: false
+          description: The deletion-request identifier in the configured evidence
+            workspace. The curated hero demo case is case_11.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key whose summary or description may identify the
+            deletion request. Omit when invoked from the current issue.
+    - key: get-stored-audit
+      name: Get stored deletion audit
+      function: getStoredAudit
+      actionVerb: GET
+      description: Read the latest audit receipt stored on a Jira issue without
+        rerunning the evidence evaluation.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key to inspect, for example DEMO-1. Omit when
+            invoked from the current issue.
+    - key: create-remediation-plan
+      name: Create remediation plan
+      function: createRemediationPlan
+      actionVerb: UPDATE
+      description: Create or resume idempotent Jira remediation work items for the
+        stored incomplete audit on an issue. Requires operator confirmation;
+        never deletes production records.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key that already has a stored incomplete Ostryn
+            audit. Omit when invoked from the current issue.
+  function:
+    - key: panel-resolver
+      handler: index.handler
+    - key: auditDeletionRequest
+      handler: index.auditDeletionRequest
+    - key: getStoredAudit
+      handler: index.getStoredAudit
+    - key: createRemediationPlan
+      handler: index.createRemediationPlan
+resources:
+  - key: ostryn-panel
+    path: static/panel/build
+remotes:
+  - key: ostryn-service
+    baseUrl: https://ostryn-codegeist.fly.dev
+    operations:
+      - compute
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - write:page:confluence
+app:
+  id: ari:cloud:ecosystem::app/382b4bcf-f2cf-4b5b-ac59-3e127033086a
+  runtime:
+    name: nodejs24.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  rovo:
+    tag: ostryn
+    description: Audit deletion requests against evidence
+    keywords:
+      - deletion
+      - privacy
+      - evidence

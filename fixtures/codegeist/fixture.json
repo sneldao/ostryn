@@ -1,0 +1,44 @@
+{
+  "schema_version": 2,
+  "name": "Ostryn Codegeist fictional deletion-audit fixture",
+  "description": "Synthetic commerce-platform evidence bundle used for local development and judge-environment demos. All people and tenant data are fictional.",
+  "dataset": {
+    "type": "repository_csv_bundle",
+    "path": "dataset/",
+    "note": "The audit service reads the existing synthetic dataset bundle. This file selects the demo cases and supplies precomputed offline caches."
+  },
+  "demo_cases": [
+    {
+      "key": "hero_incomplete",
+      "case_id": "case_11",
+      "title": "Workflow says complete; four systems disagree",
+      "expected_status": "INCOMPLETE",
+      "why": "The deletion workflow reports COMPLETE, but evidence shows a remaining search record, exposed analytics and support identifiers, and an active synchronization path. This is the primary before/after demo."
+    },
+    {
+      "key": "restore_risk",
+      "case_id": "case_14",
+      "title": "Deletion completed, restore path still unsafe",
+      "expected_status": "INCOMPLETE",
+      "why": "The primary record is gone, but evidence shows an active backup restore risk, demonstrating recreation risk rather than simple record presence."
+    },
+    {
+      "key": "complete_control",
+      "case_id": "case_01",
+      "title": "Evidence-backed complete control",
+      "expected_status": "COMPLETE",
+      "why": "Evidence supports deletion completeness; useful as a passing control case."
+    },
+    {
+      "key": "not_applicable_control",
+      "case_id": "case_533",
+      "title": "Not a deletion request",
+      "expected_status": "NOT_APPLICABLE",
+      "why": "The message asks for correction while keeping the account active, so the audit must return NOT_APPLICABLE."
+    }
+  ],
+  "cache_files": {
+    "vision": "fixtures/codegeist/vision_cache.json",
+    "not_applicable_case_ids": "fixtures/codegeist/not_applicable_case_ids.json"
+  }
+}

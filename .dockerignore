@@ -1,0 +1,23 @@
+.git
+.env
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+node_modules
+runs
+output.csv
+code.zip
+.agents
+.claude
+.DS_Store
+*.pem
+*.key
+forge/node_modules
+
+# source directories not needed in the remote audit-service build context
+forge
+docs
+tests
+evaluation
+generator

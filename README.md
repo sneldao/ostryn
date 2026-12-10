@@ -11,6 +11,19 @@ policy, and produces the ordered findings, remediation plan, and verification ch
 Read [`problem_statement.md`](./problem_statement.md) for the challenge contract and
 [`AGENTS.md`](./AGENTS.md) for the agent protocol.
 
+## Codegeist 2026 adaptation
+
+Ostryn is an active dual-track candidate for Codegeist 2026 alongside fondof. The
+Forge/Atlassian adaptation plan, parallel-build schedule, decision gates, privacy
+boundary, fixture plan, and submission checklist live in
+[`docs/codegeist-2026.md`](./docs/codegeist-2026.md). Supporting working documents
+cover the [competitive analysis](./docs/codegeist-competitive-analysis.md),
+[security/privacy architecture](./docs/codegeist-security-architecture.md),
+[judge setup draft](./docs/codegeist-judge-setup.md), and
+[demo-video script](./docs/codegeist-demo-script.md), plus evaluation-only [privacy](./docs/codegeist-privacy.md) and [terms](./docs/codegeist-terms.md). That adaptation is separate
+from the original HackerRank batch contract; do not break the terminal-run
+`output.csv` path while building it.
+
 ---
 
 ## Architecture

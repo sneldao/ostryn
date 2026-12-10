@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ostryn deletion audit</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="./index.js"></script>
+  </head>
+  <body>
+    <main class="panel">
+      <header>
+        <p class="eyebrow">Ostryn evidence assurance</p>
+        <h1>Did deletion actually happen?</h1>
+        <p class="context" data-issue>Loading issue context…</p>
+      </header>
+
+      <form data-audit-form class="audit-form">
+        <label for="case-id">Demo evidence scenario</label>
+        <div class="input-row">
+          <input id="case-id" data-case-input placeholder="Detect from issue or choose below" pattern="case_[0-9]+" autocomplete="off">
+          <button data-run-button type="submit">Run audit</button>
+        </div>
+        <p class="hint">Choose a curated fictional scenario below, or leave blank to detect the deletion-request identifier in the issue. The hero path contradicts a COMPLETE workflow claim; controls cover restore risk, complete, and not-applicable outcomes.</p>
+        <div class="case-picker" data-case-picker></div>
+      </form>
+
+      <p data-status class="status" data-tone="info">Ready.</p>
+      <section data-result aria-live="polite"></section>
+
+      <footer>
+        Demo uses fictional evidence. Ostryn recommends remediation; it does not delete production records.
+      </footer>
+    </main>
+  </body>
+</html>

@@ -16,3 +16,13 @@ __pycache__/
 # os
 .DS_Store
 runs/
+
+# local agent tooling
+.agents/
+.claude/
+
+# node
+node_modules/
+
+# private hackathon premortem
+/docs/codegeist-premortem.md

@@ -1,0 +1,168 @@
+# Ostryn Codegeist judge setup
+
+> Working setup guide. The audit service is deployed; replace bracketed Forge values after registration, production deployment, installation-link creation, and clean-site validation. Keep this file synchronized with what is actually tested.
+
+## 1. What the judge needs
+
+- A Jira Cloud site with permission to install Forge apps.
+- Confluence on the same site is optional. The core Jira audit path works without it.
+- Rovo availability is required only for the Rovo agent/MCP portion.
+- No real personal data is needed. The demo workspace is fictional.
+
+## 2. Install the app
+
+1. Open the installation link: https://developer.atlassian.com/console/install/382b4bcf-f2cf-4b5b-ac59-3e127033086a?signature=AYABeH0d4J3meYYv%2FzSD4IgSPv8AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBzyRZMDXjBWtrjavEJd8w%2FAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDBBBaIpm9r4I0aTEBQIBEIA7R5I2OKCzS6Z4YGhsjwRPgBNvLSmHidW0DMfYQFNbwqQmtYtfgC6bjBOAGL4ctzC5NU9X2ax%2FmX5zhMoAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH27JBoi863WBGDrL1467fWAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMxnMiFDcqY%2BAxEolfAgEQgDvlC%2BNCbhu%2BZF86X8D9H2LwTSC9CnLtReQ6nEle8RYEchND6Th6%2BgFcPLpAIaMu7I0nmEvIuBLVfff8tAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAel0eMV7tViWnULfMVwjsvkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyeR65Dgn3g%2FA%2FbzO0CARCAO%2Bx8Zpfaw4NAMav7vCPRUPzubx%2B64b%2F3wF8qhzD4fVfSfJN3CDPLz%2BVDoH6ZWs%2FvcGhovhwT0gqfFLnAAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOpMPSNeR9z6YfCJuXGgFDv%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKA19qxq9M3r2Xfik%2F8SCUQCUc1BbfsA%2BabCwWzk65WTR%2F%2F1O4b9wHi8eC8o2TaqWFVev9lilEIOqpIz4E8ymB4vHw%3D&product=jira&product=confluence
+2. Select the judge Jira site.
+3. Approve the requested Forge permissions.
+4. If prompted for Confluence and the judge site has Confluence, connect it; otherwise skip the optional receipt page.
+
+## 3. Create demo issues
+
+Create four Jira issues in any project. Use these exact summaries so the app can detect the fictional deletion-request identifiers:
+
+| Issue summary | Purpose |
+|---|---|
+| `Deletion request case_11 — workflow marked complete` | Hero incomplete audit: search, analytics, support, and synchronization evidence contradict the workflow claim. |
+| `Deletion request case_14 — restore path check` | Restore-risk control: primary deletion appears complete, but a restore path can recreate data. |
+| `Deletion request case_01 — completion control` | Complete control: evidence supports the deletion outcome. |
+| `Deletion request case_533 — correction request` | Not-applicable control: the user did not authorize deletion. |
+
+No additional fields are required.
+
+## 4. Run the hero audit
+
+1. Open the `case_11` issue.
+2. In the **Ostryn deletion audit** issue panel, either leave the input blank or choose **Workflow says complete; four systems disagree**.
+3. Select **Run audit**.
+4. Expected result: `INCOMPLETE`.
+5. Confirm the panel shows:
+   - four findings across analytics, integration, search, and support systems;
+   - an evidence receipt for `evidence_03`;
+   - audit, cited-evidence, and workspace-bundle fingerprints;
+   - an evidence-boundary limitation statement.
+6. Confirm a Jira comment receipt is added or updated on the issue.
+
+## 5. Create remediation work
+
+1. In the same panel, select **Create remediation work**.
+2. Expected result: ordered Jira work items are created for containment/deletion treatments.
+3. Re-run the same action. Expected result: existing work is reused rather than duplicated.
+4. Open one remediation item and confirm it includes acceptance criteria, the parent issue reference, the fictional-data warning, and the truncated audit fingerprint.
+
+## 6. Run controls
+
+Repeat the audit on the other seeded issues:
+
+- `case_14` should be `INCOMPLETE` because of restore risk.
+- `case_01` should be `COMPLETE` with verification evidence.
+- `case_533` should be `NOT_APPLICABLE` with no deletion steps.
+
+## 7. Optional Rovo/MCP path
+
+If Rovo is enabled on the site:
+
+1. Open the `case_11` issue.
+2. Ask the Ostryn auditor: `Audit the deletion request on this issue`.
+3. Expected behavior: the agent uses the read-only audit tool, reports the evidence-backed status and boundary, and does not claim production deletion authority.
+4. Ask it to create remediation work. Expected behavior: it asks for explicit confirmation before invoking the consequential remediation action.
+
+## 8. Optional Confluence receipt
+
+If Confluence is connected and `OSTRYN_CONFLUENCE_SPACE_ID` was configured by the app operator:
+
+- a page titled `Ostryn deletion audit <ISSUE-KEY>` is created or updated;
+- the page contains the verdict, receipt fingerprints, findings, and cited evidence hashes.
+
+## 9. Operational configuration reference
+
+These are operator/deployment details, not secrets to place in Devpost:
+
+| Component | Variable | Purpose |
+|---|---|---|
+| Audit service | `OSTRYN_REQUIRE_AUTH=true` | Fail closed when the service token is missing. |
+| Audit service | `OSTRYN_CODEGEIST_TOKEN` | Shared service token expected by the API. |
+| Forge app | `OSTRYN_SERVICE_TOKEN` | Same token value, sent through `x-ostryn-service-token`. |
+| Forge app | `OSTRYN_SERVICE_BASE_URL` | Deployed audit-service base URL substituted into the manifest remote. |
+| Forge app | `OSTRYN_CONFLUENCE_SPACE_ID` | Optional receipt-page space. |
+
+## 10. Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Panel says the remote service failed | Service URL or token mismatch | Check the deployed service `/healthz`, then verify both token variables. |
+| 401 from audit service | Wrong/missing token | Set the same token in the service and Forge variables. |
+| 503 from audit service | Strict auth enabled without server token | Configure `OSTRYN_CODEGEIST_TOKEN` on the service. |
+| No demo scenarios render | `/v1/demo-cases` unreachable | Confirm the Forge Remote base URL and auth header. |
+| Confluence receipt absent | Optional integration not configured | Core audit is still valid; configure a space ID to enable the receipt. |
+| Rovo cannot see tools | App connection/Rovo availability not ready | Reinstall/connect the app and confirm the site has Rovo enabled. |
+
+
+## 10.1 Fly.io service deployment runbook
+
+Operator-side deployment uses the repository-root `fly.toml` and remote builder; no local Docker installation is required. The expected sequence after Fly authentication is:
+
+```bash
+cd /Users/udingethe/Dev/ostryn
+fly auth login
+fly apps create ostryn-codegeist --org personal --yes
+fly secrets set OSTRYN_CODEGEIST_TOKEN=<strong-random-token> -a ostryn-codegeist
+fly deploy . -a ostryn-codegeist --remote-only --ha=false --now
+curl https://ostryn-codegeist.fly.dev/healthz
+```
+
+If the `ostryn-codegeist` app name is unavailable, choose a unique suffix, update `app` in `fly.toml`, and use the resulting `https://<app>.fly.dev` host everywhere else. Do not put the service token in `fly.toml`, git, Devpost, or the public video.
+
+
+## 10.2 Forge production deployment runbook
+
+The Forge CLI requires an Atlassian API token; there is no browser-only login path in CLI 16.0.0. Do not paste the token into chat, git, Devpost, screenshots, or the demo video.
+
+Operator sequence:
+
+```bash
+cd /Users/udingethe/Dev/ostryn/forge
+export PATH="$HOME/.nvm/versions/node/v24.22.2/bin:$PATH"
+./node_modules/.bin/forge login
+./node_modules/.bin/forge register
+./node_modules/.bin/forge deploy -e production
+printf '%s' "<service-token>" | ./node_modules/.bin/forge variables set OSTRYN_SERVICE_TOKEN --encrypt --read-secret-value -e production
+./node_modules/.bin/forge install -e production
+```
+
+Use Node 24, not Node 26. `forge register` replaces the placeholder app id in `forge/manifest.yml`. The audit-service URL is intentionally hardcoded in the manifest remote to avoid manifest-variable substitution regressions. Set `OSTRYN_CONFLUENCE_SPACE_ID` only after choosing the receipt space.
+
+Known CLI/schema mismatch: local `@forge/manifest` 13.10.0 accepts all current modules but rejects the newer `app.rovo` metadata block. First try deploying with the documented block using `--no-verify` only if normal validation fails for that reason; if the server also rejects it, temporarily remove only `app.rovo` while keeping `rovo:agent`, `rovo:skill`, and `rovo:mcp`. The platform enforcement date for requiring `app.rovo` is after the Codegeist submission deadline.
+
+After production deployment, create the judge link in the Atlassian Developer Console under **Distribution → Sharing**. `forge install` installs the app on the operator site but does not create the public judge installation link.
+
+## 11. Current validation facts
+
+The Forge app ID is `382b4bcf-f2cf-4b5b-ac59-3e127033086a`; distribution console: `https://developer.atlassian.com/console/myapps/382b4bcf-f2cf-4b5b-ac59-3e127033086a/manage/distribution`.
+
+- Public installation link: https://developer.atlassian.com/console/install/382b4bcf-f2cf-4b5b-ac59-3e127033086a?signature=AYABeH0d4J3meYYv%2FzSD4IgSPv8AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBzyRZMDXjBWtrjavEJd8w%2FAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDBBBaIpm9r4I0aTEBQIBEIA7R5I2OKCzS6Z4YGhsjwRPgBNvLSmHidW0DMfYQFNbwqQmtYtfgC6bjBOAGL4ctzC5NU9X2ax%2FmX5zhMoAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH27JBoi863WBGDrL1467fWAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMxnMiFDcqY%2BAxEolfAgEQgDvlC%2BNCbhu%2BZF86X8D9H2LwTSC9CnLtReQ6nEle8RYEchND6Th6%2BgFcPLpAIaMu7I0nmEvIuBLVfff8tAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAel0eMV7tViWnULfMVwjsvkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyeR65Dgn3g%2FA%2FbzO0CARCAO%2Bx8Zpfaw4NAMav7vCPRUPzubx%2B64b%2F3wF8qhzD4fVfSfJN3CDPLz%2BVDoH6ZWs%2FvcGhovhwT0gqfFLnAAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOpMPSNeR9z6YfCJuXGgFDv%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKA19qxq9M3r2Xfik%2F8SCUQCUc1BbfsA%2BabCwWzk65WTR%2F%2F1O4b9wHi8eC8o2TaqWFVev9lilEIOqpIz4E8ymB4vHw%3D&product=jira&product=confluence
+- Audit service: `https://ostryn-codegeist.fly.dev`
+- Internal validation site: `one-atlas-vkpd.atlassian.net` (Jira and Confluence installed)
+- Internal validation project: `PLAT` / Platform Development
+- Confluence receipt space validated: `SECOPS`, space ID `1867776`
+- Confluence receipt page validated: `Ostryn deletion audit PLAT-33510`, page ID `4194305`
+
+Validated on December 10, 2026:
+
+| Check | Result |
+|---|---|
+| `PLAT-33510` / `case_11` | `INCOMPLETE`, 4 findings, 4 remediation steps, 6 verification checks, evidence `evidence_03`, audit hash prefix `4022e4f7c7092889` |
+| Jira writeback | receipt comment `84900` created/updated by the `ostryn` app; issue property `ostrynAudit` stored with `commented=true` and `property_updated=true` |
+| Remediation creation | `PLAT-33514` through `PLAT-33517` created with acceptance criteria, parent reference, fictional-data warning, labels, and truncated audit fingerprint |
+| Remediation idempotency | repeated panel action and Rovo action reused the same four items; no duplicates |
+| `PLAT-33511` / `case_14` | `INCOMPLETE`, restore risk in `backup_service` |
+| `PLAT-33512` / `case_01` | `COMPLETE`, evidence `evidence_54` |
+| `PLAT-33513` / `case_533` | `NOT_APPLICABLE` |
+| Confluence receipt | page created in `SECOPS`; content includes `INCOMPLETE`, `evidence_03`, audit/evidence hashes, and fictional-data warning |
+| Rovo agent | discoverable as `Ostryn auditor`; read stored audit, ran fresh read-only audit, explained evidence boundary, and used platform confirmation before remediation |
+| Rovo MCP | `Audit deletion request` was visible in Rovo Studio connected-app tools and successfully added to a draft custom validation agent |
+
+Remaining honest caveats before submission:
+
+- the installation link has been opened and its public install/permission page verified, but it has not yet been installed from a second independent judge account/site;
+- privacy and terms pages exist in this repository but must be publicly pushed before judges click them;
+- the public YouTube video is still missing.
