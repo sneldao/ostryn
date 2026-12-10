@@ -13,9 +13,10 @@ Read [`problem_statement.md`](./problem_statement.md) for the challenge contract
 
 ## Codegeist 2026 adaptation
 
-Ostryn is an active dual-track candidate for Codegeist 2026 alongside fondof. The
-Forge/Atlassian adaptation plan, parallel-build schedule, decision gates, privacy
-boundary, fixture plan, and submission checklist live in
+Ostryn is a submitted Codegeist 2026 project. The public captioned demo is at
+https://youtu.be/7Fu1oz6XsWA and the Devpost project is at
+https://devpost.com/software/ostryn. The Forge/Atlassian adaptation plan,
+parallel-build schedule, decision gates, privacy boundary, fixture plan, and submission checklist live in
 [`docs/codegeist-2026.md`](./docs/codegeist-2026.md). Supporting working documents
 cover the [competitive analysis](./docs/codegeist-competitive-analysis.md),
 [security/privacy architecture](./docs/codegeist-security-architecture.md),

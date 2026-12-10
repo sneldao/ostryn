@@ -116,4 +116,4 @@ The Rovo flow has been validated exactly as scripted: select the `Ostryn auditor
 - [ ] Do not say “prove deletion” without the evidence-boundary qualifier.
 - [ ] Do not expose direct synthetic personal identifiers in close-up frames.
 - [ ] Record at 1080p or better; use zoomed browser text.
-- [ ] Public YouTube video is under five minutes.
+- [x] Public YouTube video is under five minutes: https://youtu.be/7Fu1oz6XsWA (1:45, captioned).

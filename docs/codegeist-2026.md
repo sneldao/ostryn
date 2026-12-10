@@ -306,13 +306,13 @@ Use this as the Devpost starting point; replace bracketed text with measured fac
 | Demo looks hardcoded | Show fixture files and at least two contrasting cases. Include one `NOT_APPLICABLE` or `COMPLETE` case, not only the hero failure. |
 | Forge Remote auth/setup is too complex for judges | Provide a deployed default service plus exact setup instructions. Judges should not need to run the Python service locally. |
 
-## 15. Immediate next actions
+## 15. Post-submission actions
 
-1. Push the public repository so the privacy/terms URLs used in distribution resolve.
+1. Keep the Fly service and production Forge installation healthy through judging.
 2. Test the public installation link from a second independent judge-like site/account if possible.
-3. Record the demo using `docs/codegeist-demo-script.md`; no new feature work after the recording path passes.
-4. Replace the remaining Devpost video placeholder and complete final submission fields.
-5. Run the final submission checklist literally before upload.
+3. Monitor the public video and Devpost page for broken embeds or copy drift.
+4. Edit the Devpost submission before the deadline if judge instructions or validation evidence improve.
+5. Do not begin new feature work unless it directly fixes a judge-facing defect.
 
 ## 16. Current implementation snapshot
 
@@ -362,13 +362,12 @@ Validated against `one-atlas-vkpd.atlassian.net` in project `PLAT`:
 - MCP: `Audit deletion request` was visible in Rovo Studio connected-app tools and added to a draft custom validation agent.
 - Distribution: sharing with anyone is enabled and the installation link is in `docs/codegeist-judge-setup.md` / `docs/codegeist-devpost-draft.md`; the install landing page loads with correct permission disclosure.
 
-Revised honest readiness: approximately **78–84/100**. Implementation and validated workflow are now credible frontrunner material; the remaining score loss is concentrated in public video/presentation, independent install proof, and the inherent repository-packaged evidence-workspace limitation.
+Submission status: **submitted on Devpost** with the public captioned video at https://youtu.be/7Fu1oz6XsWA. Implementation and validated workflow are credible frontrunner material; the remaining score loss is concentrated in independent install proof and the inherent repository-packaged evidence-workspace limitation.
 
 ### Not yet proven
 
 - Independent second-site/account installation using the public sharing link.
 - Teamwork Graph ingestion.
-- Public video and final Devpost submission.
 
 ### Local run commands
 
@@ -422,3 +421,4 @@ Do not commit the service token. The service must be deployed with the same toke
 | 2026-12-09 | Forge app registered and production-deployed with app ID `382b4bcf-f2cf-4b5b-ac59-3e127033086a`; encrypted production service token configured. | Server-side deployment accepted the current Rovo metadata when using `--no-verify` solely to bypass the stale client schema, so the Rovo agent/skill/MCP surface remains intact. |
 | 2026-12-09 | Demo site provisioned and production install completed on `one-atlas-vkpd.atlassian.net` for Jira and Confluence. | Installation is version 2/up-to-date; browser-authenticated panel, writeback, remediation, and Rovo validation are the next critical-path items. |
 | 2026-12-10 | Live Jira/Confluence/Rovo validation completed and sharing link generated. | Real-site behavior now supports the submission story; remaining blockers are presentation and independent install proof rather than core product existence. |
+| 2026-12-10 | Devpost submission completed with the 1:45 public captioned video and Best app with Atlassian MCP bonus selection. | The submission is now live and editable until the deadline; remaining product risk is independent install proof rather than missing core evidence. |

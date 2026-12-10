@@ -1,6 +1,6 @@
 # Ostryn Codegeist Devpost draft
 
-> Paste-ready public submission copy. Replace bracketed placeholders only after the real installation link and video exist. Do not include service tokens, local paths, private premortem content, or real personal data.
+> Public submission copy as submitted on Devpost. Do not include service tokens, local paths, private premortem content, or real personal data.
 
 ## Tagline
 
@@ -9,9 +9,8 @@ Evidence-backed deletion assurance inside Jira: prove what still exists, create 
 ## Category and bonus prizes
 
 - Category: **Apps for Business Teams**
-- Bonus prizes:
-  - **Best Agents — Rovo/Assignable agents**
-  - **Best app with Atlassian MCP**
+- Bonus prize selected: **Best app with Atlassian MCP**
+- Rovo agent behavior is implemented and validated, although Devpost allowed only one bonus-prize selection.
 
 ## Short description
 
@@ -146,7 +145,7 @@ Judge setup guide: include the tested contents of `docs/codegeist-judge-setup.md
 
 Audit service health endpoint: `https://ostryn-codegeist.fly.dev/healthz` is operator-facing infrastructure evidence only; judges should use the installed Forge app, not call the service directly.
 
-Demo video: `[PUBLIC YOUTUBE URL — under 5 minutes]`
+Demo video: https://youtu.be/7Fu1oz6XsWA
 
 ## Required explanation of technology requirement
 

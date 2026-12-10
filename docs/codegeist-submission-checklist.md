@@ -1,8 +1,8 @@
 # Ostryn Codegeist submission checklist
 
-> Last updated: December 10, 2026 after live-site validation.
+> Last updated: December 10, 2026 after Devpost submission.
 
-**Not ready to submit yet.** The service, Forge production app, live Jira/Confluence writeback, remediation idempotency, Rovo agent, MCP tool exposure, and public installation link are now real. The remaining hard blocker is the public demo video; one independent clean-site install test is still strongly recommended.
+**Submitted on Devpost.** The service, Forge production app, live Jira/Confluence writeback, remediation idempotency, Rovo agent, MCP tool exposure, public installation link, public demo video, and Devpost submission are complete. One independent clean-site install test remains a useful post-submission validation gap; edits remain possible until the deadline.
 
 ## Hard gates
 
@@ -27,14 +27,14 @@
 | Privacy/terms pages written | Done locally | `docs/codegeist-privacy.md` and `docs/codegeist-terms.md`. |
 | Privacy/terms pages publicly reachable | Done | Public repository pushed; both GitHub document URLs returned HTTP 200 after push. |
 | Independent clean-site install test | Open / recommended | Not yet installed from a second judge-like account/site. |
-| Public YouTube video under 5 minutes | Open | Use `docs/codegeist-demo-script.md`; first 3 minutes are already validated behavior. |
-| Devpost fields completed | Open | Start from `docs/codegeist-devpost-draft.md`; installation link is filled, video placeholder remains. |
+| Public YouTube video under 5 minutes | Done | https://youtu.be/7Fu1oz6XsWA — 1:45, public, captioned. |
+| Devpost fields completed | Done | Submitted at https://devpost.com/software/ostryn; category Apps for Business Teams; bonus selection Best app with Atlassian MCP. |
 
-## Do not submit until
+## Post-submission validation gaps
 
-1. the YouTube URL replaces the Devpost placeholder;
-2. ideally, the installation link is tested once from a second site/account;
-3. a final clean run of `docs/codegeist-judge-setup.md` matches the actual UI.
+1. Ideally, test the installation link once from a second independent site/account.
+2. Keep the deployed Fly service and Forge production installation healthy through judging.
+3. If any UI copy or instructions drift, edit the Devpost submission before the deadline.
 
 ## Validation copy useful for Devpost/interview
 

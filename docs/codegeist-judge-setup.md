@@ -161,8 +161,8 @@ Validated on December 10, 2026:
 | Rovo agent | discoverable as `Ostryn auditor`; read stored audit, ran fresh read-only audit, explained evidence boundary, and used platform confirmation before remediation |
 | Rovo MCP | `Audit deletion request` was visible in Rovo Studio connected-app tools and successfully added to a draft custom validation agent |
 
-Remaining honest caveats before submission:
+Remaining honest caveats after submission:
 
 - the installation link has been opened and its public install/permission page verified, but it has not yet been installed from a second independent judge account/site;
-- privacy and terms pages exist in this repository but must be publicly pushed before judges click them;
-- the public YouTube video is still missing.
+- privacy and terms pages are publicly reachable in this repository;
+- the public captioned demo video is available at https://youtu.be/7Fu1oz6XsWA.
