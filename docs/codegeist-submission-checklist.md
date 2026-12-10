@@ -2,7 +2,7 @@
 
 > Last updated: December 10, 2026 after live-site validation.
 
-**Not ready to submit yet.** The service, Forge production app, live Jira/Confluence writeback, remediation idempotency, Rovo agent, MCP tool exposure, and public installation link are now real. The remaining hard blockers are the public demo video, public availability of the privacy/terms pages, and ideally one independent clean-site install test.
+**Not ready to submit yet.** The service, Forge production app, live Jira/Confluence writeback, remediation idempotency, Rovo agent, MCP tool exposure, and public installation link are now real. The remaining hard blocker is the public demo video; one independent clean-site install test is still strongly recommended.
 
 ## Hard gates
 
@@ -25,7 +25,7 @@
 | Sharing/installation link created | Done | https://developer.atlassian.com/console/install/382b4bcf-f2cf-4b5b-ac59-3e127033086a?signature=AYABeH0d4J3meYYv%2FzSD4IgSPv8AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBzyRZMDXjBWtrjavEJd8w%2FAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDBBBaIpm9r4I0aTEBQIBEIA7R5I2OKCzS6Z4YGhsjwRPgBNvLSmHidW0DMfYQFNbwqQmtYtfgC6bjBOAGL4ctzC5NU9X2ax%2FmX5zhMoAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH27JBoi863WBGDrL1467fWAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMxnMiFDcqY%2BAxEolfAgEQgDvlC%2BNCbhu%2BZF86X8D9H2LwTSC9CnLtReQ6nEle8RYEchND6Th6%2BgFcPLpAIaMu7I0nmEvIuBLVfff8tAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAel0eMV7tViWnULfMVwjsvkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyeR65Dgn3g%2FA%2FbzO0CARCAO%2Bx8Zpfaw4NAMav7vCPRUPzubx%2B64b%2F3wF8qhzD4fVfSfJN3CDPLz%2BVDoH6ZWs%2FvcGhovhwT0gqfFLnAAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOpMPSNeR9z6YfCJuXGgFDv%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKA19qxq9M3r2Xfik%2F8SCUQCUc1BbfsA%2BabCwWzk65WTR%2F%2F1O4b9wHi8eC8o2TaqWFVev9lilEIOqpIz4E8ymB4vHw%3D&product=jira&product=confluence |
 | Installation landing page loads | Done | Shows Ostryn, Jira + Confluence, permissions, support contact, and external-domain disclosure. |
 | Privacy/terms pages written | Done locally | `docs/codegeist-privacy.md` and `docs/codegeist-terms.md`. |
-| Privacy/terms pages publicly reachable | Open | Push the public repository before submission; the distribution URLs point at `sneldao/ostryn` `main`. |
+| Privacy/terms pages publicly reachable | Done | Public repository pushed; both GitHub document URLs returned HTTP 200 after push. |
 | Independent clean-site install test | Open / recommended | Not yet installed from a second judge-like account/site. |
 | Public YouTube video under 5 minutes | Open | Use `docs/codegeist-demo-script.md`; first 3 minutes are already validated behavior. |
 | Devpost fields completed | Open | Start from `docs/codegeist-devpost-draft.md`; installation link is filled, video placeholder remains. |
@@ -33,9 +33,8 @@
 ## Do not submit until
 
 1. the YouTube URL replaces the Devpost placeholder;
-2. the GitHub privacy/terms URLs return real pages rather than 404;
-3. ideally, the installation link is tested once from a second site/account;
-4. a final clean run of `docs/codegeist-judge-setup.md` matches the actual UI.
+2. ideally, the installation link is tested once from a second site/account;
+3. a final clean run of `docs/codegeist-judge-setup.md` matches the actual UI.
 
 ## Validation copy useful for Devpost/interview
 

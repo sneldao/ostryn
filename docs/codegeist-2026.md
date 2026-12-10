@@ -362,7 +362,7 @@ Validated against `one-atlas-vkpd.atlassian.net` in project `PLAT`:
 - MCP: `Audit deletion request` was visible in Rovo Studio connected-app tools and added to a draft custom validation agent.
 - Distribution: sharing with anyone is enabled and the installation link is in `docs/codegeist-judge-setup.md` / `docs/codegeist-devpost-draft.md`; the install landing page loads with correct permission disclosure.
 
-Revised honest readiness: approximately **78–84/100**. Implementation and validated workflow are now credible frontrunner material; the remaining score loss is concentrated in public video/presentation, public documentation availability, independent install proof, and the inherent repository-packaged evidence-workspace limitation.
+Revised honest readiness: approximately **78–84/100**. Implementation and validated workflow are now credible frontrunner material; the remaining score loss is concentrated in public video/presentation, independent install proof, and the inherent repository-packaged evidence-workspace limitation.
 
 ### Not yet proven
 
@@ -421,4 +421,4 @@ Do not commit the service token. The service must be deployed with the same toke
 | 2026-12-09 | Audit service deployed to Fly.io at `https://ostryn-codegeist.fly.dev` with strict shared-token auth. | Remote build avoided local Docker and produced a small 47MB image; unauthenticated `/healthz`, wrong-token 401s, authenticated demo cases, evidence boundary, and `case_11` audit retrieval all verified. |
 | 2026-12-09 | Forge app registered and production-deployed with app ID `382b4bcf-f2cf-4b5b-ac59-3e127033086a`; encrypted production service token configured. | Server-side deployment accepted the current Rovo metadata when using `--no-verify` solely to bypass the stale client schema, so the Rovo agent/skill/MCP surface remains intact. |
 | 2026-12-09 | Demo site provisioned and production install completed on `one-atlas-vkpd.atlassian.net` for Jira and Confluence. | Installation is version 2/up-to-date; browser-authenticated panel, writeback, remediation, and Rovo validation are the next critical-path items. |
-| 2026-12-10 | Live Jira/Confluence/Rovo validation completed and sharing link generated. | Real-site behavior now supports the submission story; remaining blockers are presentation, public docs availability, and independent install proof rather than core product existence. |
+| 2026-12-10 | Live Jira/Confluence/Rovo validation completed and sharing link generated. | Real-site behavior now supports the submission story; remaining blockers are presentation and independent install proof rather than core product existence. |
