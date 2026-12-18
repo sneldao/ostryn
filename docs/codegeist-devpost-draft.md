@@ -100,7 +100,7 @@ The original benchmark evaluation of the engine reached 100% deletion-status acc
 
 The production Forge app was validated on a live Atlassian Cloud demo site, and the public installation link was additionally installed from a **second, independent Atlassian account** (`papaandthejimjams@gmail.com`) on a fresh site (`papasworkspace-25857694.atlassian.net`) on December 18, 2026 — admin console shows the app installed with Jira (required) + Confluence connections, version up to date:
 
-- the hero `case_11` audit returned `INCOMPLETE` with four findings across search, analytics, support, and integration systems;
+- the hero `DSR-2026-0011` request (internal `case_11`) audit returned `INCOMPLETE` with four findings across search, analytics, support, and integration systems;
 - Jira comment and issue-property receipts were written by the app;
 - four remediation work items were created, retried, and reused idempotently without duplicates;
 - restore-risk, complete, and not-applicable controls returned their expected verdicts;

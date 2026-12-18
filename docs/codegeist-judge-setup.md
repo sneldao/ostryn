@@ -129,7 +129,7 @@ printf '%s' "<service-token>" | ./node_modules/.bin/forge variables set OSTRYN_S
 ./node_modules/.bin/forge install -e production
 ```
 
-Use Node 24, not Node 26. `forge register` replaces the placeholder app id in `forge/manifest.yml`. The audit-service URL is intentionally hardcoded in the manifest remote to avoid manifest-variable substitution regressions. Set `OSTRYN_CONFLUENCE_SPACE_ID` only after choosing the receipt space.
+Use Node 24, not Node 26. The app id is already registered in `forge/manifest.yml` (`382b4bcf-f2cf-4b5b-ac59-3e127033086a`); `forge register` is only for a fresh app. The audit-service URL is intentionally hardcoded in the manifest remote to avoid manifest-variable substitution regressions. Set `OSTRYN_CONFLUENCE_SPACE_ID` only after choosing the receipt space.
 
 Known CLI/schema mismatch: `@forge/cli` 16.2.0's bundled `@forge/manifest` schema still rejects the documented `app.rovo` metadata block (`AppSchema` has `additionalProperties: false` and no `rovo` property). Deploy with `--no-verify` for that reason only; server-side manifest validation accepted the block on the production deploy (verified Dec 18, 2026). If the server ever rejects it, temporarily remove only `app.rovo` while keeping `rovo:agent`, `rovo:skill`, and `rovo:mcp`. CLI login on 16.2.0 is token-based: `npx forge login -u <owner-email> --read-token --non-interactive < token-file`.
 
@@ -146,17 +146,17 @@ The Forge app ID is `382b4bcf-f2cf-4b5b-ac59-3e127033086a`; distribution console
 - Confluence receipt space validated: `SECOPS`, space ID `1867776`
 - Confluence receipt page validated: `Ostryn deletion audit PLAT-33510`, page ID `4194305`
 
-Validated on December 10, 2026:
+Validated on December 10, 2026 (owner site; operator-facing refs are the DSR ids — internal `case_NNN` ids in parentheses are legacy and still accepted):
 
 | Check | Result |
 |---|---|
-| `PLAT-33510` / `case_11` | `INCOMPLETE`, 4 findings, 4 remediation steps, 6 verification checks, evidence `evidence_03`, audit hash prefix `4022e4f7c7092889` |
+| `PLAT-33510` / `DSR-2026-0011` (`case_11`) | `INCOMPLETE`, 4 findings, 4 remediation steps, 6 verification checks, evidence `evidence_03`, audit hash prefix `4022e4f7c7092889` |
 | Jira writeback | receipt comment `84900` created/updated by the `ostryn` app; issue property `ostrynAudit` stored with `commented=true` and `property_updated=true` |
 | Remediation creation | `PLAT-33514` through `PLAT-33517` created with acceptance criteria, parent reference, fictional-data warning, labels, and truncated audit fingerprint |
 | Remediation idempotency | repeated panel action and Rovo action reused the same four items; no duplicates |
-| `PLAT-33511` / `case_14` | `INCOMPLETE`, restore risk in `backup_service` |
-| `PLAT-33512` / `case_01` | `COMPLETE`, evidence `evidence_54` |
-| `PLAT-33513` / `case_533` | `NOT_APPLICABLE` |
+| `PLAT-33511` / `DSR-2026-0014` (`case_14`) | `INCOMPLETE`, restore risk in `backup_service` |
+| `PLAT-33512` / `DSR-2026-0001` (`case_01`) | `COMPLETE`, evidence `evidence_54` |
+| `PLAT-33513` / `DSR-2026-0533` (`case_533`) | `NOT_APPLICABLE` |
 | Confluence receipt | page created in `SECOPS`; content includes `INCOMPLETE`, `evidence_03`, audit/evidence hashes, and fictional-data warning |
 | Rovo agent | discoverable as `Ostryn auditor`; read stored audit, ran fresh read-only audit, explained evidence boundary, and used platform confirmation before remediation |
 | Rovo MCP | `Audit deletion request` was visible in Rovo Studio connected-app tools and successfully added to a draft custom validation agent |

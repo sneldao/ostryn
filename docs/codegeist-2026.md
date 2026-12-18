@@ -1,6 +1,6 @@
 # Ostryn — Codegeist 2026 run sheet
 
-> - **Status:** active candidate; audit service, evidence-integrity contract, curated demo controls, and expanded Forge/Rovo surface implemented locally — Forge deploy/install not yet proven.
+> - **Status:** submitted and hardened. Forge production deploy (v2, DSR request-ref intake), live Jira/Confluence/Rovo validation on the owner site, Fly audit service with strict auth, public install link proven from a second independent account/site (Dec 18, 2026), and Devpost page updated with a judge quickstart. See `docs/codegeist-judge-setup.md` §12 and `docs/evidence-independent-install/`.
 > - **Deadline:** Tuesday, December 22, 2026 at 12:00pm PST.
 > - **Sibling candidate:** [`fondof`](../../fondof/docs/codegeist-2026.md). Build both in parallel, then submit the stronger one.
 
@@ -273,22 +273,22 @@ Decision rules:
 
 Before calling the app submission-ready:
 
-- [ ] `forge deploy` and installation link work on a clean Atlassian developer site.
-- [ ] Jira-required/Confluence-optional installation and connection steps are documented and tested if Confluence receipts are present.
-- [ ] Seeded demo data can be created without manual database edits.
-- [ ] Manual audit from the issue panel returns a verdict computed by the Python engine.
-- [ ] Issue-triggered audit or clearly documented manual path works in the judge environment.
-- [ ] `COMPLETE`, `INCOMPLETE`, and `NOT_APPLICABLE` cases render differently and correctly.
-- [ ] A finding cites evidence available at or before `audit_at`; later evidence does not leak into the answer.
-- [ ] Remediation work items are created once, not duplicated on retry.
-- [ ] Forge Remote rejects unauthenticated or incorrectly signed calls.
-- [ ] No real personal data or secrets appear in fixtures, logs, screenshots, or video.
-- [x] Existing HackerRank regression path still runs: `python3 code/main.py --offline` and the sample evaluator.
-- [ ] The video shows installation or a clean-site run, the live audit, evidence, writeback, and Rovo/graph bonus if present.
+- [x] `forge deploy` and installation link work on a clean Atlassian developer site — proven twice: owner site `one-atlas-vkpd.atlassian.net` (Dec 10) and an independent second account/site `papasworkspace-25857694.atlassian.net` (Dec 18, see `docs/codegeist-judge-setup.md` §12).
+- [x] Jira-required/Confluence-optional installation and connection steps are documented and tested; Confluence receipt page `4194305` verified in `SECOPS`.
+- [x] Seeded demo data can be created without manual database edits — judge quickstart creates four plain Jira issues with DSR refs in the summary (`docs/codegeist-judge-setup.md` §3).
+- [x] Manual audit from the issue panel returns a verdict computed by the Python engine — re-verified Dec 18 on Forge v2 with `DSR-2026-0011` → `INCOMPLETE` on `PLAT-33510`.
+- [x] Documented manual path works in the judge environment; issue-text detection accepts `DSR-####-####`, requester email, or legacy `case_NNN`.
+- [x] `COMPLETE`, `INCOMPLETE`, and `NOT_APPLICABLE` cases render differently and correctly (controls `DSR-2026-0014` / `DSR-2026-0001` / `DSR-2026-0533`).
+- [x] A finding cites evidence available at or before `audit_at`; later evidence does not leak into the answer (covered by `tests/test_codegeist_service.py`).
+- [x] Remediation work items are created once, not duplicated on retry (`PLAT-33514`–`PLAT-33517`, idempotent reuse verified).
+- [x] Forge Remote rejects unauthenticated or incorrectly signed calls — live-verified: unauthenticated `POST /v1/audits` returns 401 with `OSTRYN_REQUIRE_AUTH=true`.
+- [x] No real personal data or secrets appear in fixtures, logs, screenshots, or video — gitleaks pre-commit hook passes; `.env`, premortem, and `expected_statuses.json` are gitignored/untracked.
+- [x] Existing HackerRank regression path still runs: `python3 code/main.py --offline` (518 rows) and the sample evaluator (status accuracy 1.0, step F1 0.9608) — re-run Dec 18.
+- [x] The video shows the live audit, evidence, writeback, and Rovo bonus; a separate judge quickstart documents installation (Dec 18 Devpost edit).
 
 ## 13. Submission copy skeleton
 
-Use this as the Devpost starting point; replace bracketed text with measured facts.
+> Superseded: the live copy is the Devpost submission (edited Dec 18, 2026 with the judge quickstart and independent-install proof). Kept below as the original template.
 
 > Ostryn is a deletion-assurance agent for privacy, legal, and support operations. A deletion request may be marked complete while personal data survives in replicas, exports, support attachments, backups, and synchronization paths. Ostryn reconstructs the state of those systems from evidence, applies the organization's retention policy, and writes the resulting findings, remediation work, and verification receipt back into Jira Service Management, Jira, and Confluence.
 >
@@ -322,7 +322,7 @@ Snapshot as of December 9 implementation checkpoint:
 
 - `code/codegeist_audit.py` — per-case deterministic audit contract with minimized subject identifiers, ordered steps, resource treatments, summary counts, evidence-manifest metadata, canonical receipt fingerprints, and a tamper-evident workspace-bundle fingerprint.
 - `service/main.py` — FastAPI boundary with `GET /healthz`, `GET /v1/demo-cases`, `GET /v1/evidence-boundary`, `POST /v1/audits`, and `GET /v1/audits/{case_id}`. Audit endpoints accept a shared service token through `x-ostryn-service-token` or a local bearer token when `OSTRYN_CODEGEIST_TOKEN` is configured; strict production auth can fail closed through `OSTRYN_REQUIRE_AUTH=true`.
-- `fixtures/codegeist/` — curated demo-case manifest plus offline vision/intent caches. The hero is now `case_11` (workflow says COMPLETE while search, analytics, support, and sync evidence disagree), with `case_14` restore-risk, `case_01` complete, and `case_533` not-applicable controls. It still uses the existing fictional HackerRank dataset; a smaller standalone judge fixture remains desirable.
+- `fixtures/codegeist/` — curated demo-request manifest plus offline vision/intent caches. Demo requests are addressed operator-side by `request_ref` (`DSR-2026-0011` hero — workflow says COMPLETE while search, analytics, support, and sync evidence disagree; `DSR-2026-0014` restore-risk, `DSR-2026-0001` complete, `DSR-2026-0533` not-applicable) or the fictional requester email; legacy `case_NNN` ids still resolve. Expected verdicts live only in gitignored `fixtures/codegeist/expected_statuses.json` (regression tests) and are never exposed by the demo API or the public repo. The evidence bundle remains the fictional synthetic dataset, and this repository-packaged limitation is disclosed on the app's evidence boundary.
 - `forge/manifest.yml` — Jira issue panel, audit/stored-audit/remediation actions, one `rovo:mcp` module, a reusable `rovo:skill`, an initial `rovo:agent`, Forge Remote declaration hardcoded to the deployed Fly service, Jira-required/Confluence-optional compatibility, and current Rovo metadata.
 - `forge/src/index.js` — remote audit and demo-case invocation, issue-summary/description deletion-request identifier detection, Jira comment receipt creation/update, optional Confluence receipt creation/update, resumable/idempotent remediation work-item creation, remediation labels and acceptance criteria, receipt fingerprint writeback, machine-readable issue-property persistence, stored-audit reload, re-audit comparison metadata, and current-issue-aware Rovo action handlers.
 - `forge/static/panel/` — evidence-dossier panel prototype with curated scenario picker, verdict, counts, receipt/evidence fingerprints, evidence-boundary language, remediation-work action, ordered findings/remediation/verification phases, stored-audit loading, and re-audit comparison display.
@@ -339,16 +339,17 @@ Snapshot as of December 9 implementation checkpoint:
 
 ### Verified locally
 
-- `.venv/bin/python -m unittest tests.test_codegeist_service tests.test_codegeist_http`: 17/17 passing, including deterministic receipt hashes, evidence cutoff checks, curated demo statuses, demo-case HTTP contract, evidence-boundary fingerprinting, strict-auth behavior, and response minimization.
+- `.venv/bin/python -m unittest tests.test_codegeist_service tests.test_codegeist_http`: 20/20 passing (re-run Dec 18), including deterministic receipt hashes, evidence cutoff checks, curated demo statuses, request-ref/email resolution, demo-case HTTP contract without seeded expectations, evidence-boundary fingerprinting, strict-auth behavior, and response minimization.
 - Earlier local HTTP smoke test: health 200, unknown cases return 404. With `OSTRYN_CODEGEIST_TOKEN` configured, missing/wrong tokens return 401 and both the Forge custom header and bearer token return 200. The hero case is now `case_11` with `evidence_03`.
 - `npm run build` in `forge/`: panel bundle builds successfully.
 - `node --check src/index.js` and `node --check static/panel/src/index.js`: pass; direct module import also succeeds after adding a Forge resolver CommonJS interop shim.
-- Direct `@forge/manifest` validation passes with zero errors when only `app.rovo` is temporarily omitted; `rovo:agent`, `rovo:skill`, `rovo:mcp`, actions, resources, functions, and the hardcoded remote all validate. Full validation with the pinned 16.0.0 schema fails only on the now-documented `app.rovo` field. First try a controlled deploy workaround; if the server rejects it, deploy without `app.rovo` before the post-deadline enforcement date.
+- Manifest validates against the `@forge/cli` 16.2.0 schema (ajv) with zero errors except the documented `app.rovo` lag (`AppSchema` has `additionalProperties: false` and no `rovo` property; the current Rovo docs require the field). Production deploys therefore use `--no-verify` for that field only; server-side manifest validation accepted it (Dec 10 and Dec 18 deploys).
 - Original regression path: `.venv/bin/python code/main.py --offline` wrote 518 rows; sample evaluator still reports status accuracy 1.0, step F1 0.9608, evidence accuracy 0.9793; schema validator reports 0 problems.
 
-### Deployment now proven
+### Deployment proven
 
-- Production Fly hosting for the Python audit service: `https://ostryn-codegeist.fly.dev`. Verified unauthenticated `/healthz` 200, strict-auth 401s, authenticated demo cases, evidence boundary, hero audit creation, and stored audit retrieval. Image size reported by the remote build: 47MB.
+- Production Fly hosting for the Python audit service: `https://ostryn-codegeist.fly.dev`. Verified unauthenticated `/healthz` 200, strict-auth 401s (fail-closed with `OSTRYN_REQUIRE_AUTH=true`), authenticated demo cases, evidence boundary, hero audit creation, and stored audit retrieval. Image size reported by the remote build: 47MB. Redeployed Dec 18 with request-ref support; `auto_stop_machines="off"`, `min_machines_running=1`, 15s `/healthz` checks. Ops runbook: `docs/codegeist-ops-runbook.md`.
+- Forge production deployment version 2 (Dec 18): `forge login -u ungethe@gmail.com --read-token --non-interactive` + `forge deploy -e production --no-verify`; encrypted `OSTRYN_SERVICE_TOKEN` intact; sharing link live.
 
 ### December 10 real-site validation checkpoint
 
@@ -362,12 +363,12 @@ Validated against `one-atlas-vkpd.atlassian.net` in project `PLAT`:
 - MCP: `Audit deletion request` was visible in Rovo Studio connected-app tools and added to a draft custom validation agent.
 - Distribution: sharing with anyone is enabled and the installation link is in `docs/codegeist-judge-setup.md` / `docs/codegeist-devpost-draft.md`; the install landing page loads with correct permission disclosure.
 
-Submission status: **submitted on Devpost** with the public captioned video at https://youtu.be/7Fu1oz6XsWA. Implementation and validated workflow are credible frontrunner material; the remaining score loss is concentrated in independent install proof and the inherent repository-packaged evidence-workspace limitation.
+Submission status: **submitted on Devpost** with the public captioned video at https://youtu.be/7Fu1oz6XsWA, and edited Dec 18 with a judge quickstart (DSR refs) plus the independent-install proof. Forge redeployed as v2 on Dec 18 and re-verified live (`PLAT-33510`, `DSR-2026-0011` → `INCOMPLETE`, Jira comment + Confluence page `4194305` updated, re-audit comparison stable). The only remaining known limitations are the repository-packaged fictional evidence workspace (disclosed on the app's evidence boundary) and Teamwork Graph ingestion not being implemented.
 
-### Not yet proven
+### Not implemented (deliberately out of scope)
 
-- Independent second-site/account installation using the public sharing link.
-- Teamwork Graph ingestion.
+- Teamwork Graph ingestion (bonus not claimed).
+- Live tenant connectors; the demo evidence workspace is repository-packaged fictional data, disclosed as the evidence boundary.
 
 ### Local run commands
 

@@ -10,7 +10,7 @@ Do not open with architecture. Open with the operational contradiction:
 
 ## 0:00–0:20 — problem and stakes
 
-Visual: Jira issue titled `Deletion request case_11 — workflow marked complete`.
+Visual: Jira issue titled `Deletion request DSR-2026-0011 — workflow marked complete`. (The recorded video used the legacy `case_11` id in the issue title; both forms are detected by the app.)
 
 Script:
 
@@ -62,9 +62,9 @@ Script:
 
 Actions:
 
-1. Run or show `case_14` restore-risk control.
-2. Run or show `case_01` complete control.
-3. Run or show `case_533` not-applicable control.
+1. Run or show `DSR-2026-0014` restore-risk control.
+2. Run or show `DSR-2026-0001` complete control.
+3. Run or show `DSR-2026-0533` not-applicable control.
 
 Script:
 
@@ -98,10 +98,10 @@ Script:
 
 Use the validated demo site `one-atlas-vkpd.atlassian.net` and project `PLAT`:
 
-- hero: `PLAT-33510` / `case_11` / expected `INCOMPLETE`;
-- restore-risk control: `PLAT-33511` / `case_14`;
-- complete control: `PLAT-33512` / `case_01`;
-- not-applicable control: `PLAT-33513` / `case_533`;
+- hero: `PLAT-33510` / request ref `DSR-2026-0011` (internal `case_11`) / expected `INCOMPLETE`;
+- restore-risk control: `PLAT-33511` / `DSR-2026-0014`;
+- complete control: `PLAT-33512` / `DSR-2026-0001`;
+- not-applicable control: `PLAT-33513` / `DSR-2026-0533`;
 - remediation items already created: `PLAT-33514` through `PLAT-33517`;
 - Confluence receipt: `Ostryn deletion audit PLAT-33510` in `SECOPS`.
 

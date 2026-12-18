@@ -11,7 +11,7 @@ The demo uses fictional people, fictional tenants, and synthetic evidence.
 ## 2. Runtime data flow
 
 1. A Jira operator or Rovo agent invokes the Ostryn Forge app.
-2. The Forge function sends a deletion-request identifier to the Ostryn audit service through Forge Remote.
+2. The Forge function sends an operator-facing deletion-request reference (`DSR-####-####`, the fictional requester email, or a legacy internal case id) to the Ostryn audit service through Forge Remote; the service resolves it inside the configured fictional evidence workspace.
 3. The audit service evaluates the configured synthetic evidence bundle and returns a minimized audit assessment. `/v1/evidence-boundary` separately exposes the synthetic workspace composition and fingerprint.
 4. The Forge app writes the assessment back to Jira:
    - human-readable comment receipt;
@@ -23,7 +23,7 @@ The demo uses fictional people, fictional tenants, and synthetic evidence.
 
 The following leaves the Atlassian site for the remote audit service:
 
-- the selected fictional/demo case identifier;
+- the selected fictional demo request reference (DSR ref / requester email); never raw request text;
 - the current Jira issue key when supplied for correlation.
 
 The service does **not** need or receive Jira issue contents, comments, attachments, customer account data, or Atlassian user profiles for the current demo path.
