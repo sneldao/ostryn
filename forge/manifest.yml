@@ -54,12 +54,19 @@ modules:
         the configured evidence workspace. Use issue context or a case
         identifier; do not invent either one.
       inputs:
-        caseId:
-          title: Case ID
+        requestRef:
+          title: Deletion request reference
           type: string
           required: false
-          description: The deletion-request identifier in the configured evidence
-            workspace. The curated hero demo case is case_11.
+          description: The operator-facing deletion-request reference in the
+            configured evidence workspace, e.g. DSR-2026-0011 (curated hero
+            demo), or the fictional requester email. Omit when invoked from
+            the current issue.
+        caseId:
+          title: Case ID (legacy)
+          type: string
+          required: false
+          description: Legacy internal case identifier. Prefer requestRef.
         issueKey:
           title: Issue key
           type: string

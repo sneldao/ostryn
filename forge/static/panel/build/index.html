@@ -16,12 +16,12 @@
       </header>
 
       <form data-audit-form class="audit-form">
-        <label for="case-id">Demo evidence scenario</label>
+        <label for="case-id">Deletion request reference</label>
         <div class="input-row">
-          <input id="case-id" data-case-input placeholder="Detect from issue or choose below" pattern="case_[0-9]+" autocomplete="off">
+          <input id="case-id" data-case-input placeholder="Detected from the issue, e.g. DSR-2026-0011" pattern="(DSR-[0-9]{4}-[0-9]{4}|case_[0-9]+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})" autocomplete="off">
           <button data-run-button type="submit">Run audit</button>
         </div>
-        <p class="hint">Choose a curated fictional scenario below, or leave blank to detect the deletion-request identifier in the issue. The hero path contradicts a COMPLETE workflow claim; controls cover restore risk, complete, and not-applicable outcomes.</p>
+        <p class="hint">Choose a curated fictional scenario below, or leave blank to detect the deletion-request reference (DSR-####-#### or requester email) in the issue summary or description. The hero path contradicts a COMPLETE workflow claim; controls cover restore risk, complete, and not-applicable outcomes.</p>
         <div class="case-picker" data-case-picker></div>
       </form>
 

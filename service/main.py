@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 CODE_DIR = Path(__file__).resolve().parents[1] / "code"
 if str(CODE_DIR) not in sys.path:
@@ -26,8 +26,12 @@ from codegeist_audit import (  # noqa: E402
 
 
 class AuditRequest(BaseModel):
-    case_id: str = Field(min_length=1)
+    case_id: str | None = None
+    request_ref: str | None = None
     issue_key: str | None = None
+
+    def resolved_ref(self) -> str:
+        return (self.request_ref or self.case_id or "").strip() or "missing"
 
 
 @lru_cache
@@ -119,12 +123,13 @@ def get_evidence_boundary() -> dict[str, Any]:
 
 @app.post("/v1/audits", dependencies=[Depends(require_remote_auth)])
 def create_audit(request: AuditRequest) -> dict[str, Any]:
+    ref = request.resolved_ref()
     try:
-        return get_service().audit_case(request.case_id)
+        return get_service().audit_case(ref)
     except CaseNotFoundError:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"unknown case_id: {request.case_id}",
+            detail=f"unknown deletion request: {ref}",
         ) from None
 
 
@@ -135,5 +140,5 @@ def get_audit(case_id: str) -> dict[str, Any]:
     except CaseNotFoundError:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"unknown case_id: {case_id}",
+            detail=f"unknown deletion request: {case_id}",
         ) from None

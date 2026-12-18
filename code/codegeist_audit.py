@@ -183,11 +183,34 @@ class AuditService:
             self.fixture_dir,
             self.evidence_manifest,
         )
+        # Map operator-facing request references (DSR-####-#### or the fictional
+        # requester email) to internal case ids. Expected verdicts are never part
+        # of the public fixture or the demo API.
+        self.ref_to_case: dict[str, str] = {}
+        for item in self.fixture_manifest.get("demo_cases", []):
+            case_id = item.get("case_id")
+            if case_id not in self.by_id:
+                continue
+            if item.get("request_ref"):
+                self.ref_to_case[str(item["request_ref"]).strip().lower()] = case_id
+            if item.get("requester_email"):
+                self.ref_to_case[str(item["requester_email"]).strip().lower()] = case_id
 
-    def audit_case(self, case_id: str) -> dict[str, Any]:
-        case = self.by_id.get(case_id)
-        if case is None:
-            raise CaseNotFoundError(case_id)
+    def resolve_request(self, ref: str) -> str:
+        """Resolve a case id, DSR request ref, or demo requester email to a case id."""
+        value = str(ref or "").strip()
+        if not value:
+            raise CaseNotFoundError(ref)
+        if value in self.by_id:
+            return value
+        mapped = self.ref_to_case.get(value.lower())
+        if mapped:
+            return mapped
+        raise CaseNotFoundError(ref)
+
+    def audit_case(self, ref: str) -> dict[str, Any]:
+        case_id = self.resolve_request(ref)
+        case = self.by_id[case_id]
         return serialize_result(
             case,
             self.auditor.audit(case),
@@ -202,9 +225,13 @@ class AuditService:
             if case_id not in self.by_id:
                 continue
             audit = self.audit_case(case_id)
-            cases.append(
+            entry = {
+                k: v
+                for k, v in item.items()
+                if k not in {"expected_status"}  # never expose seeded expectations
+            }
+            entry.update(
                 {
-                    **item,
                     "deletion_status": audit["deletion_status"],
                     "headline": audit["summary"]["headline"],
                     "finding_count": audit["summary"]["finding_count"],
@@ -212,6 +239,7 @@ class AuditService:
                     "verification_count": audit["summary"]["verification_count"],
                 }
             )
+            cases.append(entry)
         return cases
 
 

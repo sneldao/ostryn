@@ -97,8 +97,36 @@ class AuditServiceTest(unittest.TestCase):
                 "not_applicable_control": "case_533",
             },
         )
+        # Expected verdicts live in the gitignored expectations file and must
+        # never be exposed through the demo API.
+        expected = json.loads(
+            (
+                REPO_ROOT / "fixtures" / "codegeist" / "expected_statuses.json"
+            ).read_text()
+        )["demo_cases"]
         for item in cases:
-            self.assertEqual(item["deletion_status"], item["expected_status"])
+            self.assertNotIn("expected_status", item)
+            self.assertEqual(item["deletion_status"], expected[item["key"]])
+
+    def test_request_refs_and_emails_resolve_to_demo_cases(self) -> None:
+        self.assertEqual(self.service.resolve_request("DSR-2026-0011"), "case_11")
+        self.assertEqual(self.service.resolve_request("dsr-2026-0014"), "case_14")
+        self.assertEqual(
+            self.service.resolve_request("novak.tomasz@icloud.com"), "case_11"
+        )
+        self.assertEqual(self.service.resolve_request("case_01"), "case_01")
+        with self.assertRaises(CaseNotFoundError):
+            self.service.resolve_request("DSR-9999-9999")
+        hero = self.service.audit_case("DSR-2026-0011")
+        self.assertEqual(hero["deletion_status"], "INCOMPLETE")
+        self.assertEqual(hero["case_id"], "case_11")
+
+    def test_demo_cases_expose_request_refs(self) -> None:
+        cases = {item["key"]: item for item in self.service.demo_cases()}
+        self.assertEqual(cases["hero_incomplete"]["request_ref"], "DSR-2026-0011")
+        self.assertEqual(
+            cases["hero_incomplete"]["requester_email"], "novak.tomasz@icloud.com"
+        )
 
     def test_workspace_evidence_boundary_is_fingerprinted(self) -> None:
         boundary = self.service.evidence_boundary

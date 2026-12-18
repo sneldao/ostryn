@@ -6288,17 +6288,18 @@ Please see https://iframe-resizer.com/upgrade for more details.
   function renderDemoCases(cases) {
     if (!pickerEl) return;
     if (!cases?.length) {
-      pickerEl.innerHTML = '<p class="muted">Curated demo cases are unavailable. Enter a case id manually.</p>';
+      pickerEl.innerHTML = '<p class="muted">Curated demo requests are unavailable. Enter a deletion-request reference manually.</p>';
       return;
     }
-    pickerEl.innerHTML = cases.map(
-      (item) => `
-        <button type="button" class="case-card" data-select-case="${escapeHtml(item.case_id)}">
+    pickerEl.innerHTML = cases.map((item) => {
+      const ref = item.request_ref || item.case_id;
+      return `
+        <button type="button" class="case-card" data-select-case="${escapeHtml(ref)}">
           <span class="case-title">${escapeHtml(item.title || item.key)}</span>
-          <span class="case-meta"><code>${escapeHtml(item.case_id)}</code> \xB7 ${escapeHtml(item.expected_status || item.deletion_status || "")}</span>
+          <span class="case-meta"><code>${escapeHtml(ref)}</code></span>
           <span class="case-why">${escapeHtml(item.why || "")}</span>
-        </button>`
-    ).join("");
+        </button>`;
+    }).join("");
     pickerEl.querySelectorAll("[data-select-case]").forEach((button) => {
       button.addEventListener("click", () => {
         inputEl.value = button.dataset.selectCase;

@@ -2,7 +2,7 @@
 
 > Last updated: December 10, 2026 after Devpost submission.
 
-**Submitted on Devpost.** The service, Forge production app, live Jira/Confluence writeback, remediation idempotency, Rovo agent, MCP tool exposure, public installation link, public demo video, and Devpost submission are complete. One independent clean-site install test remains a useful post-submission validation gap; edits remain possible until the deadline.
+**Submitted on Devpost.** The service, Forge production app, live Jira/Confluence writeback, remediation idempotency, Rovo agent, MCP tool exposure, public installation link, public demo video, and Devpost submission are complete. Independent second-account install test completed December 18, 2026 (see docs/codegeist-judge-setup.md §12 and docs/evidence-independent-install/); edits remain possible until the deadline.
 
 ## Hard gates
 

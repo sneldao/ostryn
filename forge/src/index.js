@@ -4,13 +4,17 @@ import api, { invokeRemote, route } from '@forge/api';
 const Resolver = ResolverImport.default || ResolverImport;
 const resolver = new Resolver();
 const CASE_ID_RE = /^case_[0-9]+$/;
+const REQUEST_REF_RE = /^DSR-[0-9]{4}-[0-9]{4}$/i;
+const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
 
-function normalizeCaseId(value) {
-  const caseId = String(value || '').trim();
-  if (!CASE_ID_RE.test(caseId)) {
-    throw new Error('Enter a deletion-request identifier from the configured evidence workspace, such as case_11 for the curated demo.');
+function normalizeRequestRef(value) {
+  const ref = String(value || '').trim();
+  if (CASE_ID_RE.test(ref) || REQUEST_REF_RE.test(ref) || EMAIL_RE.test(ref)) {
+    return ref;
   }
-  return caseId;
+  throw new Error(
+    'Enter a deletion-request reference from the configured evidence workspace, such as DSR-2026-0011 for the curated demo.',
+  );
 }
 
 function remoteHeaders() {
@@ -39,13 +43,14 @@ async function parseRemoteResponse(response, label) {
   return body;
 }
 
-async function invokeAuditService(caseId, issueKey) {
+async function invokeAuditService(requestRef, issueKey) {
   const response = await invokeRemote('ostryn-service', {
     path: '/v1/audits',
     method: 'POST',
     headers: remoteHeaders(),
     body: JSON.stringify({
-      case_id: caseId,
+      case_id: CASE_ID_RE.test(requestRef) ? requestRef : null,
+      request_ref: REQUEST_REF_RE.test(requestRef) || EMAIL_RE.test(requestRef) ? requestRef : null,
       issue_key: issueKey || null,
     }),
   });
@@ -72,7 +77,7 @@ function extractAdfText(node) {
   return `${ownText} ${childText}`;
 }
 
-async function detectCaseIdFromIssue(issueKey) {
+async function detectCaseIdFromIssue(issueKey) { // returns a DSR ref, legacy case id, or requester email
   const response = await api.asApp().requestJira(
     route`/rest/api/3/issue/${issueKey}?fields=summary,description`,
     {
@@ -88,7 +93,12 @@ async function detectCaseIdFromIssue(issueKey) {
     issue?.fields?.summary || '',
     extractAdfText(issue?.fields?.description),
   ].join(' ');
-  return text.match(/case_[0-9]+/i)?.[0]?.toLowerCase() || null;
+  const ref =
+    text.match(/DSR-[0-9]{4}-[0-9]{4}/i)?.[0]?.toUpperCase() ||
+    text.match(/case_[0-9]+/i)?.[0]?.toLowerCase() ||
+    text.match(EMAIL_RE)?.[0] ||
+    null;
+  return ref;
 }
 
 function paragraph(text) {
@@ -437,9 +447,9 @@ async function readAuditProperty(issueKey) {
   return body.value || null;
 }
 
-async function runAudit(caseIdValue, issueKey, { writeback = true } = {}) {
-  const caseId = normalizeCaseId(caseIdValue);
-  const audit = await invokeAuditService(caseId, issueKey);
+async function runAudit(requestRefValue, issueKey, { writeback = true } = {}) {
+  const requestRef = normalizeRequestRef(requestRefValue);
+  const audit = await invokeAuditService(requestRef, issueKey);
   const result = {
     ...audit,
     writeback: {
@@ -532,11 +542,11 @@ async function runAudit(caseIdValue, issueKey, { writeback = true } = {}) {
 resolver.define('runAudit', async ({ payload, context }) => {
   const issueKey =
     payload.issueKey || context?.extension?.issue?.key || null;
-  let caseId = String(payload.caseId || '').trim();
-  if (!caseId && issueKey) {
-    caseId = await detectCaseIdFromIssue(issueKey);
+  let requestRef = String(payload.requestRef || payload.caseId || '').trim();
+  if (!requestRef && issueKey) {
+    requestRef = await detectCaseIdFromIssue(issueKey);
   }
-  return runAudit(caseId, issueKey, { writeback: true });
+  return runAudit(requestRef, issueKey, { writeback: true });
 });
 
 resolver.define('getLastAudit', async ({ payload, context }) => {
@@ -680,11 +690,11 @@ export async function auditDeletionRequest(payload = {}) {
   const contextualIssueKey = String(
     payload.issueKey || payload.context?.jira?.issueKey || '',
   ).trim();
-  let caseId = String(payload.caseId || '').trim();
-  if (!caseId && contextualIssueKey) {
-    caseId = await detectCaseIdFromIssue(contextualIssueKey);
+  let requestRef = String(payload.requestRef || payload.caseId || '').trim();
+  if (!requestRef && contextualIssueKey) {
+    requestRef = await detectCaseIdFromIssue(contextualIssueKey);
   }
-  return runAudit(caseId, null, { writeback: false });
+  return runAudit(requestRef, null, { writeback: false });
 }
 
 export async function getStoredAudit(payload = {}) {

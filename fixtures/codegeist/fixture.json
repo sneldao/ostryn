@@ -1,7 +1,7 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "name": "Ostryn Codegeist fictional deletion-audit fixture",
-  "description": "Synthetic commerce-platform evidence bundle used for local development and judge-environment demos. All people and tenant data are fictional.",
+  "description": "Synthetic commerce-platform evidence bundle used for local development and judge-environment demos. All people and tenant data are fictional. Demo requests are addressed by request_ref (e.g. DSR-2026-0011) or the fictional requester email; expected verdicts are kept in the gitignored expected_statuses.json used only by regression tests.",
   "dataset": {
     "type": "repository_csv_bundle",
     "path": "dataset/",
@@ -11,29 +11,33 @@
     {
       "key": "hero_incomplete",
       "case_id": "case_11",
+      "request_ref": "DSR-2026-0011",
+      "requester_email": "novak.tomasz@icloud.com",
       "title": "Workflow says complete; four systems disagree",
-      "expected_status": "INCOMPLETE",
       "why": "The deletion workflow reports COMPLETE, but evidence shows a remaining search record, exposed analytics and support identifiers, and an active synchronization path. This is the primary before/after demo."
     },
     {
       "key": "restore_risk",
       "case_id": "case_14",
+      "request_ref": "DSR-2026-0014",
+      "requester_email": "y.tanaka32@gmail.com",
       "title": "Deletion completed, restore path still unsafe",
-      "expected_status": "INCOMPLETE",
       "why": "The primary record is gone, but evidence shows an active backup restore risk, demonstrating recreation risk rather than simple record presence."
     },
     {
       "key": "complete_control",
       "case_id": "case_01",
+      "request_ref": "DSR-2026-0001",
+      "requester_email": "amina.elmasri@gmail.com",
       "title": "Evidence-backed complete control",
-      "expected_status": "COMPLETE",
       "why": "Evidence supports deletion completeness; useful as a passing control case."
     },
     {
       "key": "not_applicable_control",
       "case_id": "case_533",
+      "request_ref": "DSR-2026-0533",
+      "requester_email": "haruka-kato@gmail.com",
       "title": "Not a deletion request",
-      "expected_status": "NOT_APPLICABLE",
       "why": "The message asks for correction while keeping the account active, so the audit must return NOT_APPLICABLE."
     }
   ],

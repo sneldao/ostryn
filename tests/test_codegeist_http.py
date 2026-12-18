@@ -56,8 +56,21 @@ class HttpContractTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         cases = response.json()["demo_cases"]
         self.assertEqual(cases[0]["case_id"], "case_11")
+        self.assertEqual(cases[0]["request_ref"], "DSR-2026-0011")
+        self.assertNotIn("expected_status", cases[0])
         self.assertEqual(cases[0]["deletion_status"], "INCOMPLETE")
         self.assertTrue(response.json()["fictional_data"])
+
+    def test_audit_endpoint_accepts_request_ref(self) -> None:
+        with patch.dict(os.environ, {}, clear=True):
+            client = TestClient(app)
+            response = client.post("/v1/audits", json={"request_ref": "DSR-2026-0011"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["deletion_status"], "INCOMPLETE")
+        with patch.dict(os.environ, {}, clear=True):
+            client = TestClient(app)
+            missing = client.post("/v1/audits", json={"request_ref": "DSR-9999-9999"})
+        self.assertEqual(missing.status_code, 404)
 
     def test_evidence_boundary_endpoint_exposes_workspace_fingerprint(self) -> None:
         with patch.dict(os.environ, {}, clear=True):

@@ -1,0 +1,77 @@
+# Ostryn Codegeist 2026 — operations runbook (keep the demo alive through judging)
+
+Judging runs **January 5 – February 3, 2027**. Every judge install calls the hosted
+audit service through Forge Remote, so `https://ostryn-codegeist.fly.dev` must stay
+healthy for the whole window. The Forge app itself is hosted by Atlassian and needs no
+uptime work beyond keeping the deployment current and sharing enabled.
+
+## Components
+
+| Component | Where | Health check |
+|---|---|---|
+| Forge app `382b4bcf-f2cf-4b5b-ac59-3e127033086a` | Atlassian (production env) | Installation link opens; installed sites stay up to date automatically |
+| Audit service | Fly.io app `ostryn-codegeist` (1 × shared-cpu-1x 512MB, region `iad`, `auto_stop_machines = "off"`, `min_machines_running = 1`, `/healthz` check every 15s) | `curl https://ostryn-codegeist.fly.dev/healthz` → `{"ok":true,...,"auth_configured":true,"strict_auth_required":true}` |
+| Public install link | Developer console → Distribution → Sharing ("sharing with anyone") | Link opens the install landing page; keep sharing ON — the link stops working for new installs if sharing is turned off |
+| Demo video | https://youtu.be/7Fu1oz6XsWA | Embed renders on the Devpost page |
+| Devpost submission | https://devpost.com/software/ostryn | Editable until Dec 22, 2026 12:00 PT |
+
+## Daily / periodic checks (until Feb 3, 2027)
+
+```bash
+# 1. Service health + fail-closed auth
+curl -s https://ostryn-codegeist.fly.dev/healthz
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://ostryn-codegeist.fly.dev/v1/audits \
+  -H 'content-type: application/json' -d '{"request_ref":"DSR-2026-0011"}'   # expect 401
+
+# 2. Machine state (expect 1 started, checks passing)
+fly machines list -a ostryn-codegeist
+fly status -a ostryn-codegeist
+
+# 3. Recent errors
+fly logs -a ostryn-codegeist --no-tail | tail -50
+```
+
+## If the service is down or unhealthy
+
+```bash
+fly status -a ostryn-codegeist
+fly logs -a ostryn-codegeist --no-tail | tail -100
+fly machine restart 784e2339c49068 -a ostryn-codegeist   # use the current machine id
+# if the image is broken, redeploy from the repo (remote build, no local Docker needed):
+cd forge/.. && fly deploy --remote-only -a ostryn-codegeist
+```
+
+If the machine was accidentally stopped/scaled to zero: `fly scale count 1 -a ostryn-codegeist`
+(`auto_stop_machines = "off"` in `fly.toml` prevents auto-stop, but verify after any
+`fly scale` or console change).
+
+## Secrets
+
+- `OSTRYN_CODEGEIST_TOKEN` lives in Fly secrets and in Forge env variables
+  (`OSTRYN_SERVICE_TOKEN`, encrypted). Never print, commit, screenshot, or paste it.
+- Rotation: set a new value in Fly (`fly secrets set OSTRYN_CODEGEIST_TOKEN=... -a ostryn-codegeist`),
+  then update the Forge variable, then redeploy the Forge app (`forge deploy -e production`,
+  owner account), then re-test one panel audit.
+
+## Forge app updates during judging
+
+The Forge app auto-updates installed sites on `forge deploy -e production` (owner account:
+`cd forge && npx forge login && npx forge deploy -e production`). Use Node 24.
+Known CLI/schema mismatch: `@forge/cli` 16.2.0's bundled schema still rejects the
+documented `app.rovo` block (additionalProperties=false), so a deploy may need
+`--no-verify` for that field only; the server accepted it on the production deploy and the
+independent install worked. If the server ever rejects it, remove only `app.rovo` and
+redeploy.
+
+## If the app must be reinstalled by a judge
+
+Send the public installation link (in `docs/codegeist-judge-setup.md` §2/§11). The judge
+needs a Jira Cloud site where they are admin. Confluence is optional. Then follow the
+DSR quickstart in `docs/codegeist-judge-setup.md` §3–§6.
+
+## Fallback if the service cannot be restored quickly
+
+The Devpost page and judge instructions already include: the public demo video
+(https://youtu.be/7Fu1oz6XsWA) and local run instructions
+(`docs/codegeist-2026.md` §16: `uvicorn service.main:app`), so a judge can still see
+the full loop. Keep those links visible on the Devpost submission.

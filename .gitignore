@@ -26,3 +26,6 @@ node_modules/
 
 # private hackathon premortem
 /docs/codegeist-premortem.md
+
+# regression expectations (never public)
+/fixtures/codegeist/expected_statuses.json

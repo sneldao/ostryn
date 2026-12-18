@@ -18,21 +18,21 @@
 
 ## 3. Create demo issues
 
-Create four Jira issues in any project. Use these exact summaries so the app can detect the fictional deletion-request identifiers:
+Create four Jira issues in any project. Put the fictional deletion-request reference in the summary (or description) so the app detects it automatically — the panel also accepts a requester email and offers a curated scenario picker as a fallback:
 
-| Issue summary | Purpose |
-|---|---|
-| `Deletion request case_11 — workflow marked complete` | Hero incomplete audit: search, analytics, support, and synchronization evidence contradict the workflow claim. |
-| `Deletion request case_14 — restore path check` | Restore-risk control: primary deletion appears complete, but a restore path can recreate data. |
-| `Deletion request case_01 — completion control` | Complete control: evidence supports the deletion outcome. |
-| `Deletion request case_533 — correction request` | Not-applicable control: the user did not authorize deletion. |
+| Issue summary | Request ref | Purpose |
+|---|---|---|
+| `Deletion request DSR-2026-0011 — workflow marked complete` | `DSR-2026-0011` | Hero incomplete audit: search, analytics, support, and synchronization evidence contradict the workflow claim. |
+| `Deletion request DSR-2026-0014 — restore path check` | `DSR-2026-0014` | Restore-risk control: primary deletion appears complete, but a restore path can recreate data. |
+| `Deletion request DSR-2026-0001 — completion control` | `DSR-2026-0001` | Complete control: evidence supports the deletion outcome. |
+| `Deletion request DSR-2026-0533 — correction request` | `DSR-2026-0533` | Not-applicable control: the user did not authorize deletion. |
 
-No additional fields are required.
+No additional fields are required. All people, tenants, and evidence in these demo requests are fictional.
 
 ## 4. Run the hero audit
 
-1. Open the `case_11` issue.
-2. In the **Ostryn deletion audit** issue panel, either leave the input blank or choose **Workflow says complete; four systems disagree**.
+1. Open the `DSR-2026-0011` issue.
+2. In the **Ostryn deletion audit** issue panel, leave the input blank (the request ref is detected from the issue) or choose **Workflow says complete; four systems disagree**.
 3. Select **Run audit**.
 4. Expected result: `INCOMPLETE`.
 5. Confirm the panel shows:
@@ -53,15 +53,15 @@ No additional fields are required.
 
 Repeat the audit on the other seeded issues:
 
-- `case_14` should be `INCOMPLETE` because of restore risk.
-- `case_01` should be `COMPLETE` with verification evidence.
-- `case_533` should be `NOT_APPLICABLE` with no deletion steps.
+- `DSR-2026-0014` should be `INCOMPLETE` because of restore risk.
+- `DSR-2026-0001` should be `COMPLETE` with verification evidence.
+- `DSR-2026-0533` should be `NOT_APPLICABLE` with no deletion steps.
 
 ## 7. Optional Rovo/MCP path
 
 If Rovo is enabled on the site:
 
-1. Open the `case_11` issue.
+1. Open the `DSR-2026-0011` issue.
 2. Ask the Ostryn auditor: `Audit the deletion request on this issue`.
 3. Expected behavior: the agent uses the read-only audit tool, reports the evidence-backed status and boundary, and does not claim production deletion authority.
 4. Ask it to create remediation work. Expected behavior: it asks for explicit confirmation before invoking the consequential remediation action.
@@ -161,8 +161,18 @@ Validated on December 10, 2026:
 | Rovo agent | discoverable as `Ostryn auditor`; read stored audit, ran fresh read-only audit, explained evidence boundary, and used platform confirmation before remediation |
 | Rovo MCP | `Audit deletion request` was visible in Rovo Studio connected-app tools and successfully added to a draft custom validation agent |
 
+## 12. Independent (second-account) installation proof — December 18, 2026
+
+The public installation link was installed from a **separate Atlassian account that is not the app owner**, on a fresh site that had no prior relationship with the app:
+
+- Account: `papaandthejimjams@gmail.com` (orgs `papajams`, `papasworkspace-25857694`)
+- Site: `papasworkspace-25857694.atlassian.net` (Jira Free + Confluence Free added on the day of the test)
+- Result: install succeeded via the public link; Admin console → Connected apps shows `ostryn` with **2 connections (Jira required + Confluence)**, "Installed on Dec 18, 2026", "Method: Manual", version **2.2.0, up to date**
+- Evidence screenshots: `docs/evidence-independent-install/` (`02-install-success.png`, `04-connected-apps.png`)
+- A demo issue `KAN-1` ("Deletion request DSR-2026-0011 — workflow marked complete") was created on that site to exercise the panel.
+
 Remaining honest caveats after submission:
 
-- the installation link has been opened and its public install/permission page verified, but it has not yet been installed from a second independent judge account/site;
 - privacy and terms pages are publicly reachable in this repository;
-- the public captioned demo video is available at https://youtu.be/7Fu1oz6XsWA.
+- the public captioned demo video is available at https://youtu.be/7Fu1oz6XsWA;
+- the demo evidence workspace is repository-packaged synthetic data (fictional), not a live tenant connector — this limitation is stated on the app's evidence boundary.

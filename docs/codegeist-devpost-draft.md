@@ -35,12 +35,12 @@ Ostryn adds a deletion-audit panel to Jira issues. For a deletion request, it:
 7. creates or resumes idempotent remediation work items for incomplete audits; and
 8. produces canonical SHA-256 receipt fingerprints for the audit, cited evidence bundle, and evidence workspace boundary.
 
-The demo includes four judge-runnable scenarios:
+The demo includes four judge-runnable fictional scenarios, addressed by request reference (e.g. `DSR-2026-0011`) in the issue text or via the panel's scenario picker:
 
-- a hero case where the workflow says complete but four systems contradict it;
-- a restore-risk case where deletion can be undone by a backup path;
-- a complete control; and
-- a not-applicable control where the user did not authorize deletion.
+- `DSR-2026-0011` — a hero case where the workflow says complete but four systems contradict it;
+- `DSR-2026-0014` — a restore-risk case where deletion can be undone by a backup path;
+- `DSR-2026-0001` — a complete control; and
+- `DSR-2026-0533` — a not-applicable control where the user did not authorize deletion.
 
 Ostryn recommends and tracks remediation. It does **not** delete production records.
 
@@ -98,7 +98,7 @@ The original benchmark evaluation of the engine reached 100% deletion-status acc
 
 ## Real-site validation evidence
 
-The production Forge app was validated on a live Atlassian Cloud demo site:
+The production Forge app was validated on a live Atlassian Cloud demo site, and the public installation link was additionally installed from a **second, independent Atlassian account** (`papaandthejimjams@gmail.com`) on a fresh site (`papasworkspace-25857694.atlassian.net`) on December 18, 2026 — admin console shows the app installed with Jira (required) + Confluence connections, version up to date:
 
 - the hero `case_11` audit returned `INCOMPLETE` with four findings across search, analytics, support, and integration systems;
 - Jira comment and issue-property receipts were written by the app;

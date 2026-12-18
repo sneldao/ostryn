@@ -1,29 +1,43 @@
-# Ostryn — Ghost Data Still Exists
+# Ostryn — Evidence-Backed Deletion Assurance for Jira (Codegeist 2026)
 
-AI-powered deletion-audit agent for the HackerRank Orchestrate October 2026 challenge.
+**Ostryn is an Atlassian Forge app** that audits whether a deletion request actually
+deleted the person's data, then turns the evidence into owned remediation work inside
+Jira (and optionally Confluence), with Rovo agent/MCP access for operators.
 
-Northstar Shop lost $2.4M after a "deleted" customer came back as a ghost. Ostryn audits
-whether personal data was actually removed: for every deletion request it resolves the
-subject's current and historical identifiers, reconstructs the true state of every system
-at `audit_at` from evidence (never from workflow claims), applies the supplied retention
-policy, and produces the ordered findings, remediation plan, and verification checks.
+Submitted to **Codegeist 2026** (Apps for Business Teams): Devpost project at
+https://devpost.com/software/ostryn · public captioned demo video at
+https://youtu.be/7Fu1oz6XsWA · public installation link in
+[`docs/codegeist-judge-setup.md`](./docs/codegeist-judge-setup.md) (independently
+install-tested from a second Atlassian account on December 18, 2026 — see
+[`docs/evidence-independent-install/`](./docs/evidence-independent-install/)).
 
-Read [`problem_statement.md`](./problem_statement.md) for the challenge contract and
-[`AGENTS.md`](./AGENTS.md) for the agent protocol.
+The Forge app was built during the Codegeist submission period on top of the Ostryn
+deterministic audit engine. The app adds a Jira issue panel (**Ostryn deletion audit**),
+Forge Remote integration with the hosted audit service
+(`https://ostryn-codegeist.fly.dev`, strict token auth), Jira writeback (receipt
+comments, issue properties, idempotent remediation work items, issue links), optional
+Confluence audit-receipt pages, a Rovo agent + reusable skill, Rovo actions, and a
+`rovo:mcp` module. Demo requests are referenced by operator-facing request refs
+(e.g. `DSR-2026-0011`) detected from the issue text; all demo data is fictional.
 
-## Codegeist 2026 adaptation
-
-Ostryn is a submitted Codegeist 2026 project. The public captioned demo is at
-https://youtu.be/7Fu1oz6XsWA and the Devpost project is at
-https://devpost.com/software/ostryn. The Forge/Atlassian adaptation plan,
-parallel-build schedule, decision gates, privacy boundary, fixture plan, and submission checklist live in
-[`docs/codegeist-2026.md`](./docs/codegeist-2026.md). Supporting working documents
-cover the [competitive analysis](./docs/codegeist-competitive-analysis.md),
+Run sheet, decision gates, and submission checklist: [`docs/codegeist-2026.md`](./docs/codegeist-2026.md).
+Supporting docs: [competitive analysis](./docs/codegeist-competitive-analysis.md),
 [security/privacy architecture](./docs/codegeist-security-architecture.md),
-[judge setup draft](./docs/codegeist-judge-setup.md), and
-[demo-video script](./docs/codegeist-demo-script.md), plus evaluation-only [privacy](./docs/codegeist-privacy.md) and [terms](./docs/codegeist-terms.md). That adaptation is separate
-from the original HackerRank batch contract; do not break the terminal-run
-`output.csv` path while building it.
+[judge setup](./docs/codegeist-judge-setup.md),
+[demo-video script](./docs/codegeist-demo-script.md), [privacy](./docs/codegeist-privacy.md),
+[terms](./docs/codegeist-terms.md).
+
+## Background: the original deletion-audit engine
+
+Ostryn began as an AI-powered deletion-audit agent for the HackerRank Orchestrate
+October 2026 challenge ("Ghost Data Still Exists"). Northstar Shop lost $2.4M after a
+"deleted" customer came back as a ghost. For every deletion request the engine
+resolves the subject's current and historical identifiers, reconstructs the true state
+of every system at `audit_at` from evidence (never from workflow claims), applies the
+supplied retention policy, and produces the ordered findings, remediation plan, and
+verification checks. Read [`problem_statement.md`](./problem_statement.md) for that
+challenge contract and [`AGENTS.md`](./AGENTS.md) for the agent protocol. The original
+batch path (`python3 code/main.py` → `output.csv`) is preserved and regression-tested.
 
 ---
 
