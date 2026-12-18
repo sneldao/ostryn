@@ -131,7 +131,7 @@ printf '%s' "<service-token>" | ./node_modules/.bin/forge variables set OSTRYN_S
 
 Use Node 24, not Node 26. `forge register` replaces the placeholder app id in `forge/manifest.yml`. The audit-service URL is intentionally hardcoded in the manifest remote to avoid manifest-variable substitution regressions. Set `OSTRYN_CONFLUENCE_SPACE_ID` only after choosing the receipt space.
 
-Known CLI/schema mismatch: local `@forge/manifest` 13.10.0 accepts all current modules but rejects the newer `app.rovo` metadata block. First try deploying with the documented block using `--no-verify` only if normal validation fails for that reason; if the server also rejects it, temporarily remove only `app.rovo` while keeping `rovo:agent`, `rovo:skill`, and `rovo:mcp`. The platform enforcement date for requiring `app.rovo` is after the Codegeist submission deadline.
+Known CLI/schema mismatch: `@forge/cli` 16.2.0's bundled `@forge/manifest` schema still rejects the documented `app.rovo` metadata block (`AppSchema` has `additionalProperties: false` and no `rovo` property). Deploy with `--no-verify` for that reason only; server-side manifest validation accepted the block on the production deploy (verified Dec 18, 2026). If the server ever rejects it, temporarily remove only `app.rovo` while keeping `rovo:agent`, `rovo:skill`, and `rovo:mcp`. CLI login on 16.2.0 is token-based: `npx forge login -u <owner-email> --read-token --non-interactive < token-file`.
 
 After production deployment, create the judge link in the Atlassian Developer Console under **Distribution → Sharing**. `forge install` installs the app on the operator site but does not create the public judge installation link.
 
@@ -170,6 +170,7 @@ The public installation link was installed from a **separate Atlassian account t
 - Result: install succeeded via the public link; Admin console → Connected apps shows `ostryn` with **2 connections (Jira required + Confluence)**, "Installed on Dec 18, 2026", "Method: Manual", version **2.2.0, up to date**
 - Evidence screenshots: `docs/evidence-independent-install/` (`02-install-success.png`, `04-connected-apps.png`)
 - A demo issue `KAN-1` ("Deletion request DSR-2026-0011 — workflow marked complete") was created on that site to exercise the panel.
+- On December 18, 2026 the app was redeployed to production (version 2) with the DSR request-ref intake and re-verified on the owner site: `PLAT-33510` panel run with `DSR-2026-0011` returned `INCOMPLETE` (4 findings / 4 remediation / 6 verification), wrote the Jira receipt comment, updated Confluence receipt page `4194305`, and showed a stable re-audit comparison. Installed sites (including the independent test site) auto-update to the latest deployed version.
 
 Remaining honest caveats after submission:
 
