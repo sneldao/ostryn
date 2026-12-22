@@ -55,6 +55,40 @@ modules:
         - get-stored-audit
         - create-remediation-plan
         - verify-remediation
+  graph:connector:
+    - key: ostryn-deletion-audit-graph
+      name: Ostryn deletion audit receipts
+      icons:
+        light: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+        dark: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      objectTypes:
+        - atlassian:document
+      capabilities:
+        syncFidelity: upsert
+        supportsIncrementalSync: true
+        replicatesPermissions: false
+      datasource:
+        formConfiguration:
+          instructions:
+            - Connect Ostryn to publish minimized deletion-audit receipts
+              (verdict, fingerprints, systems) as Teamwork Graph documents
+              associated with their Jira issues. No subject identifiers are
+              ingested.
+          form:
+            - key: connection
+              type: header
+              title: Ostryn receipt ingestion
+              description: Choose which Jira projects' audit receipts should be
+                ingested into Teamwork Graph.
+              properties:
+                - key: projectFilter
+                  label: Jira project keys (comma-separated, empty for all)
+                  type: string
+                  isRequired: false
+          validateConnection:
+            function: graphValidateConnection
+        onConnectionChange:
+          function: graphConnectionChange
   action:
     - key: audit-deletion-request
       name: Audit deletion request

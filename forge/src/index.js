@@ -4,6 +4,7 @@ import {
   appendAuditHistory,
   buildVerification,
   compareAudits,
+  shouldAllowTransition,
 } from './lib.js';
 
 const Resolver = ResolverImport.default || ResolverImport;
@@ -1041,16 +1042,9 @@ export async function workflowValidator(payload = {}) {
   }
   try {
     const stored = await readAuditProperty(issueKey);
-    if (!stored) return { result: true };
-    if (stored.deletion_status !== 'INCOMPLETE') return { result: true };
-    if (stored.verification?.verification_status === 'PASS') {
-      return { result: true };
-    }
-    return {
-      result: false,
-      message:
-        'Ostryn verification has not passed for this deletion request. Run "Re-run and verify" in the Ostryn panel and wait for PASS before closing.',
-    };
+    const decision = shouldAllowTransition(stored);
+    if (decision.allow) return { result: true };
+    return { result: false, message: decision.message };
   } catch (error) {
     console.log(
       `[ostryn] workflowValidator failed for ${issueKey}: ${String(error?.message || error)}`,

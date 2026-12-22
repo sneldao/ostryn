@@ -135,15 +135,27 @@ DSR quickstart in `docs/codegeist-judge-setup.md` §3–§6.
   `npx forge deploy -e production --no-verify` (owner account, same documented
   `app.rovo` client-schema workaround). New panel, `getWorkspaceExample`, workflow
   validator, and verification resolvers are live.
-- Forge production is now app `3.0.0` (deployed 2026-12-22T17:30Z; latest code
-  hotfix redeployed for the queue). Owner site `one-atlas-vkpd` was upgraded to
-  `Version 3 / Up-to-date` (accepted graph-read scopes). Project page
+- Forge production is now app `3.3.0` (Atlassian Administration
+  `Version / Up to date 3.3.0`; Forge install list `Version 3 / Up-to-date`).
+  Owner site `one-atlas-vkpd` was upgraded to `Version 3 / Up-to-date` (accepted
+  graph-read scopes). Project page
   `https://one-atlas-vkpd.atlassian.net/jira/software/projects/PLAT/apps/382b4bcf-f2cf-4b5b-ac59-3e127033086a/c1494c4f-3a05-4d66-a830-cfffa673a941`
   loaded existing remediation items `PLAT-33514`–`PLAT-33517`, and **Hero:
   incomplete** returned `INCOMPLETE` under strict FIT. The queue resolver was
   fixed from deprecated `/rest/api/3/search` (410) to `POST /rest/api/3/search/jql`
-  and re-verified live. `papajams` and `papasworkspace` installations remain
-  `Version 2 / Outdated` until upgraded or freshly installed.
+  and re-verified live.
+- Both papa-account sites were upgraded in place via Atlassian Administration as
+  `papaandthejimjams@gmail.com` (Site settings → Connected apps → ostryn →
+  Update), which required no Forge CLI login switch or emailed step-up code:
+  `papajams.atlassian.net` and `papasworkspace-25857694.atlassian.net` are both
+  `Version 3 / Up-to-date` at app `3.3.0` (Forge install list shows all three
+  sites `Version 3 / Up-to-date`).
+- Independent papa-account project-page canary on `papajams` project `KAN`:
+  `https://papajams.atlassian.net/jira/software/projects/KAN/apps/382b4bcf-f2cf-4b5b-ac59-3e127033086a/c1494c4f-3a05-4d66-a830-cfffa673a941`
+  loaded under strict FIT, queue rendered `No remediation work yet…`, and
+  **Hero: incomplete** returned `INCOMPLETE` (4 findings / 4 remediation /
+  6 verification checks). Evidence:
+  `docs/evidence-live-canary/2026-12-22-papajams-project-page.txt`.
 - Devpost live About section updated 2026-12-22 and verified on the public page
   to include the one-click closure demo, strict FIT verification, project-page
   queue, and verification gate.

@@ -1,7 +1,7 @@
 # Live deployment canary — December 22, 2026
 
 Production validation after deploying the WS1/WS2 slice (commit `8143c98`) to Fly
-and Forge, followed by the 3.0.0 project-page deploy and queue hotfix:
+and Forge, followed by the 3.3.0 project-page deploy and queue hotfix:
 
 - **Service:** `https://ostryn-codegeist.fly.dev`
   - Fly image `ostryn-codegeist:deployment-01MAFC9VE9YVM7CFXDTJ5DTQ12`
@@ -20,9 +20,14 @@ and Forge, followed by the 3.0.0 project-page deploy and queue hotfix:
     4 findings.
 - **Independent account (`papajams.atlassian.net`, issue `KAN-1`):**
   - Panel preflight all clear under strict FIT and the new example buttons render.
-  - This installation remains `Version 2 / Outdated app`; upgrade or fresh install
-    is needed to pick up the 3.0.0 project page.
-- **3.0.0 project page (`one-atlas-vkpd`, upgraded to `Version 3 / Up-to-date`):**
+  - Upgraded in place via Atlassian Administration to `Version 3 / Up-to-date`
+    (app `3.3.0`) on 2026-12-22; `papasworkspace-25857694.atlassian.net` was also
+    upgraded to `Version 3 / Up-to-date`.
+  - Independent project-page canary on project `KAN`: page loaded under strict FIT,
+    queue showed `No remediation work yet…`, and **Hero: incomplete** returned
+    `INCOMPLETE` with 4 findings / 4 remediation / 6 verification checks
+    (`2026-12-22-papajams-project-page.txt`).
+- **Running project page (`one-atlas-vkpd`, upgraded to `Version 3 / Up-to-date` / app `3.3.0`):**
   - `Ostryn deletion audit queue` renders existing remediation items
     `PLAT-33514`–`PLAT-33517`.
   - **Hero: incomplete** quick action returned `INCOMPLETE` with 4 findings /
@@ -37,7 +42,9 @@ Files:
   `DSR-2026-0011` audit.
 - `2026-12-22-papajams-fit-panel.txt` — independent-account panel snapshot under
   strict FIT.
-- `2026-12-22-project-page-queue.txt` — owner-site snapshot of the 3.0.0 project
+- `2026-12-22-project-page-queue.txt` — owner-site snapshot of the 3.3.0 project
   page showing the remediation queue and the **Hero: incomplete** audit result.
+- `2026-12-22-papajams-project-page.txt` — independent papa-account project-page
+  snapshot after upgrade, showing the empty queue and **Hero: incomplete** audit.
 
 These snapshots contain only fictional demo data and stable references.

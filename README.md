@@ -278,7 +278,20 @@ copy (engine, connectors, service, Forge app, public docs, tests, metrics)
 with the 518-case evaluation benchmark removed. The bundled demo dataset keeps
 the public sample set plus the `case_533` control so the service and tests run
 unchanged (54 tests pass in the clean copy; one regression-only test skips by
-design). Publish that directory as the public product repository.
+design). The clean copy is published at
+https://github.com/udirobert/ostryn-product.
+
+## Cold-read and pilot evidence
+
+- `docs/cold-read-test.md` — 4 independent synthetic cold readers; 4/4 stated
+  the deletion-assurance wedge correctly (not a PII scanner). Human cold read
+  still pending.
+- `docs/pilot-protocol.md` — protocol for a real operator session plus a
+  labelled internal simulated baseline (automated timings only, not a customer
+  pilot).
+- Fresh 3.3.0 walkthrough video (2:48, captions):
+  `videos/codegeist-demo/renders/ostryn-codegeist-demo-3.3.0.mp4` (upload to
+  YouTube and replace the old link before final submission).
 
 ## Progress
 

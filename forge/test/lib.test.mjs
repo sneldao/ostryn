@@ -4,6 +4,7 @@ import {
   appendAuditHistory,
   buildVerification,
   compareAudits,
+  shouldAllowTransition,
 } from '../src/lib.js';
 
 const step = (op, rid, extra = {}) => ({
@@ -128,4 +129,44 @@ test('compareAudits reports status change and deltas', () => {
   assert.equal(result.receipt_changed, true);
   assert.equal(result.finding_count_delta, -4);
   assert.equal(result.verification_count_delta, 2);
+});
+
+test('workflow gate blocks closing an unverified INCOMPLETE audit', () => {
+  const decision = shouldAllowTransition({
+    deletion_status: 'INCOMPLETE',
+    verification: null,
+  });
+  assert.equal(decision.allow, false);
+  assert.match(decision.message, /Re-run and verify/);
+});
+
+test('workflow gate allows closing after verification PASS', () => {
+  assert.deepEqual(
+    shouldAllowTransition({
+      deletion_status: 'INCOMPLETE',
+      verification: { verification_status: 'PASS' },
+    }),
+    { allow: true, reason: 'verification_passed' },
+  );
+});
+
+test('workflow gate never blocks non-Ostryn issues or completed audits', () => {
+  assert.equal(shouldAllowTransition(null).allow, true);
+  assert.equal(shouldAllowTransition({}).allow, true);
+  assert.equal(
+    shouldAllowTransition({ deletion_status: 'COMPLETE' }).allow,
+    true,
+  );
+  assert.equal(
+    shouldAllowTransition({ deletion_status: 'NOT_APPLICABLE' }).allow,
+    true,
+  );
+});
+
+test('workflow gate blocks when verification FAILED', () => {
+  const decision = shouldAllowTransition({
+    deletion_status: 'INCOMPLETE',
+    verification: { verification_status: 'FAIL' },
+  });
+  assert.equal(decision.allow, false);
 });

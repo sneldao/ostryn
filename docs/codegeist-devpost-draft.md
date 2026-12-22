@@ -60,7 +60,10 @@ Ostryn is implemented as an Atlassian Forge app with:
 - a **Rovo agent** for evidence-boundary-aware audit assistance;
 - a reusable **Rovo skill** encoding the audit-review workflow;
 - read-only versus consequential **Rovo actions**, including verification; and
-- a **rovo:mcp** module exposing narrow audit, stored-receipt, remediation-planning, and verification tools to agents.
+- a **rovo:mcp** module exposing narrow audit, stored-receipt, remediation-planning, and verification tools to agents;
+- a **jira:workflowValidator** that blocks closing an `INCOMPLETE` request until verification passes;
+- a **graph:connector** (`atlassian:document` receipts, minimized: verdict, fingerprints, systems — no subject identifiers) with a panel action to publish a receipt; and
+- a **project-page queue** that also serves as a fallback audit surface.
 
 The remote audit service verifies Atlassian Forge Invocation Tokens (JWKS signature, issuer, app audience, expiry) and enforces strict fail-closed FIT authentication in production; the legacy shared token remains only a local/transitional fallback. The demo workspace contains only fictional data.
 
@@ -88,13 +91,19 @@ The audit engine is deterministic and evidence-centered. It:
 - separates findings supported by cited evidence from future remediation and verification steps; and
 - serializes a minimized, versioned audit contract with canonical integrity fingerprints.
 
-The original benchmark evaluation of the engine reached 100% deletion-status accuracy on the labelled 32-case sample, with strong step-level and evidence-citation metrics. That benchmark is not the product demo; it is evidence that the underlying reconstruction engine is non-trivial and testable. Every verdict the app produces is deterministic and reproducible from its cited evidence bundle.
+The original benchmark evaluation of the engine reached 100% deletion-status accuracy on the labelled 32-case public sample, with strong step-level and evidence-citation metrics. The 518-case benchmark is kept as a zero-diff regression suite (`python3 code/main.py --offline` reproduces `output.csv` exactly). Measured product outcomes are in `evaluation/impact_metrics.md`: across the 518 requests, **64.2% of workflow `COMPLETE` claims were contradicted by evidence** (163 of 254), the full evidence pipeline costs ~1.1 ms per request, and the scripted closed loop proves `INCOMPLETE → COMPLETE` with 7/7 verification checks passing on fresh evidence. Every verdict is deterministic and reproducible from its cited evidence bundle.
 
-## Judge-runnable evidence workspaces (bring your own)
+## Judge-runnable evidence: your data, not just a fixture
 
-The app ships with a curated fictional workspace, and it also accepts **your own**: paste a workspace bundle (JSON: control tables + text evidence files, under 200 KB) into the panel's "Bring your own evidence workspace" section, name any request in it, and the same deterministic engine audits it end-to-end. A template with three worked examples (incomplete with an active data flow, complete, not-applicable) is in the judge setup guide. Every workspace is fingerprinted (SHA-256 over tables + file bytes), and the fingerprint appears on the receipt.
+The app ships with a curated fictional workspace, and it also accepts **your own** through a connector layer:
 
-The panel also ships two one-click examples (**Load incomplete example** / **Load remediated example**). Run the first to get `INCOMPLETE` with an active data flow and leftover search record, then the second to show the fresh receipt flip to `COMPLETE` with verification `PASS` on 3/3 checks — no JSON editing required. The repo also includes a seedable SQLite sandbox (`code/sandbox.py demo`) that proves the same closure loop with explicitly confirmed remediation.
+- **SQLite sandbox tenant** — one command seeds a small tenant with live tables (`python3 code/sandbox.py demo --db runs/sandbox_tenant.sqlite`) and proves the full loop: `INCOMPLETE` → 5 confirmed remediation steps → fresh collection → `COMPLETE`, 7/7 verification checks passing, new receipt hash, decoy subject isolated;
+- **Postgres connector** (`code/connectors/sql_tenant.py`) — same tenant schema and tested logic via psycopg 3;
+- **S3-compatible bucket connector** (`code/connectors/s3_bundle.py`) — stdlib AWS SigV4, https/SSRF guards, size caps, env-based credentials;
+- **HTTP/JSON evidence endpoint** (`code/connectors/http_json.py`) — host allowlist, private-IP SSRF rejection, no redirects, timeout/size caps;
+- **workspace bundle** — paste or upload JSON (control tables + text evidence files, under 200 KB) in the panel's "Bring your own evidence workspace" section.
+
+Connector records carry explicit `system_id` / `data_category`, so arbitrary resource ids and schemas work without fixture naming conventions. Every workspace is fingerprinted (SHA-256 over tables + file bytes), and the fingerprint appears on the receipt. The panel ships two one-click examples (**Load incomplete example** / **Load remediated example**) that flip `INCOMPLETE → COMPLETE` with verification `PASS` on 3/3 checks — no JSON editing required.
 
 ## Verifiable without trusting us
 
@@ -124,7 +133,7 @@ The production Forge app was validated on a live Atlassian Cloud demo site, and 
 - the Ostryn Rovo agent read the stored audit, ran a fresh read-only audit, explained the evidence boundary, required confirmation for remediation, and reused existing work;
 - the MCP audit tool was visible in Rovo Studio connected-app tools and added successfully to a draft custom validation agent.
 
-On December 22, 2026 the production app was redeployed from the WS1/WS2 slice and re-validated with strict FIT enforcement: owner-site and independent-site panel preflight passed under `OSTRYN_REQUIRE_FIT=true`, and the built-in workspace closure demo returned `INCOMPLETE → COMPLETE` with verification `PASS` (3/3 checks) on fresh evidence. Production Forge app 3.0.0 adds a project-page audit queue and Rovo/MCP verification action; the upgraded owner site's project page renders existing remediation work and returns `INCOMPLETE` from its quick audit action under strict FIT. Evidence: `docs/evidence-live-canary/`.
+On December 22, 2026 the production app was redeployed and re-validated with strict FIT enforcement: owner-site and independent-site panel preflight passed under `OSTRYN_REQUIRE_FIT=true`, and the built-in workspace closure demo returned `INCOMPLETE → COMPLETE` with verification `PASS` (3/3 checks) on fresh evidence. Production Forge app 3.3.0 adds the project-page audit queue, Rovo/MCP `verify-remediation` action, a workflow verification gate, and the Teamwork Graph connector module. The upgraded owner site's project page renders existing remediation work and returns `INCOMPLETE` from its quick audit action under strict FIT. Both independent papa-account sites were upgraded in place to app 3.3.0 and the independent project page loaded under strict FIT, rendering an empty queue and returning `INCOMPLETE` from its quick audit action. Evidence: `docs/evidence-live-canary/`.
 
 ## Challenges
 
@@ -139,7 +148,10 @@ A second challenge was safe agency. It is easy to make an agent sound capable of
 - Contrasting judge-runnable outcomes rather than a single scripted happy path.
 - A Rovo/MCP surface with explicit evidence-boundary and confirmation behavior.
 - A verified Forge Invocation Token trust path and a one-click `INCOMPLETE → COMPLETE` workspace closure demo with fresh-evidence verification PASS.
-- A small authenticated remote service suitable for a constrained hackathon deployment.
+- A connector layer (SQLite sandbox, Postgres, S3-compatible SigV4, HTTP/JSON, workspace) with arbitrary-schema support, plus a scripted sandbox closure proof.
+- A workflow verification gate (unit-tested) and a project-page fallback audit queue.
+- Measured impact: 64.2% false-COMPLETE catch rate (163/254), ~1.1 ms/request pipeline, 7/7 verification closure, 0-diff 518-case regression, 54 Python + 9 Node tests.
+- A clean public product repository: https://github.com/udirobert/ostryn-product
 
 ## What we learned
 
@@ -149,10 +161,9 @@ The valuable unit is not an AI answer; it is an evidence-backed operational deci
 
 Production directions include:
 
-- tenant-configurable connectors for customer systems of record;
-- customer-hosted post-remediation evidence collection and verification at production scale;
-- customer-managed evidence retention and deployment options;
-- optional Teamwork Graph objects for deletion requests, evidence receipts, systems, owners, and remediation state;
+- a design-partner pilot with a real privacy/legal operator (protocol and internal simulated baseline in `docs/pilot-protocol.md`);
+- customer-managed evidence retention and a Forge-native/Runs-on-Atlassian engine path (the current deterministic engine runs as a FIT-verified Forge Remote service);
+- live validation of Teamwork Graph receipt ingestion/search with an org-admin-connected tenant (module is deployed; the panel degrades cleanly when unconnected);
 - richer JSM intake and customer-visible privacy-status patterns; and
 - policy packs for additional retention and regulatory workflows.
 
@@ -164,7 +175,11 @@ Judge setup guide: include the tested contents of `docs/codegeist-judge-setup.md
 
 Audit service health endpoint: `https://ostryn-codegeist.fly.dev/healthz` is operator-facing infrastructure evidence only; judges should use the installed Forge app, not call the service directly.
 
-Demo video: https://youtu.be/7Fu1oz6XsWA
+Demo video: https://youtu.be/7Fu1oz6XsWA (older 2.x walkthrough)
+Fresh 3.3.0 walkthrough (2:48, captions): `videos/codegeist-demo/renders/ostryn-codegeist-demo-3.3.0.mp4` — upload and replace this line with the public URL before final submission.
+
+Public product repository: https://github.com/udirobert/ostryn-product
+Cold-read test notes: `docs/cold-read-test.md` (4/4 independent synthetic readers stated the wedge correctly; human cold read still pending)
 
 ## Required explanation of technology requirement
 

@@ -148,3 +148,24 @@ export function appendAuditHistory(
   }
   return list.slice(-20);
 }
+
+// Workflow close-gate decision. Returns allow=true for non-Ostryn issues (no
+// stored audit), completed/not-applicable audits, and INCOMPLETE audits whose
+// fresh re-audit verification passed. Everything else stays blocked.
+export function shouldAllowTransition(storedAudit) {
+  if (!storedAudit || !storedAudit.deletion_status) {
+    return { allow: true, reason: 'not_an_ostryn_issue' };
+  }
+  if (storedAudit.deletion_status !== 'INCOMPLETE') {
+    return { allow: true, reason: 'no_open_remediation' };
+  }
+  if (storedAudit.verification?.verification_status === 'PASS') {
+    return { allow: true, reason: 'verification_passed' };
+  }
+  return {
+    allow: false,
+    reason: 'verification_incomplete',
+    message:
+      'Ostryn verification has not passed for this deletion request. Run "Re-run and verify" in the Ostryn panel and wait for PASS before closing.',
+  };
+}

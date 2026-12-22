@@ -832,3 +832,36 @@ textarea:focus-visible {
 .workspace-examples button {
   min-height: 34px;
 }
+
+.graph-action {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 12px 13px;
+  border: 1px solid rgba(28, 91, 140, 0.25);
+  border-radius: 14px;
+  background: rgba(28, 91, 140, 0.06);
+}
+
+.graph-action button {
+  min-height: 36px;
+  background: #174a70;
+}
+
+.graph-action button:hover:not(:disabled) {
+  background: #1c5b8c;
+}
+
+.graph-action span {
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 520px) {
+  .graph-action {
+    grid-template-columns: 1fr;
+  }
+}

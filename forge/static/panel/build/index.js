@@ -6359,6 +6359,13 @@ Please see https://iframe-resizer.com/upgrade for more details.
       ${existing}
     </section>`;
   }
+  function renderGraphAction() {
+    return `
+    <section class="graph-action">
+      <button type="button" data-graph-button>Publish receipt to Teamwork Graph</button>
+      <span>Publishes a minimized receipt (verdict, fingerprints, systems \u2014 no subject identifiers) as a Teamwork Graph document linked to this issue. Requires the connector to be connected by an org admin.</span>
+    </section>`;
+  }
   function renderResult(audit) {
     const summary = audit.summary || {};
     const writeback = audit.writeback || {};
@@ -6381,6 +6388,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
     ${renderVerification(audit)}
     ${renderComparison(audit)}
     ${renderRemediationControls(audit)}
+    ${renderGraphAction()}
     ${renderHistory(audit)}
     ${renderSteps(audit.steps)}
     ${renderTechnicalDetails(audit)}
@@ -6400,6 +6408,26 @@ Please see https://iframe-resizer.com/upgrade for more details.
       } catch (error) {
         setStatus(error?.message || "Unable to create remediation work.", "error");
         remediateButton.disabled = false;
+      }
+    });
+    const graphButton = resultEl.querySelector("[data-graph-button]");
+    graphButton?.addEventListener("click", async () => {
+      graphButton.disabled = true;
+      setStatus("Publishing minimized receipt to Teamwork Graph\u2026");
+      try {
+        const result = await (0, import_bridge.invoke)("ingestAuditReceiptToGraph", { issueKey });
+        if (result?.ingested) {
+          setStatus("Receipt published to Teamwork Graph.", "success");
+        } else {
+          setStatus(
+            result?.hint || result?.error || "Teamwork Graph ingestion is unavailable on this site.",
+            "error"
+          );
+          graphButton.disabled = false;
+        }
+      } catch (error) {
+        setStatus(error?.message || "Teamwork Graph ingestion failed.", "error");
+        graphButton.disabled = false;
       }
     });
     const verifyButton = resultEl.querySelector("[data-verify-button]");

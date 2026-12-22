@@ -117,20 +117,24 @@ If Rovo is enabled on the site:
 4. Ask it to create remediation work. Expected behavior: it asks for explicit confirmation before invoking the consequential remediation action.
 5. Ask it to verify remediation (`verify-remediation` action / MCP tool). Expected behavior: it re-audits and reports PASS/FAIL per verification check with fresh evidence IDs; closure is only claimed after PASS. The same tool is exposed through the `rovo:mcp` module for third-party MCP clients.
 
-## 7.5 Optional Teamwork Graph connector (prepared, pending live validation)
+## 7.5 Teamwork Graph connector (module deployed; connection pending)
 
-The receipt-ingestion code and handler functions are in `forge/src/index.js`
+The `graph:connector` module is enabled in `forge/manifest.yml` (without
+`orchestration.taskRunner`, which Atlassian's deploy validator rejects with
+`No baseUrl provided in context`). Handlers live in `forge/src/index.js`
 (`graphValidateConnection`, `graphConnectionChange`, `graphTaskRunner`,
-`ingestAuditReceiptToGraph`, `searchTeamworkGraph`), and the graph read scopes
-are declared in `forge/manifest.yml`. The `graph:connector` module block lives
-in `forge/manifest.teamwork-graph.example.yml` rather than `manifest.yml`
-because Atlassian's deploy validator currently rejects the app-native connector
-manifest with `No baseUrl provided in context` (no external auth remote).
+`ingestAuditReceiptToGraph`, `searchTeamworkGraph`).
 
-To enable it: paste the example block under `modules:` in `manifest.yml`,
-deploy, and validate ingestion/search against a Teamwork-Graph-enabled org.
-When the connector is not connected, the panel degrades to a clear
-"unavailable" state and audits are unaffected.
+- To connect: an org admin connects **Ostryn deletion audit receipts** and
+  optionally filters by Jira project keys.
+- To publish a receipt from an issue: open the audit panel and choose
+  **Publish receipt to Teamwork Graph**. Only a minimized receipt (verdict,
+  fingerprints, systems, verification status) is published; no subject
+  identifiers.
+- If the connector is not connected, the panel shows a clear unavailable
+  message and audits are unaffected.
+- Live ingestion/search against a Teamwork-Graph-enabled org is still to be
+  validated end to end.
 
 ## 8. Optional Confluence receipt
 
@@ -155,9 +159,10 @@ These are operator/deployment details, not secrets to place in Devpost:
 
 ## 9.5 Current deployed version
 
-- Production runs app version `3.0.0` (deployed 2026-12-22T17:30Z; latest code hotfix redeployed for the project-page queue search endpoint). `3.0.0` adds the project-page audit queue, Rovo/MCP `verify-remediation` action, and Teamwork Graph read scopes.
-- Owner site `one-atlas-vkpd.atlassian.net` was upgraded to `Version 3 / Up-to-date` (accepting the graph-read scopes). Its project page is live at `/jira/software/projects/PLAT/apps/382b4bcf-f2cf-4b5b-ac59-3e127033086a/c1494c4f-3a05-4d66-a830-cfffa673a941`: the remediation queue renders existing `ostryn-remediation` items `PLAT-33514`–`PLAT-33517`, and the **Hero: incomplete** quick action returned `INCOMPLETE` with 4 findings / 4 remediation / 6 verification checks under strict FIT. The queue resolver uses Jira's current `POST /rest/api/3/search/jql` endpoint. Evidence: `docs/evidence-live-canary/2026-12-22-project-page-queue.txt`.
-- Existing sites still on `Version 2 / Outdated app` (`papajams.atlassian.net`, `papasworkspace-25857694.atlassian.net`) need `forge install --upgrade` or a fresh install from the link to pick up `3.0.0`; the `papajams` version-2 panel passed strict FIT preflight. A fresh-account canary of the `3.0.0` project page is still required before treating the project page as fully judge-verified.
+- Production runs app version `3.3.0` (Atlassian Administration shows `Version / Up to date 3.3.0`; Forge installation list shows `Version 3 / Up-to-date`). It includes the 3.0.0 project-page audit queue, Rovo/MCP `verify-remediation` action, Teamwork Graph read scopes, and the queue hotfix using Jira's current `POST /rest/api/3/search/jql` endpoint.
+- All three installations are now `Version 3 / Up-to-date`: owner site `one-atlas-vkpd.atlassian.net` and the independent papa-account sites `papajams.atlassian.net` and `papasworkspace-25857694.atlassian.net`.
+- Owner site project page at `/jira/software/projects/PLAT/apps/382b4bcf-f2cf-4b5b-ac59-3e127033086a/c1494c4f-3a05-4d66-a830-cfffa673a941` renders existing `ostryn-remediation` items `PLAT-33514`–`PLAT-33517`; **Hero: incomplete** returned `INCOMPLETE` with 4 findings / 4 remediation / 6 verification checks under strict FIT. Evidence: `docs/evidence-live-canary/2026-12-22-project-page-queue.txt`.
+- Independent account canary on papa's `papajams` site project `KAN` (`/jira/software/projects/KAN/apps/382b4bcf-f2cf-4b5b-ac59-3e127033086a/c1494c4f-3a05-4d66-a830-cfffa673a941`): project page loaded under strict FIT, queue showed the empty state (`No remediation work yet…`), and **Hero: incomplete** returned `INCOMPLETE` with 4 findings / 4 remediation / 6 verification checks. Evidence: `docs/evidence-live-canary/2026-12-22-papajams-project-page.txt`.
 
 ## 10. Troubleshooting
 
@@ -180,7 +185,7 @@ These are operator/deployment details, not secrets to place in Devpost:
 Operator-side deployment uses the repository-root `fly.toml` and remote builder; no local Docker installation is required. The expected sequence after Fly authentication is:
 
 ```bash
-cd /Users/udingethe/Dev/ostryn
+cd <repo-root>
 fly auth login
 fly apps create ostryn-codegeist --org personal --yes
 fly secrets set OSTRYN_CODEGEIST_TOKEN=<strong-random-token> -a ostryn-codegeist
@@ -198,7 +203,7 @@ The Forge CLI requires an Atlassian API token; there is no browser-only login pa
 Operator sequence:
 
 ```bash
-cd /Users/udingethe/Dev/ostryn/forge
+cd <repo-root>/forge
 export PATH="$HOME/.nvm/versions/node/v24.22.2/bin:$PATH"
 ./node_modules/.bin/forge login
 ./node_modules/.bin/forge register

@@ -14,7 +14,12 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:-$ROOT/dist/ostryn-product}"
 
 echo "Building product repo at $OUT"
-rm -rf "$OUT"
+if [ -d "$OUT/.git" ]; then
+  # keep the product repo's own git metadata; replace everything else
+  find "$OUT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+else
+  rm -rf "$OUT"
+fi
 mkdir -p "$OUT"
 
 # --- files kept at the root --------------------------------------------------
@@ -41,7 +46,7 @@ cp -R "$ROOT/fixtures/codegeist" "$OUT/fixtures/codegeist"
 # --- public docs only ----------------------------------------------------------
 for f in codegeist-judge-setup.md codegeist-security-architecture.md \
          codegeist-privacy.md codegeist-terms.md codegeist-demo-script.md \
-         codegeist-submission-checklist.md; do
+         codegeist-submission-checklist.md cold-read-test.md pilot-protocol.md; do
   [ -f "$ROOT/docs/$f" ] && cp "$ROOT/docs/$f" "$OUT/docs/"
 done
 
@@ -78,6 +83,10 @@ with open(src, newline="") as f, open(dst, "w", newline="") as out:
     writer.writeheader()
     writer.writerows(r for r in reader if r["case_id"] in keep)
 PYEOF
+
+# --- sanitize local absolute paths in copied docs ---------------------------------
+find "$OUT" -type f \( -name '*.md' -o -name '*.sh' -o -name '*.py' \) -print0 2>/dev/null \
+  | xargs -0 -I{} sh -c 'sed -i "" -e "s#/Users/[^/]*/Dev/[^ \"'"'"'\`)]*#<repo-root>#g" "$1" 2>/dev/null || sed -i -e "s#/Users/[^/]*/Dev/[^ \"'"'"'\`)]*#<repo-root>#g" "$1"' _ {} 2>/dev/null || true
 
 # --- remove anything that must never ship --------------------------------------
 rm -f "$OUT/fixtures/codegeist/expected_statuses.json" \

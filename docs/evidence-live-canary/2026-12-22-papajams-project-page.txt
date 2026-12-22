@@ -1,0 +1,61 @@
+[p3 "Ostryn deletion audit queue - Jira"]
+iframe "Embedded app content for 382b4bcf-f2cf-4b5b-ac59-3e127033086a" [ref=172, url=https://s258oa-8r7p2s9p3-2ect5zsl1g--fl22tr-2mmtb10ymx-o6x48i356.cdn.prod.atlassian-dev.net/382b4bcf-f2cf-4b5b-ac59-3e127033086a/c1494c4f-3a05-4d66-a830-cfffa673a941/3dc9260d-1d50-4289-b4ef-8d22507c77ad/ostryn-project-page/_ctx_H4sIAAAAAAACAzWOy07EMAxF_8XrobPvrqThISpmERALhCqr8XQCaRLFbqVqNP9OgsTOtnzPuVegORMztJ9XQGvrTHWDi0ji9niMLHkPd1O0NJNjac5-byxt8HWACYXmmHdow-r9AVwwU0yk3_v_i-yJoIUH_aaexvtOvejXfjTPvYZbyV8KPOBSPxIm_MaFGxSPzA5DE0igMlnQexQXg4rh7Oa_rj9UrNANw-ljHE6PZuyU0saUwIZ-LUTJK1XH4qYcWYetSnK0cPsFuB_YpvQAAAA/?…]
+  root "Ostryn deletion audit queue"
+    container
+      container
+        paragraph
+          text "OSTRYN EVIDENCE ASSURANCE"
+        heading
+          text "Deletion audit queue"
+        paragraph
+          text "Project KAN"
+      container
+        heading
+          text "Run an audit"
+        paragraph
+          text "Fallback entry surface: enter a Jira issue key to audit and write the receipt back to that issue, or enter a deletion-request reference (DSR-####-####, case id, or requester email) for a read-only audit. Open the issue's Ostryn panel for remediation and verification controls."
+        form
+          text "ISSUE KEY OR DELETION-REQUEST REFERENCE"
+          container
+            textbox [ref=173, loc=css:input[placeholder="e.g. DEMO-1 or DSR-2026-0011"]]
+              text "DSR-2026-0011"
+            button [ref=174, loc=role:button[name="Run audit"]]
+              text "Run audit"
+          container
+            button [ref=175, loc=role:button[name="Hero: incomplete"]]
+              text "Hero: incomplete"
+            button [ref=176, loc=role:button[name="Restore risk"]]
+              text "Restore risk"
+            button [ref=177, loc=role:button[name="Complete control"]]
+              text "Complete control"
+            button [ref=178, loc=role:button[name="Not applicable"]]
+              text "Not applicable"
+        paragraph
+          text "Audit complete."
+        container
+          container
+            text "DELETION STATUS"
+            heading
+              text "INCOMPLETE"
+            paragraph
+              text "4 evidence-backed finding(s) across 4 system(s); remediation is required."
+            paragraph
+              text "Next:"
+              text "Open the issue panel to create remediation work and re-run verification."
+            paragraph
+              text "Findings: 4 · Remediation: 4 · Verification: 6"
+            paragraph
+              text "Read-only audit (no issue writeback)."
+            text "EVIDENCE"
+      container
+        heading
+          text "Open remediation work"
+        paragraph
+          text "Issues labelled"
+          text "ostryn-remediation"
+          text "created from an incomplete audit."
+        text "No remediation work yet. Run an incomplete audit and choose"
+        text "Create remediation work"
+        text "in the issue panel."
+      container
+        text "Demo evidence is fictional. Ostryn recommends remediation; it does not delete production records."
