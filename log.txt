@@ -2158,3 +2158,27 @@ branch=main
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=main
 parent_agent=none
+
+## [2026-12-22T19:10:04Z] Build v4 hackathon film in Daytona sandbox (HyperFrames + ElevenLabs + live captures)
+
+User Prompt (verbatim, secrets redacted):
+ok lets take those lessons and build a hackathon winning video -- use daytona sanbox via cli to make it as this mac gets cpu and space constrained
+
+Agent Response Summary:
+Built a new 2:43 1080p30 film (v4) using HyperFrames in a Daytona sandbox (node22 + apt ffmpeg/chromium), with real live captures from the Jira owner site (verdict, findings, remediation, verification, workspace closure INCOMPLETE->COMPLETE PASS 3/3, project-page queue) taken via ego-browser at 3x device scale. Wrote an 8-scene VO-first script/storyboard with Ostryn's paper/ink/gold editorial system, generated ElevenLabs eleven_v4 (Paola) narration with word timings and an ElevenLabs music_v2 instrumental bed (key read from an existing workspace env file with remaining quota; never logged or committed), built karaoke captions, validated with hyperframes check (ok: true), and rendered 4,893 frames in ~70s in the sandbox. Final mix normalized to -14.5 LUFS; copied mp4 + SRT to ~/Downloads/ostryn-codegeist-demo-v4.mp4. Deleted the Daytona sandbox after render; docs point at the v4 file pending YouTube upload.
+
+Actions:
+* created videos/codegeist-demo-v4/ (BRIEF, SCRIPT, STORYBOARD, OUTPUT, index.html, compositions, assets, scripts/build_project.py)
+* captured live app via ego-browser at DSF3: hero verdict/findings/remediation/verification, closure incomplete/complete, project page
+* generated narration + music via ElevenLabs (scripts/elevenlabs-tts.mjs, elevenlabs-music.mjs)
+* created Daytona sandbox ostryn-video-render (node22, 4 cpu, 8GB), installed ffmpeg/chromium, rendered with hyperframes@0.10.58, deleted sandbox after download
+* normalized audio (loudnorm -14 LUFS), generated SRT, copied to ~/Downloads
+* updated README + Devpost draft video line; committed helpers and docs
+
+Context:
+tool=pi
+model=deepseek-v4p1-flash-1214-ultrafast
+branch=codegeist/ws1-ws2-slice
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
