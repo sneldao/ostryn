@@ -272,5 +272,5 @@ After the accidental `one-atlas-z5t5j` installation was removed, the clean-site 
 Remaining honest caveats after submission:
 
 - privacy and terms pages are publicly reachable in this repository;
-- the public captioned demo video is available at https://youtu.be/7Fu1oz6XsWA;
+- the public captioned demo video is available at https://youtu.be/7Fu1oz6XsWA (older 2.x walkthrough; the fresh 3.3.0 upload is being swapped in before final submission);
 - the demo evidence workspace is repository-packaged synthetic data (fictional), not a live tenant connector — this limitation is stated on the app's evidence boundary.

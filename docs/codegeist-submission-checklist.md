@@ -1,23 +1,35 @@
 # Ostryn Codegeist submission checklist
 
-> Last updated: December 18, 2026 (Forge v2 redeploy, DSR intake, independent install proof, Devpost quickstart edit).
+> Last updated: December 22, 2026 (Forge app 3.3.0 + graph connector module, project-page queue, strict FIT closure canary, clean product repo, fresh 3.3.0 video recorded).
 
-**Submitted on Devpost.** The service, Forge production app, live Jira/Confluence writeback, remediation idempotency, Rovo agent, MCP tool exposure, public installation link, public demo video, and Devpost submission are complete. Independent second-account install test completed December 18, 2026 (see docs/codegeist-judge-setup.md §12 and docs/evidence-independent-install/); edits remain possible until the deadline.
+**Submitted on Devpost and ready for final save after the new video link is swapped in.** The production Forge app is `3.3.0` on all three installed sites, the strict-FIT Fly service is healthy, the clean product repo is published, and the code on `main` includes the full WS1/WS2/WS3/WS4/WS8 slice. Independent second-account install and project-page canaries completed (see `docs/codegeist-judge-setup.md` §12 and `docs/evidence-live-canary/`). Edits remain possible until Dec 22, 2026 12:00 PT.
+
+## Final owner actions (remaining)
+
+1. **Video swap:** upload the fresh 3.3.0 walkthrough (2:48, captions sidecar; local render in the development repo at `videos/codegeist-demo/renders/ostryn-codegeist-demo-3.3.0.mp4`, also copied to `~/Downloads`) to YouTube as public, then update the Devpost video field and the old `https://youtu.be/7Fu1oz6XsWA` link in `README.md`, `docs/codegeist-devpost-draft.md`, `docs/codegeist-ops-runbook.md`, `docs/codegeist-demo-script.md`, `docs/codegeist-judge-setup.md`, and the published product repo.
+2. **Final Devpost pass:** verify the live page, install link, public product repo, and video embed, then save/submit before 12:00 PT.
+3. **Optional publish:** push merged `main` to `personal`; rebuild the clean product repo with `scripts/build_product_repo.sh` and push it if docs changed after sign-off.
 
 ## Hard gates
 
 | Gate | Status | Evidence / remaining action |
 |---|---|---|
-| Runnable deterministic audit engine | Done | Local contract/service tests 20/20 passing (re-run Dec 18). |
-| Public audit service | Done | `https://ostryn-codegeist.fly.dev`; strict auth verified. |
-| Forge production deployment | Done | App ID `382b4bcf-f2cf-4b5b-ac59-3e127033086a`; redeployed as version 2 on Dec 18 (DSR intake) via owner token login; variables intact. |
-| Production service token | Done | `OSTRYN_SERVICE_TOKEN` encrypted/masked in Forge. |
-| Installed on validation site | Done | `one-atlas-vkpd.atlassian.net`, Jira required + Confluence connected, installation up-to-date. |
-| Demo issues exist | Done | `PLAT-33510` through `PLAT-33513`. |
-| Hero panel audit | Done | `DSR-2026-0011` (internal `case_11`) returned `INCOMPLETE` through the real panel; re-verified on Forge v2 Dec 18. |
+| Runnable deterministic audit engine | Done | 54 Python tests pass in the clean product repo (1 regression-only test skips there), 9 Node tests pass, 518-case offline regression produces zero diffs; re-run Dec 22. |
+| Public audit service | Done | `https://ostryn-codegeist.fly.dev`; `/healthz` 200 with `cases_loaded: 550`, `fit_required: true`; unauthenticated `/v1/audits` returns 401 (rechecked Dec 22). |
+| Forge production deployment | Done | App ID `382b4bcf-f2cf-4b5b-ac59-3e127033086a`, app `3.3.0` (`Version 3 / Up-to-date`); includes project-page queue search hotfix (`POST /rest/api/3/search/jql`), Rovo/MCP `verify-remediation`, workflow verification gate, built-in workspace examples, and enabled `graph:connector` module. |
+| Production service token | Done | `OSTRYN_SERVICE_TOKEN` encrypted/masked in Forge; production enforces strict FIT (`OSTRYN_REQUIRE_FIT=true`). |
+| Installed on validation site | Done | All three sites are `Version 3 / Up-to-date`: owner `one-atlas-vkpd.atlassian.net` and independent papa-account sites `papajams.atlassian.net` and `papasworkspace-25857694.atlassian.net`. |
+| Demo issues exist | Done | `PLAT-33510` through `PLAT-33513`; independent `KAN-1` and queue canary on `KAN`. |
+| Hero panel audit | Done | `DSR-2026-0011` (internal `case_11`) returned `INCOMPLETE` through the real panel; re-verified under 3.3.0 and strict FIT on owner and independent sites. |
 | Jira comment/property writeback | Done | Comment `84900`; issue property `ostrynAudit` present. |
 | Remediation creation | Done | `PLAT-33514` through `PLAT-33517`. |
 | Remediation idempotency | Done | repeated panel/Rovo attempts created no duplicates. |
+| Closed-loop workspace proof | Done | Live owner + independent-site `INCOMPLETE -> COMPLETE` built-in workspace example flip, verification `PASS` 3/3, receipt fingerprint changed under strict FIT (`docs/evidence-live-canary/`). |
+| Project-page queue | Done | Owner `PLAT` page lists `PLAT-33514`–`PLAT-33517`; independent `papajams` `KAN` page renders empty state (`No remediation work yet…`); both quick audits return `INCOMPLETE` (4 findings / 4 remediation / 6 verification). |
+| Teamwork Graph connector | Module deployed; live connection pending | `graph:connector` enabled in `forge/manifest.yml`; panel publish action degrades cleanly; org-admin connection and live ingestion/search validation still pending. |
+| Workflow verification gate | Implemented; unit-tested | `jira:workflowValidator` decision extracted to `lib.js`; 9 Node tests total; not yet attached to a live Jira transition. |
+| Clean public product repo | Done | https://github.com/udirobert/ostryn-product; fresh-clone tests pass (54 passed, 1 skipped); includes current connectors, 3.3.0 graph module, metrics, cold-read/pilot docs. |
+| Cold read + pilot baseline | Done with honest scope | 4/4 independent synthetic readers stated the deletion-assurance wedge correctly; internal simulated baseline in `docs/pilot-protocol.md`; human cold read and real operator pilot still pending. |
 | Control cases | Done | `DSR-2026-0014` restore risk, `DSR-2026-0001` complete, `DSR-2026-0533` not applicable (internal `case_14`/`case_01`/`case_533`). |
 | Confluence receipt | Done | `SECOPS` space ID `1867776`; page `4194305` contains verdict/hash/evidence details. |
 | Rovo agent behavior | Done | stored audit, fresh read-only audit, evidence-boundary explanation, platform-confirmed remediation reuse. |
@@ -27,8 +39,8 @@
 | Privacy/terms pages written | Done locally | `docs/codegeist-privacy.md` and `docs/codegeist-terms.md`. |
 | Privacy/terms pages publicly reachable | Done | Public repository pushed; both GitHub document URLs returned HTTP 200 after push. |
 | Independent clean-site install test | Done | Installed Dec 18, 2026 from second account `papaandthejimjams@gmail.com` on fresh site `papasworkspace-25857694.atlassian.net` (Jira required + Confluence); evidence in `docs/evidence-independent-install/` and `docs/codegeist-judge-setup.md` §12. |
-| Public YouTube video under 5 minutes | Done | https://youtu.be/7Fu1oz6XsWA — 1:45, public, captioned. |
-| Devpost fields completed | Done | Submitted at https://devpost.com/software/ostryn; category Apps for Business Teams; bonus selection Best app with Atlassian MCP; edited Dec 18 with judge quickstart (DSR refs) + independent install proof — saved live. |
+| Public YouTube video under 5 minutes | Old video live; fresh 3.3.0 pending upload | https://youtu.be/7Fu1oz6XsWA — 1:45, public, captioned (older 2.x). Fresh 3.3.0 walkthrough (2:48, captions) is recorded locally; upload to YouTube and swap the link before final submission. |
+| Devpost fields completed | Done pending final video swap | Submitted at https://devpost.com/software/ostryn; category Apps for Business Teams; bonus selection Best app with Atlassian MCP; edited Dec 22 with judge quickstart, connectors, measured metrics, graph connector, product repo, and live validation evidence — final save after video link swap. |
 | Fixture hygiene | Done | Expected verdicts moved to gitignored `fixtures/codegeist/expected_statuses.json`; demo API and repo expose no seeded answers; gitleaks pre-commit passes. |
 
 ## Post-submission actions (through judging, Jan 5 – Feb 3, 2027)

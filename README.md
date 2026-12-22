@@ -6,7 +6,8 @@ Jira (and optionally Confluence), with Rovo agent/MCP access for operators.
 
 Submitted to **Codegeist 2026** (Apps for Business Teams): Devpost project at
 https://devpost.com/software/ostryn · public captioned demo video at
-https://youtu.be/7Fu1oz6XsWA · public installation link in
+https://youtu.be/7Fu1oz6XsWA (the fresh 3.3.0 walkthrough — 2:48 with captions — is
+recorded and pending upload; swap this link when live) · public installation link in
 [`docs/codegeist-judge-setup.md`](./docs/codegeist-judge-setup.md) (independently
 install-tested from a second Atlassian account on December 18, 2026 — see
 [`docs/evidence-independent-install/`](./docs/evidence-independent-install/)).
@@ -289,9 +290,9 @@ https://github.com/udirobert/ostryn-product.
 - `docs/pilot-protocol.md` — protocol for a real operator session plus a
   labelled internal simulated baseline (automated timings only, not a customer
   pilot).
-- Fresh 3.3.0 walkthrough video (2:48, captions):
-  `videos/codegeist-demo/renders/ostryn-codegeist-demo-3.3.0.mp4` (upload to
-  YouTube and replace the old link before final submission).
+- Fresh 3.3.0 walkthrough video (2:48, captions) has been recorded; public
+  YouTube upload and link swap in Devpost/docs are the remaining owner actions
+  before final submission.
 
 ## Progress
 
@@ -330,11 +331,22 @@ Residual gaps trace to generator-internal IDs absent from participant data
 - `code/evaluation/usage_report.md` — per-model calls/tokens/cost from `runs/usage.jsonl`
   (406 calls, ~104k tokens, ≈$0.14 total)
 
-### Remaining
+### Remaining before final Codegeist submission
 
-1. Package `code.zip` (excludes `dataset/`, `.venv/`, `runs/`) and submit
-2. Build the clean public product copy with `scripts/build_product_repo.sh`
-   (output defaults to `dist/ostryn-product`, described by `PRODUCT_MANIFEST.md`)
+1. Upload the fresh 3.3.0 walkthrough (2:48, captions) to YouTube as public, then
+   replace the old `https://youtu.be/7Fu1oz6XsWA` link in the Devpost video field
+   and in `README.md`, `docs/codegeist-devpost-draft.md`,
+   `docs/codegeist-ops-runbook.md`, `docs/codegeist-demo-script.md`,
+   `docs/codegeist-judge-setup.md`, and the published product repo.
+2. Save/submit the final Devpost entry before Dec 22, 2026 12:00 PT and verify the
+   public page, install link, product repo, and video render.
+3. Push the merged `main` branch to `personal` (the clean product copy is already
+   built/published at https://github.com/udirobert/ostryn-product; rebuild with
+   `scripts/build_product_repo.sh` after any further edits).
+
+The original HackerRank batch artifacts remain at root `output.csv` (518 rows,
+validated) and `code/evaluation/`; package them separately only if also submitting
+to that challenge.
 
 ---
 

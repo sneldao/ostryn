@@ -116,4 +116,5 @@ The Rovo flow has been validated exactly as scripted: select the `Ostryn auditor
 - [ ] Do not say “prove deletion” without the evidence-boundary qualifier.
 - [ ] Do not expose direct synthetic personal identifiers in close-up frames.
 - [ ] Record at 1080p or better; use zoomed browser text.
-- [x] Public YouTube video is under five minutes: https://youtu.be/7Fu1oz6XsWA (1:45, captioned).
+- [x] Previously published public YouTube video is under five minutes: https://youtu.be/7Fu1oz6XsWA (1:45, captions; older 2.x walkthrough).
+- [ ] Fresh 3.3.0 walkthrough (2:48, captions) uploaded to YouTube as public and linked from Devpost; local render in the development repo at `videos/codegeist-demo/renders/ostryn-codegeist-demo-3.3.0.mp4`.

@@ -12,7 +12,7 @@ uptime work beyond keeping the deployment current and sharing enabled.
 | Forge app `382b4bcf-f2cf-4b5b-ac59-3e127033086a` | Atlassian (production env) | Installation link opens; installed sites stay up to date automatically |
 | Audit service | Fly.io app `ostryn-codegeist` (1 × shared-cpu-1x 512MB, region `iad`, `auto_stop_machines = "off"`, `min_machines_running = 1`, `/healthz` check every 15s) | `curl https://ostryn-codegeist.fly.dev/healthz` → `{"ok":true,"cases_loaded":550,...,"auth_configured":true,"strict_auth_required":true,"fit_required":true,"fit_audiences":[...]}` |
 | Public install link | Developer console → Distribution → Sharing ("sharing with anyone") | Link opens the install landing page; keep sharing ON — the link stops working for new installs if sharing is turned off |
-| Demo video | https://youtu.be/7Fu1oz6XsWA | Embed renders on the Devpost page |
+| Demo video | https://youtu.be/7Fu1oz6XsWA (older 2.x; fresh 3.3.0 2:48 recorded locally pending upload) | Embed renders on the Devpost page |
 | Devpost submission | https://devpost.com/software/ostryn | Editable until Dec 22, 2026 12:00 PT |
 
 ## Account ownership map (no-overlap rule)
@@ -189,12 +189,7 @@ issue → panel verdict in ~9 min) remains proven. If a judge reports a missing
 panel on a fresh issue, first step: hard-reload / new browser session, then
 uninstall+reinstall via the public link (both untested on deadline day).
 
-## Devpost updated 2026-12-22
-
-Live About section rewritten via ego-browser (11,287 chars, verified
-persisted): added BYO-workspace, verifiable-without-trust, and trust sections;
-WS5 quantified-impact paragraph; WS2 zero-config intake in What-it-does and
-the judge quickstart (dated Dec 22). Video unchanged (1:45, ElevenLabs VO).
+## Devpost updated 2026-12-22Live About section rewritten via ego-browser (11,287 chars, verified persisted): added BYO-workspace, verifiable-without-trust, and trust sections; WS5 quantified-impact paragraph; WS2 zero-config intake in What-it-does and the judge quickstart (dated Dec 22); later updated with connectors, measured metrics, graph connector, product repo, and cold-read/pilot notes. Video unchanged at the old 1:45 link; the fresh 3.3.0 walkthrough (2:48, captions) is recorded locally pending YouTube upload and final link swap.
 
 ## Fallback if the service cannot be restored quickly
 
