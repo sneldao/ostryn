@@ -93,6 +93,24 @@ Send the public installation link (in `docs/codegeist-judge-setup.md` §2/§11).
 needs a Jira Cloud site where they are admin. Confluence is optional. Then follow the
 DSR quickstart in `docs/codegeist-judge-setup.md` §3–§6.
 
+## WS0 freeze record — 2026-12-22
+
+- Source commit: `dc7d5ec` ("WS0 freeze: commit deployed BYO-workspace app…").
+  Gates on that tree: service/HTTP tests 20/20 OK,
+  `code/verify_workspace.py` case_9001 hash match (exit 0), panel build +
+  `node --check` OK (Node 24), pre-commit hooks pass (gitleaks/ruff).
+- Fly: redeployed from `dc7d5ec` — image
+  `ostryn-codegeist:deployment-01MAEW3HBYYEGBGR7VCXGBMX9F`. Smoke: `/healthz`
+  200 (`cases_loaded: 550`, strict auth), workspace route 401 fail-closed.
+- Forge: redeploy of the same tree was **blocked** — `forge deploy -e production
+  --no-verify` returned `DEPLOY_REJECTED: Permission denied` because this CLI
+  session is not logged in as the app owner. Production therefore still runs the
+  Dec 21 v2.4.0 build, whose source is the working tree committed as `dc7d5ec`
+  (modulo formatting-only pre-commit fixes). To close WS0 fully: owner login
+  (`forge login -u ungethe@gmail.com --read-token --non-interactive` per
+  judge-setup §10.2), then `forge deploy -e production --no-verify`, then one
+  panel smoke audit on the owner site.
+
 ## Fallback if the service cannot be restored quickly
 
 The Devpost page and judge instructions already include: the public demo video

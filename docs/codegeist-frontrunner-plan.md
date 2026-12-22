@@ -22,21 +22,25 @@
 The submitted artifact must be reconstructable from git. No other workstream
 starts until the tree is clean.
 
-- [ ] S0.1 Commit all deployed changes: `code/audit.py`, `code/datasource.py`,
+- [x] S0.1 Commit all deployed changes: `code/audit.py`, `code/datasource.py`,
       `code/workspace.py`, `code/verify_workspace.py`, `service/main.py`,
       `forge/src/index.js`, `forge/static/panel/src/index.js` + rebuilt
       `forge/static/panel/build/`, `fixtures/codegeist/workspace_template.json`,
       docs. Add `scratch/`, `videos/`, `forge/.perch/` to `.gitignore` (never commit).
-- [ ] S0.2 Gates on the committed tree: service/HTTP tests (`.venv/bin/python -m unittest
-      tests.test_codegeist_service tests.test_codegeist_http` → 20/20),
+      Done: commit `dc7d5ec` (2026-12-22).
+- [x] S0.2 Gates on the committed tree: service/HTTP tests → 20/20 OK,
       `code/verify_workspace.py` reproduces `case_9001` receipt hash exit 0,
-      `npm run build` in `forge/` (Node 24), `node --check src/index.js`.
-- [ ] S0.3 Redeploy from the committed tree only: Fly (`fly deploy --remote-only`)
-      then Forge production (`forge deploy -e production --no-verify`, `--no-verify`
-      solely for the documented `app.rovo` schema lag). Record commit SHA in
-      `docs/codegeist-ops-runbook.md` next to image/version (Fly v?, Forge v2.5+).
-- [ ] S0.4 Smoke from a second account/site again post-redeploy: hero verdict
-      `INCOMPLETE`, receipt comment written, remediation idempotent on re-run.
+      `npm run build` in `forge/` (Node 24) + `node --check` OK, pre-commit
+      (gitleaks/ruff) pass.
+- [~] S0.3 Redeploy from the committed tree only: Fly ✅ redeployed from
+      `dc7d5ec` (image `deployment-01MAEW3HBYYEGBGR7VCXGBMX9F`, healthz/auth
+      smoke OK). Forge production ⚠️ blocked: `DEPLOY_REJECTED: Permission denied`
+      — CLI session is not the app owner. Needs owner login, then
+      `forge deploy -e production --no-verify`. SHA/image recorded in
+      `docs/codegeist-ops-runbook.md` (WS0 freeze record).
+- [~] S0.4 Smoke from a second account/site again post-redeploy: Fly smoke ✅;
+      panel smoke pending the Forge owner redeploy (production still serves the
+      Dec 21 v2.4.0 build from the same source tree).
 - **Rollback:** if S0.2 fails, revert panel/service to HEAD (Dec 18 v2) and ship
   that — a known-good submitted app beats an unreproducible one.
 - **Acceptance:** `git status` clean; deployed Fly image and Forge version trace

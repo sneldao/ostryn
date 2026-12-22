@@ -1361,3 +1361,26 @@ branch=main
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=/Users/udingethe/Dev/hackerrank-ostryn
 parent_agent=none
+
+## [2026-12-22T13:40:00Z] WS0 redeploy: Fly done from dc7d5ec, Forge blocked on owner login
+
+User Prompt (verbatim, secrets redacted):
+yes go ahead
+
+Agent Response Summary:
+Committed the deployed tree as dc7d5ec (pre-commit auto-fixed ruff/EOF formatting on first attempt; re-ran 20/20 tests, recommitted clean). Redeployed Fly service from dc7d5ec (image deployment-01MAEW3HBYYEGBGR7VCXGBMX9F); /healthz 200 with 550 cases and strict auth, workspace route 401 fail-closed. Forge production deploy of the same tree was rejected with DEPLOY_REJECTED Permission denied because the local Forge CLI session is not logged in as the app owner; production still serves the Dec 21 v2.4.0 build from the same source. Recorded SHA/image/blocker in docs/codegeist-ops-runbook.md WS0 freeze record and updated WS0 status in the frontrunner plan. Owner must run forge login (ungethe@gmail.com) + deploy to fully close WS0.
+
+Actions:
+* git commit dc7d5ec (21 files, +1794/-11 after ruff-format fixes)
+* fly deploy . -a ostryn-codegeist --remote-only --ha=false --now (success, smoke checks passed)
+* curl https://ostryn-codegeist.fly.dev/healthz + workspace 401 check
+* forge deploy -e production --no-verify -> DEPLOY_REJECTED Permission denied (non-owner CLI session)
+* edit docs/codegeist-ops-runbook.md, docs/codegeist-frontrunner-plan.md
+
+Context:
+tool=opencode
+model=muse-ember-1.1-free
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=/Users/udingethe/Dev/hackerrank-ostryn
+parent_agent=none
