@@ -2046,3 +2046,25 @@ branch=codegeist/ws1-ws2-slice
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=main
 parent_agent=none
+
+## [2026-12-22T18:23:23Z] Video quality review vs cross-project references
+
+User Prompt (verbatim, secrets redacted):
+the quality of that video is abysmally low compared to the quality bar we need to set to twin this hackathon -- review the videos made acrsoss this directory and the approaches we have adopteda across projects like civicord fondof and others to share feedback on ways we can do much better, we also have an elevenlabs key we can use for voiceover and backing music
+
+Agent Response Summary:
+Reviewed video assets and pipelines across fondof, civicord, inkwell, snapflip, earlynotwrong, slopstream, janus, and ostryn, plus confirmed the ElevenLabs key works (voices endpoint 200) and HyperFrames is available via cached npx. Gave blunt feedback on why the v3 video fails the bar (macOS say TTS, static PIL slides, mock panels, no music/motion/live capture, feature-list narration) and mapped the high-quality patterns (fondof HyperFrames + ElevenLabs v4 River + Music v2 bed + real browser captures + editorial system; civicord/inkwell live walkthroughs; earlynotwrong captured browser/terminal beats) into a concrete Ostryn v4 production plan. No code changes.
+
+Actions:
+* inspected videos and production scripts across fondof, civicord, inkwell, snapflip, earlynotwrong, slopstream, janus, ostryn
+* verified ElevenLabs key (no secrets logged) and listed available voices
+* reviewed reference frames from fondof and inkwell videos
+* appended per-turn entry to log.txt
+
+Context:
+tool=pi
+model=deepseek-v4p1-flash-1214-ultrafast
+branch=codegeist/ws1-ws2-slice
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
