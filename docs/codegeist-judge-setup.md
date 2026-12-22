@@ -57,6 +57,18 @@ Repeat the audit on the other seeded issues:
 - `DSR-2026-0001` should be `COMPLETE` with verification evidence.
 - `DSR-2026-0533` should be `NOT_APPLICABLE` with no deletion steps.
 
+## 6.5 Bring your own evidence workspace (optional, 5 minutes)
+
+The curated scenarios are one tour. To audit **your own** case:
+
+1. Open the panel's **Bring your own evidence workspace** section.
+2. Paste a workspace bundle: JSON with six control tables (`deletion_requests`, `user_identities`, `user_audit_log`, `system_activity`, `deletion_rules`, `evidence_files`) plus text evidence files (`csv`, `json`, `log`, `sql`, `txt`). Limit 200 KB.
+3. Start from the template at `fixtures/codegeist/workspace_template.json` in the submission repo: it contains three worked cases (`case_9001` incomplete with an active data flow + leftover search record, `case_9002` complete, `case_9003` not-applicable).
+4. Enter the request reference (e.g. `case_9001`) and run the audit. The verdict, ordered steps, evidence hashes, and system coverage matrix all come from your bundle.
+5. Verify it yourself: `python3 code/verify_workspace.py --bundle workspace.json --case case_9001 --receipt receipt.json` reproduces the audit hash without the remote service.
+
+Authoring notes: evidence files are parsed for `resource_id` values (`account_N`, `search_N`, `data_flow_N`, …), identifiers seen with them link them to the request's subject, and `deletion_rules` must cover every data category your evidence contains. Reported workflow results are treated as claims, never proof.
+
 ## 7. Optional Rovo/MCP path
 
 If Rovo is enabled on the site:
@@ -171,6 +183,19 @@ The public installation link was installed from a **separate Atlassian account t
 - Evidence screenshots: `docs/evidence-independent-install/` (`02-install-success.png`, `04-connected-apps.png`)
 - A demo issue `KAN-1` ("Deletion request DSR-2026-0011 — workflow marked complete") was created on that site to exercise the panel.
 - On December 18, 2026 the app was redeployed to production (version 2) with the DSR request-ref intake and re-verified on the owner site: `PLAT-33510` panel run with `DSR-2026-0011` returned `INCOMPLETE` (4 findings / 4 remediation / 6 verification), wrote the Jira receipt comment, updated Confluence receipt page `4194305`, and showed a stable re-audit comparison. Installed sites (including the independent test site) auto-update to the latest deployed version.
+
+
+## 12.1 Timed clean-site replacement — December 21, 2026
+
+After the accidental `one-atlas-z5t5j` installation was removed, the clean-site timed run was repeated on `papajams.atlassian.net`, a wholly-papa org/site with no fondof installation or ownership overlap:
+
+- Account: `papaandthejimjams@gmail.com`; installer shown in admin as `papaandthejimjams`.
+- Site: `papajams.atlassian.net` (Jira only; Confluence was not added).
+- Admin result: `ostryn`, Method `Manual`, installed Dec 21, 2026, version `2.4.0`, `Up to date`, one Jira connection.
+- Install-link click (`18:31:00.049Z`) to first panel verdict (`18:40:04.812Z`): **544.8 seconds = 9 minutes 4.8 seconds**. The installation dialog itself completed 65.1 seconds after the install-link click; confirm-to-success was 34.3 seconds.
+- Broader provisioning-inclusive timer, from first Kanban-space creation on the newly provisioned site through the same verdict, was 600.7 seconds. That broader number includes space creation, browser account switching, and first-time operator/automation familiarization; the judge-path number above is the end-card measurement because judges start with an existing Jira site/project.
+- First verdict on `KAN-1` / `DSR-2026-0011`: `INCOMPLETE`, 4 findings, 4 remediation steps, 6 verification checks, audit hash prefix `f0950d6383b6d80b3e73cb7c`. Jira receipt writeback succeeded. Confluence receipt writeback failed as expected because the site has no Confluence product.
+- Evidence: `docs/evidence-papajams-install/` (`timing.json`, `install-success.png`, `first-verdict-accessibility-snapshot.txt`, `connected-apps.txt`, `connected-app-detail.txt`).
 
 Remaining honest caveats after submission:
 

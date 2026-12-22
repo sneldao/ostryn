@@ -1218,3 +1218,146 @@ branch=main
 repo_root=/Users/udingethe/Dev/ostryn
 worktree=/Users/udingethe/Dev/ostryn
 parent_agent=none
+## [2026-12-21T17:43:53Z] SESSION START
+
+tool=Devin CLI
+model=SWE-2.1 High
+Repo Root: /Users/udingethe/Dev/hackathons/ostryn
+Branch: main
+Worktree: main
+Parent Agent: none
+Language: py
+Time Remaining: not configured
+
+## 2026-12-21T18:19:21Z Account ownership map clarification and overlap check
+
+User Prompt (verbatim, secrets redacted):
+Both notes are in, local only, nothing pushed:
+
+            • Ostryn: docs/codegeist-ops-runbook.md now has an "Account
+              ownership map" section right after the components table: Ostryn =
+              ungethe (Forge app, Devpost, GitHub), fondof = papa, the Fly
+              overlap named explicitly as a team-member infrastructure account,
+              the papa-sites-as-independent-proof rationale, and the login
+              split (ungethe deploys the app, papa consents to site upgrades).
+            • fondof: docs/codegeist-2026.md got the mirror-image section
+              appended after the 2026-12-21 entry: fondof = papa, Ostryn =
+              ungethe, the Cloudflare FONDOF_FORGE_APP_ID overlap named, and a
+              pointer to Ostryn's runbook for the Fly side.
+
+Agent Response Summary:
+Read the new ownership-map notes and verified the Atlassian-side reality read-only in the signed-in browser. Confirmed the Forge apps themselves are cleanly separated: Ostryn owner/contributors are ungethe-only and fondof owner/contributors are papa-only. Found two important caveats: the one-atlas demo organizations are shared demo orgs rather than wholly controlled by either account, and the earlier timed install mistakenly installed Ostryn on fondof's one-atlas-z5t5j site before the interruption; user approval is required before uninstalling it.
+
+Actions:
+* Read docs/codegeist-ops-runbook.md and /Users/udingethe/Dev/products/fondof/docs/codegeist-2026.md ownership sections
+* Used ego-browser read-only inspection of Atlassian Administration organization users and Developer Console app ownership/installations
+* Saved owner-console installation evidence screenshot at scratch/ostryn-installations-owner-console.png
+* Updated the session todo list to track the accidental cross-install cleanup
+
+Context:
+tool=Devin CLI
+model=SWE-2.1 High
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=/Users/udingethe/Dev/hackathons/ostryn
+parent_agent=none
+
+## 2026-12-21T18:32:18Z Clean third-site timed install continuation
+
+User Prompt (verbatim, secrets redacted):
+happy to go with your recommended approach, let me know if you need me to login with either etc
+
+Agent Response Summary:
+Proceeded with the approved cleanup and replacement validation without requiring another login because both browser sessions were already available. Ostryn was removed from fondof's one-atlas-z5t5j site and verified absent while fondof remained installed; the wholly-papa papajams site was prepared with Jira and used for the replacement install. During the continued timed run, the installer session was corrected from ungethe to papa before consent, then Ostryn installation succeeded on papajams.atlassian.net; issue creation and first audit remain in progress.
+
+Actions:
+* used ego-browser to uninstall only Ostryn from one-atlas-z5t5j and verify both connected-apps sides
+* added free Jira and Kanban project setup to wholly-papa papajams.atlassian.net
+* switched the installer browser session to papaandthejimjams@gmail.com before consenting
+* installed Ostryn on papajams.atlassian.net and saved scratch/papajams-ostryn-install-success.png
+
+Context:
+tool=Devin CLI
+model=SWE-2.1 High
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=/Users/udingethe/Dev/hackathons/ostryn
+parent_agent=none
+
+## [2026-12-22T05:17:02Z] SESSION START
+
+tool=opencode
+model=muse-ember-1.1-free
+Repo Root: /Users/udingethe/Dev/hackathons/ostryn
+Branch: main
+Worktree: /Users/udingethe/Dev/hackerrank-ostryn
+Parent Agent: none
+Language: py
+Time Remaining: not configured
+
+## [2026-12-22T05:17:02Z] Critical: why Ostryn will not win Codegeist 2026
+
+User Prompt (verbatim, secrets redacted):
+be critical, why wont this project win https://codegeist2026.devpost.com/?ref_feature=challenge&ref_medium=discover
+
+Agent Response Summary:
+Audited the repo against Codegeist 2026 criteria (equal 20% weighting, technological implementation as tie-breaker, install link as pass/fail gate). Found the core loop works but is undermined by a synthetic pre-packaged evidence workspace with no live connectors, a 9-minute judge install-to-verdict path with a first verdict timeout in the Dec 21 timing evidence, a single hardcoded Fly.io remote with a shared token, no Teamwork Graph ingestion despite the connected-context theme, thin Rovo/MCP wrapping of a deterministic engine, and large uncommitted post-Dec-18 changes (BYO workspace, panel, service) that diverge from the last committed state. Delivered a ranked critical assessment.
+
+Actions:
+* read README.md, docs/codegeist-2026.md, docs/codegeist-competitive-analysis.md, docs/codegeist-judge-setup.md, docs/codegeist-submission-checklist.md, docs/codegeist-devpost-draft.md, forge/manifest.yml, service/main.py
+* webfetch https://codegeist2026.devpost.com/ (403), websearch Codegeist 2026 criteria/prizes
+* curl live https://ostryn-codegeist.fly.dev/healthz (200, strict auth) and workspace routes (401 = deployed)
+* inspected git status/diff-stat and docs/evidence-papajams-install/timing.json (first verdict timeout, 9m4.8s install-to-verdict)
+
+Context:
+tool=opencode
+model=muse-ember-1.1-free
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=/Users/udingethe/Dev/hackerrank-ostryn
+parent_agent=none
+
+## [2026-12-22T12:34:31Z] Implementation plan to fix Codegeist win-blockers
+
+User Prompt (verbatim, secrets redacted):
+write up an implementation plan to fix those issues please
+
+Agent Response Summary:
+Rewrote docs/codegeist-frontrunner-plan.md as v2, superseding the v1 tracker it already contained. Measured locally that AuditService init is 0.66s and audits ~0.0s, and that /healthz forces service init, so the Dec 21 first-run stall sits in the Forge Remote path; also found invokeDemoCaseService in forge/src/index.js has no timeout wrapper unlike the 45s-wrapped audit calls. Plan is six workstreams mapped to the six critiques (freeze/reproducibility first, then latency, zero-config auto-run intake, BYO hardening, quantified impact, presentation), with a default no-go Teamwork Graph gate, acceptance tests per workstream, and a schedule fitted to the ~7.5h left before the Dec 22 12:00pm PST deadline.
+
+Actions:
+* read docs/codegeist-frontrunner-plan.md (v1 tracker, items F/G/H open)
+* grep AuditService/Auditor init in code/codegeist_audit.py and code/audit.py; timed init/audit via uv run (init 0.66s)
+* inspected forge/src/index.js remote-call timeout handling
+* wrote docs/codegeist-frontrunner-plan.md (v2)
+
+Context:
+tool=opencode
+model=muse-ember-1.1-free
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=/Users/udingethe/Dev/hackerrank-ostryn
+parent_agent=none
+
+## [2026-12-22T13:05:00Z] WS0 freeze: gates passed, committing deployed tree
+
+User Prompt (verbatim, secrets redacted):
+yes go ahead
+
+Agent Response Summary:
+Executing WS0 of docs/codegeist-frontrunner-plan.md v2. Test gates on the working tree passed before commit: service/HTTP unit tests 20/20 OK; code/verify_workspace.py recomputes case_9001 (INCOMPLETE) with audit_hash match exit 0; panel builds on Node 24 (esbuild) and node --check passes for forge/src/index.js and panel src. Added scratch/, videos/, forge/.perch/ to .gitignore. Committing all deployed changes (BYO workspace code, service, panel, docs, evidence-papajams-install) in this step; redeploy from the committed tree and SHA recording in the ops runbook follow immediately.
+
+Actions:
+* uv run --with-requirements requirements-codegeist.txt --with httpx2 python -m unittest tests.test_codegeist_service tests.test_codegeist_http (20/20 OK)
+* uv run python3 code/verify_workspace.py --bundle fixtures/codegeist/workspace_template.json --case case_9001 (+ receipt compare, exit 0)
+* npm install + npm run build in forge/ on Node v24.22.2; node --check src/index.js static/panel/src/index.js
+* edit .gitignore (scratch/, videos/, forge/.perch/)
+* fly auth whoami (papaandthejimjams@gmail.com); fly status -a ostryn-codegeist OK
+
+Context:
+tool=opencode
+model=muse-ember-1.1-free
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=/Users/udingethe/Dev/hackerrank-ostryn
+parent_agent=none

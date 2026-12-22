@@ -174,11 +174,36 @@ class AppwriteSource:
         return len(rows)
 
 
+class WorkspaceSource:
+    """In-memory backend for a judge-supplied evidence workspace.
+
+    Holds the same logical tables as the packaged dataset plus evidence file
+    bytes, so the deterministic engine runs unmodified against tenant-supplied
+    data. Used by the Codegeist service's /v1/workspaces endpoints; never the
+    default backend.
+    """
+
+    name = "workspace"
+
+    def __init__(self, tables: dict[str, list[dict]], files: dict[str, bytes]) -> None:
+        self.tables = tables
+        self.files = files
+
+    def rows(self, table: str) -> list[dict]:
+        return list(self.tables.get(table, []))
+
+    def file_bytes(self, rel_path: str) -> bytes:
+        return self.files[rel_path]
+
+    def push_results(self, rows: list[dict]) -> int:
+        return 0
+
+
 class _Proxy:
     """Stable handle so `from datasource import src` keeps working after
     init() swaps the backend."""
 
-    impl: CsvSource | AppwriteSource
+    impl: CsvSource | AppwriteSource | WorkspaceSource
 
     def __init__(self) -> None:
         self.impl = CsvSource()
@@ -194,3 +219,12 @@ def init(source: str | None = None) -> None:
     """Select the backend. ``source`` falls back to $OSTRYN_SOURCE, then csv."""
     which = (source or os.environ.get("OSTRYN_SOURCE") or "csv").lower()
     src.impl = AppwriteSource() if which == "appwrite" else CsvSource()
+
+
+def use_workspace(source: WorkspaceSource) -> None:
+    """Point the engine at an in-memory workspace for the duration of one run.
+
+    Callers must restore the previous backend afterwards (try/finally), because
+    the packaged-dataset service shares this module global.
+    """
+    src.impl = source

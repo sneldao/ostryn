@@ -189,7 +189,8 @@ def category_of(rid: str, obs: list[E.Obs], worker_ops: set[str]) -> str:
     return "USER_PROFILE"
 
 
-def treatment_of(category: str) -> str:
+def treatment_of(category: str, rules: dict[str, str] | None = None) -> str:
+    table = rules if rules is not None else RULES
     if category == "DATA_FLOW":
         return "DISABLE"
     if category == "BACKUP_ARCHIVE":
@@ -199,7 +200,7 @@ def treatment_of(category: str) -> str:
         "REDACT": "REDACT",
         "ANONYMIZE": "ANONYMIZE",
         "RETAIN": "RETAIN",
-    }[RULES.get(category, "DELETE")]
+    }[table.get(category, "DELETE")]
 
 
 # ------------------------------------------------------------------- state
@@ -371,7 +372,9 @@ class Auditor:
         cases: list[Case],
         vision: dict | None = None,
         not_applicable: set[str] | None = None,
+        rules: dict[str, str] | None = None,
     ) -> None:
+        self.rules = rules if rules is not None else RULES
         self.cases = cases
         self.na = not_applicable or set()
         self.idx = IdentityIndex()
@@ -629,7 +632,7 @@ class Auditor:
     def _view(self, rid: str, c: Case) -> ResourceView | None:
         allobs = self.by_rid.get(rid, [])
         cat = category_of(rid, allobs, self.worker_ops.get(rid, set()))
-        tr = treatment_of(cat)
+        tr = treatment_of(cat, self.rules)
         seen = [
             o for o in allobs if o.avail_at <= c.audit_at and o.obs_at <= c.audit_at
         ]

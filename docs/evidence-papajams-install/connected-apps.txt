@@ -1,0 +1,165 @@
+Skip to:
+Top Bar
+Sidebar
+Main Content
+Collapse sidebar
+Switch sites or apps
+Administration
+0 unread notifications
+Help
+papaandthejimjams@gmail.com
+Back to organization
+Site settings
+papajams
+Site
+Site settings
+Access requests
+Site access
+Emoji
+Connected apps
+Storage
+Audit log
+Explore
+Resize panel
+papajams
+papajams
+Connected apps
+Give feedback
+Explore apps
+More actions
+View apps installed within your site, manage settings for your apps, and view additional details for each app.
+Learn how to build your own app.
+Installed apps
+Requested apps
+Settings
+Installed by
+Connections
+App
+Edition
+Installed by
+Connections
+Actions
+Jira Cloud for Microsoft Teams
+by Atlassian
+-
+System
+1 connection
+Show connection details for Jira Cloud for Microsoft Teams
+more-actions-for-jira-cloud-for-microsoft-teams
+Jira Cloud for Outlook
+by Atlassian
+-
+System
+1 connection
+Show connection details for Jira Cloud for Outlook
+Jira Cloud for Slack
+by Atlassian
+-
+System
+1 connection
+Show connection details for Jira Cloud for Slack
+more-actions-for-jira-cloud-for-slack
+Jira Cloud for Spreadsheets
+by Atlassian
+-
+System
+1 connection
+Show connection details for Jira Cloud for Spreadsheets
+Atlassian Assist
+by Atlassian
+-
+System
+1 connection
+View app details
+Automation for Jira
+by Atlassian
+-
+System
+1 connection
+View app details
+more-actions-for-automation-for-jira
+Opsgenie
+by Atlassian
+-
+System
+1 connection
+View app details
+ostryn
+-
+Admin
+1 connection
+View app details
+GitLab MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+Box MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+GitHub MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+Figma MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+Canva MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+Google Calendar MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+HubSpot MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+Slack MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+Sentry MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+Gmail MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+Google Drive MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+New Relic MCP (read-only)
+-
+System
+papajams
+https://papajams.atlassian.net
+View app details
+1
+2

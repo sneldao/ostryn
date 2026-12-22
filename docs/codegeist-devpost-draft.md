@@ -16,11 +16,13 @@ Evidence-backed deletion assurance inside Jira: prove what still exists, create 
 
 Ostryn audits whether a deletion request actually succeeded across systems of record. It compares the workflow claim against time-bounded evidence, identifies remaining records and recreation risks, writes an evidence-backed receipt back to Jira, and creates ordered remediation work without taking production-delete authority.
 
+Not a PII scanner. Deletion assurance across systems of record and recreation paths.
+
 ## Inspiration
 
 Privacy, legal, compliance, and support teams close deletion requests in workflow tools, but deletion actually happens — or fails — across analytics platforms, support systems, search indexes, exports, backups, replicas, and synchronization paths. The ticket can say `COMPLETE` while personal data is still present or can be recreated by an active process.
 
-The operational gap is not a lack of another dashboard. It is a lack of evidence-backed assurance at the moment a team is deciding whether remediation is needed and whether the request can be closed.
+A privacy operations lead closing dozens of deletion requests a month signs off each one on a status field. The operational gap is not a lack of another dashboard. It is the difference between "the workflow said complete" and "here is the evidence, its hash, and the open remediation" at the moment a team decides whether a request can be closed.
 
 ## What it does
 
@@ -62,7 +64,6 @@ The remote audit service uses authenticated access and strict fail-closed token 
 ## Why it is different
 
 Ostryn is not a PII scanner for Jira or Confluence content. It is deletion assurance across systems of record and recreation paths.
-
 The questions it answers are:
 
 - Did deletion actually happen where the data lives?
@@ -84,7 +85,17 @@ The audit engine is deterministic and evidence-centered. It:
 - separates findings supported by cited evidence from future remediation and verification steps; and
 - serializes a minimized, versioned audit contract with canonical integrity fingerprints.
 
-The original benchmark evaluation of the engine reached 100% deletion-status accuracy on the labelled 32-case sample, with strong step-level and evidence-citation metrics. That benchmark is not the product demo; it is evidence that the underlying reconstruction engine is non-trivial and testable.
+The original benchmark evaluation of the engine reached 100% deletion-status accuracy on the labelled 32-case sample, with strong step-level and evidence-citation metrics. That benchmark is not the product demo; it is evidence that the underlying reconstruction engine is non-trivial and testable. Every verdict the app produces is deterministic and reproducible from its cited evidence bundle.
+
+## Judge-runnable evidence workspaces (bring your own)
+
+The app ships with a curated fictional workspace, and it also accepts **your own**: paste a workspace bundle (JSON: control tables + text evidence files, under 200 KB) into the panel's "Bring your own evidence workspace" section, name any request in it, and the same deterministic engine audits it end-to-end. A template with three worked examples (incomplete with an active data flow, complete, not-applicable) is in the judge setup guide. Every workspace is fingerprinted (SHA-256 over tables + file bytes), and the fingerprint appears on the receipt.
+
+## Verifiable without trusting us
+
+The audit engine is deterministic. That means the remote service's answer is not a claim you must accept: `python3 code/verify_workspace.py --bundle workspace.json --case case_9001 --receipt receipt.json` recomputes the verdict, ordered steps, and audit hash from the evidence bundle alone and compares. Exit 0 = the receipt reproduces exactly. The receipt carries the audit hash, per-file evidence hashes, and the workspace bundle hash, so anyone holding the bundle can check the service's work independently.
+
+**What leaves Atlassian:** the Forge app sends the request descriptor and the workspace bundle to the audit service over Forge Remote's signed invocation; the service returns a minimized receipt (stable references, resource and evidence IDs, no direct identifiers). Nothing is persisted server-side beyond a short-lived in-process cache; deleting the Jira issue deletes the stored receipt. Token auth fails closed if the service token is not configured. The tradeoff is named deliberately: Forge Remote keeps the deterministic engine testable and versioned outside the Forge function runtime, and the verification command above makes that boundary auditable rather than trusted.
 
 ## Trust, privacy, and safety posture
 

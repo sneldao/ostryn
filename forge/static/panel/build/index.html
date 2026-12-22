@@ -23,6 +23,15 @@
         </div>
         <p class="hint">Choose a curated fictional scenario below, or leave blank to detect the deletion-request reference (DSR-####-#### or requester email) in the issue summary or description. The hero path contradicts a COMPLETE workflow claim; controls cover restore risk, complete, and not-applicable outcomes.</p>
         <div class="case-picker" data-case-picker></div>
+        <details class="workspace-section" data-workspace-section>
+          <summary>Bring your own evidence workspace</summary>
+          <p class="hint">Paste a workspace bundle (JSON) and audit your own deletion request against it. The bundle contains six control tables plus text evidence files; see the template in the judge setup guide. Limit: 200&nbsp;KB.</p>
+          <label for="workspace-json">Workspace bundle (JSON)</label>
+          <textarea id="workspace-json" data-workspace-json rows="8" spellcheck="false" placeholder='{"tables": { ... }, "files": { ... }}'></textarea>
+          <label for="workspace-ref">Request reference to audit (from your bundle's deletion_requests)</label>
+          <input id="workspace-ref" data-workspace-ref placeholder="e.g. DSR-2026-9001 or case_9001" autocomplete="off">
+          <button type="button" data-workspace-run>Run audit on my workspace</button>
+        </details>
       </form>
 
       <p data-status class="status" data-tone="info">Ready.</p>
@@ -30,6 +39,7 @@
 
       <footer>
         Demo uses fictional evidence. Ostryn recommends remediation; it does not delete production records.
+        <span class="engine-note" data-engine-note></span>
       </footer>
     </main>
   </body>

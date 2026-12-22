@@ -1,0 +1,91 @@
+Skip to:
+Top Bar
+Sidebar
+Main Content
+Collapse sidebar
+Switch sites or apps
+Administration
+0 unread notifications
+Help
+papaandthejimjams@gmail.com
+Back to organization
+Site settings
+papajams
+Site
+Site settings
+Access requests
+Site access
+Emoji
+Connected apps
+Storage
+Audit log
+Explore
+Resize panel
+papajams
+papajams
+Connected apps
+ostryn
+Uninstall
+Details
+Connections
+Authorisation
+Data management
+CONNECTED TO
+Jira Apps
+Required
+Manage connections
+CURRENT EDITION
+
+-
+
+INSTALLATION
+Installed By
+More information about Installed by
+papaandthejimjams
+papaandthejimjams@gmail.com
+Installed on
+Dec 21, 2026
+Method
+Manual
+VENDOR DETAILS
+Vendor
+
+Ostryn
+
+Support
+
+This app is supported by the vendor
+
+Support
+Version
+Up to date
+2.4.0
+RELATED LINKS
+Data Security & Privacy
+Support & Issues
+ANALYTICS AND LOGS
+Analytics access
+Enabled
+Allow the app to send data to analytics tools. This provides vendors access to analytics that may help with app improvements.
+Disable analytics access
+Logs access
+Enabled
+
+Automatically share logs with the vendor. You can download a copy of the logs, or disable sharing of logs, at any time.
+When you share logs with the vendor, the vendor will have access to any logging activity for up to 30 days ago, which can help troubleshoot issues.
+We recommend reviewing information provided by the vendor to ensure that logs do not contain sensitive details, like financial records or personal data.
+
+Disable log access
+Download Logs
+CUSTOM METRICS
+Custom metrics access
+Enabled
+This provides vendors access to custom metrics that may help with app monitoring and improvements.
+Disable custom metrics access
+TOOLS
+Expose tools to MCP-compatible apps
+Disabled
+
+Allow MCP-compatible apps to use this app's tools. Enabling this gives access to perform any action the app is capable of, on behalf of users.
+
+Enable tools

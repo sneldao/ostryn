@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+import json
 import os
 import sys
 import uuid
@@ -23,6 +24,13 @@ from codegeist_audit import (  # noqa: E402
     AuditService,
     CaseNotFoundError,
 )
+from workspace import (  # noqa: E402
+    WorkspaceError,
+    WorkspaceAuditService,
+    build_workspace_service,
+    parse_workspace_bundle,
+    workspace_fingerprint,
+)
 
 
 class AuditRequest(BaseModel):
@@ -34,9 +42,36 @@ class AuditRequest(BaseModel):
         return (self.request_ref or self.case_id or "").strip() or "missing"
 
 
+class WorkspaceAuditRequest(BaseModel):
+    """Audit a case inside a judge-supplied evidence workspace."""
+
+    workspace: dict[str, Any]
+    request_ref: str | None = None
+    case_id: str | None = None
+
+    def resolved_ref(self) -> str:
+        return (self.request_ref or self.case_id or "").strip()
+
+
 @lru_cache
 def get_service() -> AuditService:
     return AuditService()
+
+
+@lru_cache(maxsize=16)
+def get_workspace_service(bundle_json: str) -> WorkspaceAuditService:
+    """Cache workspace services by canonical bundle content so repeat audits of
+    the same uploaded workspace do not re-ingest evidence."""
+    return build_workspace_service(json.loads(bundle_json))
+
+
+def _workspace_from_request(request: WorkspaceAuditRequest) -> WorkspaceAuditService:
+    try:
+        return get_workspace_service(json.dumps(request.workspace, sort_keys=True))
+    except WorkspaceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from None
 
 
 def strict_auth_required() -> bool:
@@ -131,6 +166,46 @@ def create_audit(request: AuditRequest) -> dict[str, Any]:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"unknown deletion request: {ref}",
         ) from None
+
+
+@app.post("/v1/workspace/audit", dependencies=[Depends(require_remote_auth)])
+def create_workspace_audit(request: WorkspaceAuditRequest) -> dict[str, Any]:
+    """Audit one deletion request against a judge-supplied evidence workspace.
+
+    The bundle is validated, fingerprinted, and audited by the same deterministic
+    engine as the packaged demo. Nothing from the bundle is persisted beyond the
+    in-process LRU cache.
+    """
+    ref = request.resolved_ref()
+    if not ref:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="request_ref or case_id is required",
+        )
+    service = _workspace_from_request(request)
+    try:
+        return service.audit_case(ref)
+    except CaseNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"unknown deletion request in supplied workspace: {ref}",
+        ) from None
+
+
+@app.post("/v1/workspace/validate", dependencies=[Depends(require_remote_auth)])
+def validate_workspace(request: WorkspaceAuditRequest) -> dict[str, Any]:
+    """Validate and fingerprint a workspace bundle without running an audit."""
+    try:
+        tables, files = parse_workspace_bundle(request.workspace)
+    except WorkspaceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from None
+    return {
+        "contract_version": CONTRACT_VERSION,
+        "ok": True,
+        **workspace_fingerprint(tables, files),
+    }
 
 
 @app.get("/v1/audits/{case_id}", dependencies=[Depends(require_remote_auth)])

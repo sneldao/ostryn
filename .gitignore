@@ -24,6 +24,11 @@ runs/
 # node
 node_modules/
 
+# local scratch / media / keychain (never commit)
+/scratch/
+/videos/
+/forge/.perch/
+
 # private hackathon premortem
 /docs/codegeist-premortem.md
 

@@ -1,0 +1,86 @@
+{
+  "site": "papajams.atlassian.net",
+  "account": "papaandthejimjams@gmail.com",
+  "startedAt": 1797877804158,
+  "startedAtIso": "2026-12-21T18:30:04.158Z",
+  "measurementScope": "from first-space creation on a newly provisioned Jira site through first Ostryn panel verdict; product provisioning itself completed before timer start",
+  "milestones": [
+    {
+      "name": "jira-template-next-clicked",
+      "at": 1797877807536,
+      "iso": "2026-12-21T18:30:07.536Z",
+      "elapsedMs": 3378
+    },
+    {
+      "name": "jira-kanban-space-ready",
+      "at": 1797877821650,
+      "iso": "2026-12-21T18:30:21.650Z",
+      "elapsedMs": 17493,
+      "projectKey": "KAN"
+    },
+    {
+      "name": "switched-installer-session-to-papa",
+      "at": 1797877854486,
+      "iso": "2026-12-21T18:30:54.486Z",
+      "elapsedMs": 50328
+    },
+    {
+      "name": "install-link-get-app-clicked",
+      "at": 1797877860049,
+      "iso": "2026-12-21T18:31:00.049Z",
+      "elapsedMs": 55891
+    },
+    {
+      "name": "papajams-selected-and-validated",
+      "at": 1797877880766,
+      "iso": "2026-12-21T18:31:20.766Z",
+      "elapsedMs": 76610
+    },
+    {
+      "name": "ostryn-installation-successful",
+      "at": 1797877925173,
+      "iso": "2026-12-21T18:32:05.173Z",
+      "elapsedMs": 121018,
+      "installConfirmToSuccessMs": 34280
+    },
+    {
+      "name": "demo-issue-create-submitted",
+      "at": 1797877999939,
+      "iso": "2026-12-21T18:33:19.939Z",
+      "elapsedMs": 195783
+    },
+    {
+      "name": "ostryn-panel-opened",
+      "at": 1797878183162,
+      "iso": "2026-12-21T18:36:23.162Z",
+      "elapsedMs": 379005
+    },
+    {
+      "name": "run-audit-clicked",
+      "at": 1797878213766,
+      "iso": "2026-12-21T18:36:53.766Z",
+      "elapsedMs": 409610
+    },
+    {
+      "name": "first-panel-verdict-timeout",
+      "at": 1797878341550,
+      "iso": "2026-12-21T18:39:01.550Z",
+      "elapsedMs": 537393,
+      "found": false
+    },
+    {
+      "name": "run-audit-clicked-after-scenario-selection",
+      "at": 1797878392423,
+      "iso": "2026-12-21T18:39:52.423Z",
+      "elapsedMs": 588267
+    },
+    {
+      "name": "first-panel-verdict-rendered",
+      "at": 1797878404812,
+      "iso": "2026-12-21T18:40:04.812Z",
+      "elapsedMs": 600660,
+      "found": true
+    }
+  ],
+  "completed": true
+}

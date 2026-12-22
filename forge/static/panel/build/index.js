@@ -6142,6 +6142,12 @@ Please see https://iframe-resizer.com/upgrade for more details.
   var pickerEl = document.querySelector("[data-case-picker]");
   var statusEl = document.querySelector("[data-status]");
   var resultEl = document.querySelector("[data-result]");
+  var workspaceSectionEl = document.querySelector("[data-workspace-section]");
+  var workspaceJsonEl = document.querySelector("[data-workspace-json]");
+  var workspaceRefEl = document.querySelector("[data-workspace-ref]");
+  var workspaceRunEl = document.querySelector("[data-workspace-run]");
+  var engineNoteEl = document.querySelector("[data-engine-note]");
+  var WORKSPACE_BUNDLE_LIMIT = 200 * 1024;
   var issueKey = "";
   function escapeHtml(value) {
     return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
@@ -6205,8 +6211,21 @@ Please see https://iframe-resizer.com/upgrade for more details.
         <div><dt>Algorithm</dt><dd>${escapeHtml(integrity.algorithm || "")}</dd></div>
       </dl>
       ${systems ? `<p class="coverage"><strong>Evidence boundary:</strong> ${systems}</p>` : ""}
+      ${renderCoverage(scope)}
       ${scope.limitation ? `<p class="scope-note">${escapeHtml(scope.limitation)}</p>` : ""}
     </section>`;
+  }
+  function renderCoverage(scope) {
+    const cov = scope.coverage;
+    if (!cov) return "";
+    const checked = (cov.checked || []).map((s) => `<span class="cov-checked"><strong>${escapeHtml(s)}</strong></span>`).join(" ");
+    const unchecked = (cov.not_checked || []).map((s) => `<span class="cov-unchecked">${escapeHtml(s)}</span>`).join(" ");
+    return `
+    <div class="coverage-matrix">
+      <h4>System coverage</h4>
+      <p><span class="cov-label">Checked:</span> ${checked || "<em>none</em>"}</p>
+      <p><span class="cov-label">Not checked (no evidence supplied):</span> ${unchecked || "<em>none</em>"}</p>
+    </div>`;
   }
   function signedDelta(value) {
     if (!value) return "0";
@@ -6344,7 +6363,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
     const caseId = inputEl.value.trim();
     buttonEl.disabled = true;
     resultEl.innerHTML = "";
-    setStatus("Running evidence-backed audit\u2026");
+    setStatus("Running evidence-backed audit\u2026 First run may take up to a minute while the evidence workspace is loaded.");
     try {
       const audit = await (0, import_bridge.invoke)("runAudit", { caseId, issueKey });
       renderResult(audit);
@@ -6357,4 +6376,47 @@ Please see https://iframe-resizer.com/upgrade for more details.
   });
   loadContext();
   loadDemoCases();
+  async function runWorkspaceAudit() {
+    const raw = workspaceJsonEl.value.trim();
+    const requestRef = workspaceRefEl.value.trim();
+    if (!raw) {
+      setStatus("Paste a workspace bundle (JSON) first.", "error");
+      return;
+    }
+    if (new Blob([raw]).size > WORKSPACE_BUNDLE_LIMIT) {
+      setStatus(`Workspace bundle exceeds the ${Math.round(WORKSPACE_BUNDLE_LIMIT / 1024)} KB limit. Trim evidence files and retry.`, "error");
+      return;
+    }
+    let workspace;
+    try {
+      workspace = JSON.parse(raw);
+    } catch (error) {
+      setStatus(`Workspace bundle is not valid JSON: ${error.message}`, "error");
+      return;
+    }
+    if (!requestRef) {
+      setStatus("Enter the request reference to audit (from your bundle).", "error");
+      return;
+    }
+    buttonEl.disabled = true;
+    workspaceRunEl.disabled = true;
+    resultEl.innerHTML = "";
+    setStatus("Running audit on your workspace\u2026 First run may take up to a minute.");
+    try {
+      const audit = await (0, import_bridge.invoke)("runWorkspaceAudit", { workspace, requestRef, issueKey });
+      renderResult(audit);
+      setStatus("Workspace audit complete.", "success");
+    } catch (error) {
+      setStatus(error?.message || "Workspace audit failed.", "error");
+    } finally {
+      buttonEl.disabled = false;
+      workspaceRunEl.disabled = false;
+    }
+  }
+  if (workspaceRunEl) {
+    workspaceRunEl.addEventListener("click", runWorkspaceAudit);
+  }
+  if (engineNoteEl) {
+    engineNoteEl.textContent = " Verdicts are computed by a deterministic engine and reproducible from the cited evidence.";
+  }
 })();

@@ -15,6 +15,30 @@ uptime work beyond keeping the deployment current and sharing enabled.
 | Demo video | https://youtu.be/7Fu1oz6XsWA | Embed renders on the Devpost page |
 | Devpost submission | https://devpost.com/software/ostryn | Editable until Dec 22, 2026 12:00 PT |
 
+## Account ownership map (no-overlap rule)
+
+- **Ostryn is owned by `ungethe@gmail.com`**: Forge app `382b4bcf-…`, Devpost
+  submission, GitHub `sneldao/ostryn`.
+- **fondof is owned by `papaandthejimjams@gmail.com`**: Forge app `ec8e7120-…`,
+  its Devpost entry, and demo site `one-atlas-z5t5j`. Kept fully separate by design
+  (see fondof `docs/codegeist-2026.md`, 2026-12-18 entry).
+- **Known, accepted overlap:** the Fly.io app `ostryn-codegeist` (org "Papa Jams")
+  runs under the `papaandthejimjams@gmail.com` account, while the submission it
+  serves belongs to `ungethe@gmail.com`. This is a team-member infrastructure
+  account, not a second submission; judges never see Fly. The papa Atlassian site
+  `papasworkspace-25857694` is intentionally used as Ostryn's *independent
+  second-account install proof*, which requires it to be a different account from
+  the app owner. `one-atlas-vkpd` is owner-side validation, not independent proof.
+- **Shared demo-org caveat:** `one-atlas-vkpd` and `one-atlas-z5t5j` are
+  OneAtlassian-provisioned demo orgs with multiple Atlassian demo/bot organisation
+  admins. Use them as populated demo sandboxes, not as evidence that either Gmail
+  account wholly controls the underlying org.
+- **Mirror-image note (fondof):** the worker secret `FONDOF_FORGE_APP_ID` lives in
+  ungethe's Cloudflare account (trustfall) while fondof is papa's submission.
+  Documented in fondof `docs/codegeist-2026.md`, 2026-12-21 entry.
+- Install scope upgrades on the papa sites require papa's Forge login (site-admin
+  consent); app deploys require ungethe's Forge login (app owner).
+
 ## Daily / periodic checks (until Feb 3, 2027)
 
 ```bash
