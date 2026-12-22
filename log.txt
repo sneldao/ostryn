@@ -2253,3 +2253,46 @@ branch=main
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=main
 parent_agent=none
+
+## [2026-12-22T19:52:27Z] Final video link provided; upload started
+
+User Prompt (verbatim, secrets redacted):
+you can use this link and complete all the steps we need - https://youtu.be/mwMiISFyqrg - 10 mins to deadline
+
+Agent Response Summary:
+Used the supplied final YouTube link https://youtu.be/mwMiISFyqrg as the v5 walkthrough URL. Updated README and active Codegeist docs to replace the old youtu.be/7Fu1oz6XsWA link and pending-upload wording, reconciled the final v5 2:46 metadata, rebuilt dist/ostryn-product, and began updating the live Devpost video and repository links. YouTube Studio handling was left to the user as requested in the following turn.
+
+Actions:
+* verified v5 MP4/SRT hashes, duration 2:46.5, 1080p30
+* attempted YouTube upload via ego-browser; upload draft created at https://youtu.be/mwMiISFyqrg
+* updated active docs and rebuilt the clean product repo
+
+Context:
+tool=Codebuff
+model=DeepSeek V4.1 Flash Fast
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-22T19:52:27Z] Final push and Devpost update
+
+User Prompt (verbatim, secrets redacted):
+leave youtube to me, move on to the final push and update of devpost
+
+Agent Response Summary:
+Stopped using YouTube Studio and focused on the final docs, repository pushes, and live Devpost save. Updated README, devpost draft, runbook, demo script, judge setup, run sheet, submission checklist, and frontrunner plan to the final v5 link https://youtu.be/mwMiISFyqrg; rebuilt the clean product repo; committed and pushed both sneldao/ostryn and sneldao/ostryn-codegeist. Updated the live Devpost Project details video URL and both clean-repo links, then verified the saved edit form and public page.
+
+Actions:
+* updated docs and product repo to final v5 YouTube URL
+* pushed main to sneldao/ostryn and clean product commit to sneldao/ostryn-codegeist
+* saved Devpost video URL and clean repo links in Project details
+* verified edit form values and public page links
+
+Context:
+tool=Codebuff
+model=DeepSeek V4.1 Flash Fast
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none

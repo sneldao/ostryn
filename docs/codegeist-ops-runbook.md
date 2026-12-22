@@ -12,7 +12,7 @@ uptime work beyond keeping the deployment current and sharing enabled.
 | Forge app `382b4bcf-f2cf-4b5b-ac59-3e127033086a` | Atlassian (production env) | Installation link opens; installed sites stay up to date automatically |
 | Audit service | Fly.io app `ostryn-codegeist` (1 × shared-cpu-1x 512MB, region `iad`, `auto_stop_machines = "off"`, `min_machines_running = 1`, `/healthz` check every 15s) | `curl https://ostryn-codegeist.fly.dev/healthz` → `{"ok":true,"cases_loaded":550,...,"auth_configured":true,"strict_auth_required":true,"fit_required":true,"fit_audiences":[...]}` |
 | Public install link | Developer console → Distribution → Sharing ("sharing with anyone") | Link opens the install landing page; keep sharing ON — the link stops working for new installs if sharing is turned off |
-| Demo video | https://youtu.be/7Fu1oz6XsWA (older 2.x; fresh 3.3.0 2:48 recorded locally pending upload) | Embed renders on the Devpost page |
+| Demo video | https://youtu.be/mwMiISFyqrg (fresh v5 walkthrough, 2:46, 1080p, captions) | Embed renders on the Devpost page |
 | Devpost submission | https://devpost.com/software/ostryn | Editable until Dec 22, 2026 12:00 PT |
 
 ## Account ownership map (no-overlap rule)
@@ -189,11 +189,11 @@ issue → panel verdict in ~9 min) remains proven. If a judge reports a missing
 panel on a fresh issue, first step: hard-reload / new browser session, then
 uninstall+reinstall via the public link (both untested on deadline day).
 
-## Devpost updated 2026-12-22Live About section rewritten via ego-browser (11,287 chars, verified persisted): added BYO-workspace, verifiable-without-trust, and trust sections; WS5 quantified-impact paragraph; WS2 zero-config intake in What-it-does and the judge quickstart (dated Dec 22); later updated with connectors, measured metrics, graph connector, product repo, and cold-read/pilot notes. Video unchanged at the old 1:45 link; the fresh 3.3.0 walkthrough (2:48, captions) is recorded locally pending YouTube upload and final link swap.
+## Devpost updated 2026-12-22Live About section rewritten via ego-browser (11,287 chars, verified persisted): added BYO-workspace, verifiable-without-trust, and trust sections; WS5 quantified-impact paragraph; WS2 zero-config intake in What-it-does and the judge quickstart (dated Dec 22); later updated with connectors, measured metrics, graph connector, product repo, and cold-read/pilot notes. Updated to the fresh v5 walkthrough (2:46, 1080p, captions) at https://youtu.be/mwMiISFyqrg and saved in Devpost.
 
 ## Fallback if the service cannot be restored quickly
 
 The Devpost page and judge instructions already include: the public demo video
-(https://youtu.be/7Fu1oz6XsWA) and local run instructions
+(https://youtu.be/mwMiISFyqrg) and local run instructions
 (`docs/codegeist-2026.md` §16: `uvicorn service.main:app`), so a judge can still see
 the full loop. Keep those links visible on the Devpost submission.

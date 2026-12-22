@@ -6,8 +6,7 @@ Jira (and optionally Confluence), with Rovo agent/MCP access for operators.
 
 Submitted to **Codegeist 2026** (Apps for Business Teams): Devpost project at
 https://devpost.com/software/ostryn · public captioned demo video at
-https://youtu.be/7Fu1oz6XsWA (the fresh v5 walkthrough — 2:46, 1080p, illustrated human story, ElevenLabs voice/music, live Jira captures, captions — is
-recorded and pending upload; swap this link when live) · public installation link in
+https://youtu.be/mwMiISFyqrg (fresh v5 walkthrough — 2:46, 1080p, illustrated human story, ElevenLabs voice/music, live Jira captures, captions) · public installation link in
 [`docs/codegeist-judge-setup.md`](./docs/codegeist-judge-setup.md) (independently
 install-tested from a second Atlassian account on December 18, 2026 — see
 [`docs/evidence-independent-install/`](./docs/evidence-independent-install/)).
@@ -290,9 +289,7 @@ https://github.com/sneldao/ostryn-codegeist.
 - `docs/pilot-protocol.md` — protocol for a real operator session plus a
   labelled internal simulated baseline (automated timings only, not a customer
   pilot).
-- Fresh v5 walkthrough video (2:46, 1080p, illustrated human story + ElevenLabs voice/music, live Jira captures, captions) has been recorded at `videos/codegeist-demo/renders/ostryn-codegeist-demo-v5-final.mp4`; public
-  YouTube upload and link swap in Devpost/docs are the remaining owner actions
-  before final submission.
+- Fresh v5 walkthrough video (2:46, 1080p, illustrated human story + ElevenLabs voice/music, live Jira captures, captions) is published at https://youtu.be/mwMiISFyqrg; local render at `videos/codegeist-demo/renders/ostryn-codegeist-demo-v5-final.mp4`.
 
 ## Progress
 
@@ -333,20 +330,8 @@ Residual gaps trace to generator-internal IDs absent from participant data
 
 ### Remaining before final Codegeist submission
 
-1. Upload the fresh v5 walkthrough (2:46, captions) to YouTube as public, then
-   replace the old `https://youtu.be/7Fu1oz6XsWA` link in the Devpost video field
-   and in `README.md`, `docs/codegeist-devpost-draft.md`,
-   `docs/codegeist-ops-runbook.md`, `docs/codegeist-demo-script.md`,
-   `docs/codegeist-judge-setup.md`, and the published product repo.
-2. Save/submit the final Devpost entry before Dec 22, 2026 12:00 PT and verify the
-   public page, install link, product repo, and video render.
-3. Push the merged `main` branch to `personal` (the clean product copy is already
-   built/published at https://github.com/sneldao/ostryn-codegeist; rebuild with
-   `scripts/build_product_repo.sh` after any further edits).
-
-The original HackerRank batch artifacts remain at root `output.csv` (518 rows,
-validated) and `code/evaluation/`; package them separately only if also submitting
-to that challenge.
+1. Save/verify the final Devpost entry before Dec 22, 2026 12:00 PT; verify the live page, install link, clean product repo, and v5 video embed.
+2. Push the merged `main` branch to `personal` and rebuild the clean product copy at https://github.com/sneldao/ostryn-codegeist with `scripts/build_product_repo.sh` after any further edits.
 
 ---
 

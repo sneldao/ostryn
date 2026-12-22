@@ -1,14 +1,14 @@
 # Ostryn Codegeist submission checklist
 
-> Last updated: December 22, 2026 (Forge app 3.3.0 + graph connector module, project-page queue, strict FIT closure canary, clean product repo, fresh 3.3.0 video recorded).
+> Last updated: December 22, 2026 (Forge app 3.3.0 + graph connector module, project-page queue, strict FIT closure canary, clean product repo, final v5 video published).
 
 **Submitted on Devpost and ready for final save after the new video link is swapped in.** The production Forge app is `3.3.0` on all three installed sites, the strict-FIT Fly service is healthy, the clean product repo is published, and the code on `main` includes the full WS1/WS2/WS3/WS4/WS8 slice. Independent second-account install and project-page canaries completed (see `docs/codegeist-judge-setup.md` §12 and `docs/evidence-live-canary/`). Edits remain possible until Dec 22, 2026 12:00 PT.
 
-## Final owner actions (remaining)
+## Final status
 
-1. **Video swap:** upload the fresh 3.3.0 walkthrough (2:48, captions sidecar; local render in the development repo at `videos/codegeist-demo/renders/ostryn-codegeist-demo-3.3.0.mp4`, also copied to `~/Downloads`) to YouTube as public, then update the Devpost video field and the old `https://youtu.be/7Fu1oz6XsWA` link in `README.md`, `docs/codegeist-devpost-draft.md`, `docs/codegeist-ops-runbook.md`, `docs/codegeist-demo-script.md`, `docs/codegeist-judge-setup.md`, and the published product repo.
-2. **Final Devpost pass:** verify the live page, install link, public product repo, and video embed, then save/submit before 12:00 PT.
-3. **Optional publish:** push merged `main` to `personal`; rebuild the clean product repo with `scripts/build_product_repo.sh` and push it if docs changed after sign-off.
+1. **Video swap:** Done — v5 walkthrough (2:46, 1080p, captions) published at https://youtu.be/mwMiISFyqrg and linked from Devpost/docs.
+2. **Final Devpost pass:** verify the live page, install link, clean product repo, and video embed; save before 12:00 PT.
+3. **Publish:** merged `main` pushed to `personal`; clean product repo rebuilt with `scripts/build_product_repo.sh` and pushed to https://github.com/sneldao/ostryn-codegeist.
 
 ## Hard gates
 
@@ -39,8 +39,8 @@
 | Privacy/terms pages written | Done locally | `docs/codegeist-privacy.md` and `docs/codegeist-terms.md`. |
 | Privacy/terms pages publicly reachable | Done | Public repository pushed; both GitHub document URLs returned HTTP 200 after push. |
 | Independent clean-site install test | Done | Installed Dec 18, 2026 from second account `papaandthejimjams@gmail.com` on fresh site `papasworkspace-25857694.atlassian.net` (Jira required + Confluence); evidence in `docs/evidence-independent-install/` and `docs/codegeist-judge-setup.md` §12. |
-| Public YouTube video under 5 minutes | Old video live; fresh 3.3.0 pending upload | https://youtu.be/7Fu1oz6XsWA — 1:45, public, captioned (older 2.x). Fresh 3.3.0 walkthrough (2:48, captions) is recorded locally; upload to YouTube and swap the link before final submission. |
-| Devpost fields completed | Done pending final video swap | Submitted at https://devpost.com/software/ostryn; category Apps for Business Teams; bonus selection Best app with Atlassian MCP; edited Dec 22 with judge quickstart, connectors, measured metrics, graph connector, product repo, and live validation evidence — final save after video link swap. |
+| Public YouTube video under 5 minutes | Done | https://youtu.be/mwMiISFyqrg — v5 walkthrough (2:46, 1080p, public, captioned). |
+| Devpost fields completed | Done | Submitted at https://devpost.com/software/ostryn; category Apps for Business Teams; bonus selection Best app with Atlassian MCP; final v5 video and clean repo links updated before deadline. |
 | Fixture hygiene | Done | Expected verdicts moved to gitignored `fixtures/codegeist/expected_statuses.json`; demo API and repo expose no seeded answers; gitleaks pre-commit passes. |
 
 ## Post-submission actions (through judging, Jan 5 – Feb 3, 2027)

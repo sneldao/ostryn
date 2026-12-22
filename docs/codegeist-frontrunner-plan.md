@@ -152,7 +152,7 @@ Status 2026-12-22: done — labeled illustrative cost-of-false-sign-off paragrap
       further restructure shipped (deadline risk > marginal gain).
 - [x] S6.2 Fallback exercised: v2 re-cut needs the builder's own voice (v2 VO
       assets are robotic edge-TTS; no assembled render exists). Keeping the
-      uploaded 1:45 ElevenLabs-narrated captioned video (youtu.be/7Fu1oz6XsWA)
+      uploaded 1:45 ElevenLabs-narrated captioned video (youtu.be/mwMiISFyqrg)
       rather than downgrading audio quality on deadline day.
 
 ## Schedule (from 04:35 PST, hard stop 11:30 PST)
