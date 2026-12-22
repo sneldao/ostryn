@@ -6,7 +6,7 @@ Jira (and optionally Confluence), with Rovo agent/MCP access for operators.
 
 Submitted to **Codegeist 2026** (Apps for Business Teams): Devpost project at
 https://devpost.com/software/ostryn · public captioned demo video at
-https://youtu.be/7Fu1oz6XsWA (the fresh v4 walkthrough — 2:43, 1080p, ElevenLabs voice/music, live Jira captures, captions — is
+https://youtu.be/7Fu1oz6XsWA (the fresh v5 walkthrough — 2:46, 1080p, illustrated human story, ElevenLabs voice/music, live Jira captures, captions — is
 recorded and pending upload; swap this link when live) · public installation link in
 [`docs/codegeist-judge-setup.md`](./docs/codegeist-judge-setup.md) (independently
 install-tested from a second Atlassian account on December 18, 2026 — see
@@ -290,7 +290,7 @@ https://github.com/sneldao/ostryn-codegeist.
 - `docs/pilot-protocol.md` — protocol for a real operator session plus a
   labelled internal simulated baseline (automated timings only, not a customer
   pilot).
-- Fresh v4 walkthrough video (2:43, 1080p, HyperFrames + ElevenLabs voice/music, live Jira captures, captions) has been recorded at `videos/codegeist-demo/renders/ostryn-codegeist-demo-v4-final.mp4`; public
+- Fresh v5 walkthrough video (2:46, 1080p, illustrated human story + ElevenLabs voice/music, live Jira captures, captions) has been recorded at `videos/codegeist-demo/renders/ostryn-codegeist-demo-v5-final.mp4`; public
   YouTube upload and link swap in Devpost/docs are the remaining owner actions
   before final submission.
 
@@ -333,7 +333,7 @@ Residual gaps trace to generator-internal IDs absent from participant data
 
 ### Remaining before final Codegeist submission
 
-1. Upload the fresh v4 walkthrough (2:43, captions) to YouTube as public, then
+1. Upload the fresh v5 walkthrough (2:46, captions) to YouTube as public, then
    replace the old `https://youtu.be/7Fu1oz6XsWA` link in the Devpost video field
    and in `README.md`, `docs/codegeist-devpost-draft.md`,
    `docs/codegeist-ops-runbook.md`, `docs/codegeist-demo-script.md`,

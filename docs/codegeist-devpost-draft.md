@@ -176,7 +176,7 @@ Judge setup guide: include the tested contents of `docs/codegeist-judge-setup.md
 Audit service health endpoint: `https://ostryn-codegeist.fly.dev/healthz` is operator-facing infrastructure evidence only; judges should use the installed Forge app, not call the service directly.
 
 Demo video: https://youtu.be/7Fu1oz6XsWA (older 2.x walkthrough; replace when the fresh URL is live)
-Fresh v4 walkthrough (2:43, 1080p30, HyperFrames + ElevenLabs voice/music, live Jira captures, karaoke captions + SRT): `videos/codegeist-demo/renders/ostryn-codegeist-demo-v4-final.mp4` — upload to YouTube as public, update the Devpost video field, and replace this line with the public URL before final submission.
+Fresh v5 walkthrough (2:46, 1080p30, illustrated human story + ElevenLabs voice/music, live Jira captures, karaoke captions + SRT): `videos/codegeist-demo/renders/ostryn-codegeist-demo-v5-final.mp4` — upload to YouTube as public, update the Devpost video field, and replace this line with the public URL before final submission.
 
 Public product repository: https://github.com/sneldao/ostryn-codegeist
 Cold-read test notes: `docs/cold-read-test.md` (4/4 independent synthetic readers stated the wedge correctly; human cold read still pending)
