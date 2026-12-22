@@ -6,6 +6,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +14,12 @@ sys.path.insert(0, str(REPO_ROOT / "code"))
 
 from connectors.base import ConnectorConfigError, ConnectorError  # noqa: E402
 from connectors.http_json import HTTPJSONConnector  # noqa: E402
-from connectors.sqlite_tenant import SQLiteTenantConnector  # noqa: E402
+from connectors.s3_bundle import S3BundleConnector, sign_request  # noqa: E402
+from connectors.sql_tenant import (  # noqa: E402
+    POSTGRES_DDL,
+    PostgresTenantConnector,
+    SQLiteTenantConnector,
+)
 from sandbox import VERIFY_AT, audit_ref, demo, init_tenant, remediate_ref  # noqa: E402
 from verification import build_verification, verify_with_connector  # noqa: E402
 from workspace import build_workspace_service  # noqa: E402
@@ -199,6 +205,122 @@ class HTTPJSONConnectorTest(unittest.TestCase):
         with self.assertRaises(ConnectorConfigError) as ctx:
             connector.validate_config()
         self.assertIn("allowlist", str(ctx.exception))
+
+
+class PostgresTenantConnectorTest(unittest.TestCase):
+    def test_missing_psycopg_gives_actionable_error(self) -> None:
+        connector = PostgresTenantConnector("postgresql://u:p@localhost:5432/tenant")
+        try:
+            import psycopg  # noqa: F401
+
+            self.skipTest("psycopg is installed; live-server validation applies")
+        except ImportError:
+            pass
+        with self.assertRaises(ConnectorConfigError) as ctx:
+            connector.validate_config()
+        self.assertIn("psycopg", str(ctx.exception))
+
+    def test_blank_dsn_rejected(self) -> None:
+        connector = PostgresTenantConnector("")
+        with self.assertRaises(ConnectorConfigError):
+            connector.validate_config()
+
+    def test_placeholders_and_ddl_are_postgres_dialect(self) -> None:
+        connector = PostgresTenantConnector("postgresql://u:p@localhost/tenant")
+        sql = connector._sql("select * from profiles where user_id=? and resource_id=?")
+        self.assertEqual(
+            sql, "select * from profiles where user_id=%s and resource_id=%s"
+        )
+        self.assertIn("BIGSERIAL PRIMARY KEY", POSTGRES_DDL)
+        self.assertIn("AUTOINCREMENT", SQLiteTenantConnector.ddl)
+
+
+class S3BundleConnectorTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        template = REPO_ROOT / "fixtures" / "codegeist" / "workspace_template.json"
+        cls.payload = template.read_bytes()
+        cls.captured: dict[str, Any] = {}
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:  # noqa: N802
+                cls.captured["path"] = self.path
+                cls.captured["authorization"] = self.headers.get("Authorization", "")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(type(self).payload_bytes)))
+                self.end_headers()
+                self.wfile.write(type(self).payload_bytes)
+
+            def log_message(self, *args) -> None:
+                return
+
+        Handler.payload_bytes = cls.payload
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        cls.port = cls.server.server_address[1]
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def _connector(self, **overrides) -> S3BundleConnector:
+        params = dict(
+            bucket="tenant-evidence",
+            prefix="ostryn",
+            region="us-west-2",
+            endpoint=f"http://127.0.0.1:{self.port}",
+            access_key_id="AKIDEXAMPLE",
+            secret_access_key="secret",
+            allow_private=True,
+        )
+        params.update(overrides)
+        return S3BundleConnector(**params)
+
+    def test_sig_v4_signature_is_deterministic(self) -> None:
+        headers = sign_request(
+            method="GET",
+            url="https://example-bucket.s3.us-west-2.amazonaws.com/workspace.json",
+            access_key="AKIDEXAMPLE",
+            secret_key="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+            region="us-west-2",
+            amz_date="20261222T120000Z",
+        )
+        self.assertEqual(
+            headers["Authorization"],
+            "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20261222/us-west-2/s3/aws4_request, "
+            "SignedHeaders=host;x-amz-content-sha256;x-amz-date, "
+            "Signature=ca518ab8123ded5a74abbde75ad85275b8fc92fe4d73bf0067bb20dcd8c03ae9",
+        )
+
+    def test_collect_signs_and_audits_from_bucket(self) -> None:
+        connector = self._connector()
+        collection = connector.collect("case_9001")
+        self.assertEqual(collection.metadata["object_key"], "ostryn/workspace.json")
+        self.assertEqual(
+            self.captured["path"], "/tenant-evidence/ostryn/workspace.json"
+        )
+        self.assertTrue(self.captured["authorization"].startswith("AWS4-HMAC-SHA256"))
+        self.assertIn("Credential=AKIDEXAMPLE/", self.captured["authorization"])
+        service = build_workspace_service(collection.to_bundle())
+        self.assertEqual(
+            service.audit_case("case_9001")["deletion_status"], "INCOMPLETE"
+        )
+
+    def test_config_errors_are_actionable(self) -> None:
+        with self.assertRaises(ConnectorConfigError):
+            S3BundleConnector().validate_config()  # no bucket
+        with self.assertRaises(ConnectorConfigError) as ctx:
+            self._connector(region="").validate_config()
+        self.assertIn("REGION", str(ctx.exception))
+        with self.assertRaises(ConnectorConfigError) as ctx:
+            self._connector(access_key_id="", secret_access_key="").validate_config()
+        self.assertIn("credentials", str(ctx.exception))
+        # plain http endpoint without the explicit loopback opt-in is refused
+        with self.assertRaises(ConnectorConfigError):
+            self._connector(allow_private=False).validate_config()
 
 
 class VerificationUnitTest(unittest.TestCase):
