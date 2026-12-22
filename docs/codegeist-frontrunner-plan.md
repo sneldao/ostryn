@@ -54,18 +54,26 @@ stall was in the Forge → Remote path, not engine compute. The panel's
 demo-cases call (`invokeDemoCaseService`, `forge/src/index.js`) has **no timeout
 wrapper at all**, unlike the audit calls (45s `AUDIT_TIMEOUT_MS`).
 
-- [ ] S1.1 Wrap demo-cases in the same `withTimeout` (45s) with an actionable
+- [x] S1.1 Wrap demo-cases in the same `withTimeout` (45s) with an actionable
       error ("service cold-starting — retry"), never an infinite spinner.
-- [ ] S1.2 Retry-once with 2s backoff on timeout/502 in the resolver for
+      Done via the single `callRemoteService` funnel in `forge/src/index.js`
+      (all three remote calls now bounded; exactly one `invokeRemote` site).
+- [x] S1.2 Retry-once with 2s backoff on timeout/502 in the resolver for
       read-only calls (`/v1/demo-cases`, `/v1/audits`); never auto-retry
       remediation creation (rely on existing idempotency instead).
-- [ ] S1.3 Add resolver-side timing logs (`console.log` duration per remote call)
+      Done: retry once on timeout or 502/503/504 for all three compute-only
+      service calls; Jira-side remediation creation is untouched by retries.
+- [x] S1.3 Add resolver-side timing logs (`console.log` duration per remote call)
       so the next clean-site run produces evidence, not anecdotes.
-- [ ] S1.4 Warmth: confirm Fly `min_machines_running=1` + 15s `/healthz`; add an
+      Done: `[ostryn] <label> path=… attempt=… status=… duration_ms=…` per attempt.
+- [x] S1.4 Warmth: confirm Fly `min_machines_running=1` + 15s `/healthz`; add an
       external warm-ping (cron/loop in ops runbook) every 10 min through judging.
+      Fly config confirmed; `scripts/warm-ping.sh` added + runbook schedule note.
 - [ ] S1.5 Re-time on a fresh site/account (v1 G3): install-link click → first
       verdict, target **< 3 min**, hard fail if first verdict > 60s after panel
       open. Record `timing.json`; publish the number in Devpost only if achieved.
+      Deferred to the post-WS2 dress rehearsal (11:05 slot) so the timed run
+      measures the final panel, not an intermediate one.
 - **Acceptance:** timed run on record meeting target; no unbounded spinner path
   remains in `forge/src/index.js` (grep: every `invokeRemote` wrapped).
 

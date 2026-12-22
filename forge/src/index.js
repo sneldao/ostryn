@@ -47,6 +47,11 @@ async function parseRemoteResponse(response, label) {
 // client timeout; without this, a stalled invocation leaves the panel spinner
 // running for minutes and the judge concludes the app is broken.
 const AUDIT_TIMEOUT_MS = 45_000;
+const RETRY_DELAY_MS = 2_000;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 async function withTimeout(promise, label) {
   let timer;
@@ -63,8 +68,46 @@ async function withTimeout(promise, label) {
   }
 }
 
+function isTransientRemoteError(error) {
+  const message = String(error?.message || error || '');
+  return message.includes('timed out') || /returned 50[234]\b/.test(message);
+}
+
+// Single funnel for every audit-service call: bounded by AUDIT_TIMEOUT_MS,
+// timed in the Forge function logs, and retried exactly once on a transient
+// failure (timeout or 502/503/504). All three service endpoints are pure
+// compute (no server-side writes), so a retry cannot duplicate side effects;
+// remediation creation happens Jira-side and is never retried here.
+async function callRemoteService(label, request) {
+  let lastError;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const started = Date.now();
+    try {
+      const response = await withTimeout(
+        invokeRemote('ostryn-service', request),
+        label,
+      );
+      const body = await parseRemoteResponse(response, label);
+      console.log(
+        `[ostryn] ${label} path=${request.path} attempt=${attempt} status=${response.status} duration_ms=${Date.now() - started}`,
+      );
+      return body;
+    } catch (error) {
+      lastError = error;
+      console.log(
+        `[ostryn] ${label} path=${request.path} attempt=${attempt} failed duration_ms=${Date.now() - started} error=${String(error?.message || error)}`,
+      );
+      if (attempt === 2 || !isTransientRemoteError(error)) {
+        throw error;
+      }
+      await sleep(RETRY_DELAY_MS);
+    }
+  }
+  throw lastError;
+}
+
 async function invokeAuditService(requestRef, issueKey) {
-  const response = await withTimeout(invokeRemote('ostryn-service', {
+  return callRemoteService('Audit service', {
     path: '/v1/audits',
     method: 'POST',
     headers: remoteHeaders(),
@@ -73,23 +116,21 @@ async function invokeAuditService(requestRef, issueKey) {
       request_ref: REQUEST_REF_RE.test(requestRef) || EMAIL_RE.test(requestRef) ? requestRef : null,
       issue_key: issueKey || null,
     }),
-  }), 'Audit service');
-  return parseRemoteResponse(response, 'Audit service');
+  });
 }
 
 async function invokeDemoCaseService() {
-  const response = await invokeRemote('ostryn-service', {
+  return callRemoteService('Demo-case service', {
     path: '/v1/demo-cases',
     method: 'GET',
     headers: remoteHeaders(),
   });
-  return parseRemoteResponse(response, 'Demo-case service');
 }
 
 const WORKSPACE_BUNDLE_LIMIT = 200 * 1024; // resolver payload safety cap
 
 async function invokeWorkspaceAuditService(workspace, requestRef) {
-  const response = await withTimeout(invokeRemote('ostryn-service', {
+  return callRemoteService('Workspace audit service', {
     path: '/v1/workspace/audit',
     method: 'POST',
     headers: remoteHeaders(),
@@ -98,8 +139,7 @@ async function invokeWorkspaceAuditService(workspace, requestRef) {
       request_ref: requestRef || null,
       case_id: null,
     }),
-  }), 'Workspace audit service');
-  return parseRemoteResponse(response, 'Workspace audit service');
+  });
 }
 
 function extractAdfText(node) {

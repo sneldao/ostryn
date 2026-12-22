@@ -1428,3 +1428,27 @@ branch=main
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=/Users/udingethe/Dev/hackerrank-ostryn
 parent_agent=none
+
+## [2026-12-22T15:10:00Z] WS1 latency: single timed/retrying remote funnel deployed
+
+User Prompt (verbatim, secrets redacted):
+go for it
+
+Agent Response Summary:
+Implemented WS1 S1.1-S1.4 in forge/src/index.js: all three audit-service calls (demo-cases, audits, workspace audits) now go through one callRemoteService funnel — 45s withTimeout (demo-cases previously had none), retry-once after 2s only on timeout/502/503/504, and per-attempt duration/status console.logs for Forge function logs. Exactly one invokeRemote call site remains (grep-verified); node --check passes. Confirmed Fly warmth config (auto_stop off, min_machines_running=1, 15s healthz), added scripts/warm-ping.sh (ran OK) and a runbook warmth section with a 10-minute schedule note. Deployed Forge production (owner login persisted from WS0) and smoke-checked the panel on PLAT-33510 via ego-browser (visible). S1.5 fresh-site re-time is deferred to the post-WS2 dress rehearsal so it measures the final panel.
+
+Actions:
+* edit forge/src/index.js (callRemoteService funnel: withTimeout + retry-once + timing logs)
+* node --check forge/src/index.js OK; grep invokeRemote -> single site inside funnel
+* write scripts/warm-ping.sh; run it (WARM_PING_OK); edit docs/codegeist-ops-runbook.md warmth section
+* forge deploy -e production --no-verify (Deployed OK)
+* ego-browser task ostryn-ws1-smoke: PLAT-33510 panel visible, task finished
+* edit docs/codegeist-frontrunner-plan.md WS1 statuses; git commit
+
+Context:
+tool=opencode
+model=muse-ember-1.1-free
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=/Users/udingethe/Dev/hackerrank-ostryn
+parent_agent=none

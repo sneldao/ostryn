@@ -113,6 +113,16 @@ DSR quickstart in `docs/codegeist-judge-setup.md` §3–§6.
   remains valid in the Atlassian account for redeploys during judging; revoke
   it after Codegeist judging ends.
 
+## Service warmth (WS1)
+
+Fly is configured always-on (`auto_stop_machines = "off"`,
+`min_machines_running = 1`, 15s `/healthz` checks in `fly.toml`), so cold
+starts should not occur in normal operation. Belt-and-braces monitor:
+`scripts/warm-ping.sh` (one-shot `curl` of `/healthz`, non-zero exit on
+failure). Schedule every 10 minutes through judging, e.g. crontab:
+`*/10 * * * * /path/to/ostryn/scripts/warm-ping.sh` (or an equivalent
+launchd agent / external cron). Remove the schedule when judging ends.
+
 ## Fallback if the service cannot be restored quickly
 
 The Devpost page and judge instructions already include: the public demo video
