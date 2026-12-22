@@ -2296,3 +2296,25 @@ branch=main
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=main
 parent_agent=none
+
+## [2026-12-22T19:56:08Z] Devpost final save completed
+
+User Prompt (verbatim, secrets redacted):
+done
+
+Agent Response Summary:
+Confirmed the v5 video is now public (YouTube oEmbed HTTP 200; title "Ostryn — Evidence-Backed Deletion Assurance for Jira | Codegeist 2026 Demo"). Saved Devpost Project details with video URL https://youtu.be/mwMiISFyqrg and both Try it out links pointing to the clean product repo sneldao/ostryn-codegeist. Re-opened the edit form to confirm persistence and verified the public page embeds the new video, contains no old video URL, and exposes the clean repo links. Docs and both repositories were already pushed at b7f775c (dev) and ee1cdac (product).
+
+Actions:
+* confirmed YouTube oEmbed 200 for https://youtu.be/mwMiISFyqrg
+* saved and persisted Devpost video URL + clean repo links
+* verified public Devpost page render with new embed and no old URL
+* appended Codebuff per-turn log entry and pushed log update
+
+Context:
+tool=Codebuff
+model=DeepSeek V4.1 Flash Fast
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
