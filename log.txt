@@ -2091,3 +2091,24 @@ branch=main
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=main
 parent_agent=none
+
+## [2026-12-22T18:35:31Z] Explain why Ostryn uses two GitHub accounts
+
+User Prompt (verbatim, secrets redacted):
+why is ostryn spread across two github profiles?
+
+Agent Response Summary:
+Explained from the repo remotes, docs, and log that sneldao/ostryn is the original project repo created during the HackerRank Orchestrate work (public, GitHub Pages, privacy/terms issue links, runbook owner reference), while udirobert/ostryn-product is the later clean product-only split built by scripts/build_product_repo.sh to exclude the 518-case dataset, log, HackerRank artifacts, and internal docs. The clean split was intentional; using a second GitHub account for it was not required by the architecture, and the log does not record an explicit rationale for choosing udirobert. Flagged the resulting identity/link drift for final submission: sneldao/ostryn is many commits behind local main, docs/Devpost point to different repos, and a judge could be confused about the canonical repository.
+
+Actions:
+* searched repo docs/log/remotes for sneldao and udirobert references
+* checked local git config, dev and product repo commit authors, and remote heads
+* appended Codebuff per-turn log entry
+
+Context:
+tool=Codebuff
+model=DeepSeek V4.1 Flash Fast
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
