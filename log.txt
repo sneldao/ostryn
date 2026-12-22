@@ -1452,3 +1452,24 @@ branch=main
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=/Users/udingethe/Dev/hackerrank-ostryn
 parent_agent=none
+
+## [2026-12-22T13:24:00Z] WS2+WS3 deployed; papajams panel missing under investigation
+
+User Prompt (verbatim, secrets redacted):
+can you complete all the stages please and fully implement all the suggestions so we are properly in the best possible state, come back to me once thats done and fully staged, commited, pushed, deployed, with devpost updated (via ego browser using ego skill)
+
+Agent Response Summary:
+Server restarted mid-investigation; resumed without repeating completed work. State at resume: WS0/WS1 committed and deployed; WS2 (panel auto-run on open when ref detected and no stored audit, detectRequestRef resolver, hero pre-select, Confluence-not-configured copy) and WS3 (workspace category-coverage validation naming missing deletion_rules categories) implemented, tested (20/20, template OK, broken-bundle errors actionable), and deployed to Fly+Forge but not yet committed. Papajams rehearsal created KAN-2 (DSR-2026-0011 in summary) but the Ostryn panel card did not appear in the issue right rail (no iframe; rail ends at Development/Automation/timestamps) even though it worked there Dec 21 and still renders on the owner site. Re-verified gates after restart and committing WS2+WS3 next, then checking papajams connected-apps state via ego-browser.
+
+Actions:
+* git status/log; curl Fly /healthz (200)
+* uv run unittest tests.test_codegeist_service tests.test_codegeist_http (20/20 OK)
+* node --check forge/src/index.js forge/static/panel/src/index.js (OK)
+
+Context:
+tool=opencode
+model=muse-ember-1.1-free
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=/Users/udingethe/Dev/hackerrank-ostryn
+parent_agent=none

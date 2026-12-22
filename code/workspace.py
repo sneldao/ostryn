@@ -109,7 +109,9 @@ def _norm_table(rows: Any, table: str) -> list[dict[str, str]]:
         return []
     if not isinstance(rows, list) or not rows:
         raise WorkspaceError(
-            f"table '{table}' must be a non-empty array of row objects"
+            f"table '{table}' must be a non-empty array of row objects "
+            f"(required columns: {sorted(REQUIRED_COLUMNS[table])}); "
+            "start from fixtures/codegeist/workspace_template.json"
         )
     if len(rows) > MAX_TABLE_ROWS:
         raise WorkspaceError(f"table '{table}' exceeds {MAX_TABLE_ROWS} rows")
@@ -222,7 +224,10 @@ class WorkspaceAuditService(AuditService):
 
             rules = load_rules()
             if not rules:
-                raise WorkspaceError("workspace deletion_rules table is empty")
+                raise WorkspaceError(
+                    "workspace deletion_rules table is empty; add one row per "
+                    "data_category in your evidence (data_category, required_action)"
+                )
             # AuditService.__init__ calls datasource.init(source), which resets
             # src to the packaged backend; re-point src at the workspace and
             # rebuild every workspace-derived member afterwards.
@@ -252,6 +257,24 @@ class WorkspaceAuditService(AuditService):
                 not_applicable=not_applicable,
                 rules=rules,
             )
+            # Fail loudly instead of silently defaulting unknown categories to
+            # DELETE: every category present in the workspace evidence must
+            # have a deletion_rules row (DATA_FLOW/BACKUP_ARCHIVE treatments are
+            # engine-implicit and need no row).
+            from audit import category_of
+
+            implicit = {"DATA_FLOW", "BACKUP_ARCHIVE"}
+            used = {
+                category_of(rid, obs, self.auditor.worker_ops.get(rid, set()))
+                for rid, obs in self.auditor.by_rid.items()
+            }
+            missing = sorted(used - set(rules) - implicit)
+            if missing:
+                raise WorkspaceError(
+                    "deletion_rules has no row for data_categories present in "
+                    f"the workspace evidence: {missing}; add one row per "
+                    "category (data_category, required_action) and retry"
+                )
             self.rules = rules
             self.auditor.rules = rules
             self.files = files

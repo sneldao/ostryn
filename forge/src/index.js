@@ -631,6 +631,23 @@ resolver.define('runAudit', async ({ payload, context }) => {
   return runAudit(requestRef, issueKey, { writeback: true });
 });
 
+// Read-only peek used by the panel to auto-run on open: returns the ref
+// detected in the issue text (or null) without computing an audit or
+// writing anything back. The audit itself still goes through runAudit.
+resolver.define('detectRequestRef', async ({ payload, context }) => {
+  const issueKey =
+    payload.issueKey || context?.extension?.issue?.key || null;
+  if (!issueKey) {
+    return { requestRef: null };
+  }
+  try {
+    return { requestRef: await detectCaseIdFromIssue(issueKey) };
+  } catch (error) {
+    console.log(`[ostryn] detectRequestRef failed for ${issueKey}: ${String(error?.message || error)}`);
+    return { requestRef: null };
+  }
+});
+
 resolver.define('getLastAudit', async ({ payload, context }) => {
   const issueKey =
     payload.issueKey || context?.extension?.issue?.key || null;

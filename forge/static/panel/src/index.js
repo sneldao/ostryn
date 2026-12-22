@@ -174,7 +174,9 @@ function renderResult(audit) {
     ? `Confluence receipt page ${escapeHtml(writeback.confluence_page_id)} updated.`
     : writeback.confluence_error
       ? 'Confluence receipt writeback failed.'
-      : '';
+      : writeback.confluence_configured === false
+        ? 'Confluence receipt is not configured on this site — the full receipt is stored on this issue (comment + property).'
+        : '';
   resultEl.innerHTML = `
     <section class="verdict ${escapeHtml(audit.deletion_status)}">
       <span class="eyebrow">Deletion status</span>
@@ -240,6 +242,18 @@ function renderDemoCases(cases) {
       setStatus(`Selected ${button.dataset.selectCase}. Run the audit when ready.`);
     });
   });
+  // Zero-config default: pre-select the hero scenario when the operator has
+  // not typed/detected a reference, so one click on Run audit just works.
+  // Never overrides a detected or typed reference.
+  if (!inputEl.value.trim()) {
+    const hero =
+      pickerEl.querySelector('[data-select-case="DSR-2026-0011"]') ||
+      pickerEl.querySelector('.case-card');
+    if (hero) {
+      hero.classList.add('selected');
+      inputEl.value = hero.dataset.selectCase;
+    }
+  }
 }
 
 async function loadDemoCases() {
@@ -253,32 +267,7 @@ async function loadDemoCases() {
   }
 }
 
-async function loadContext() {
-  try {
-    const context = await view.getContext();
-    issueKey = context?.extension?.issue?.key || '';
-    issueEl.textContent = issueKey
-      ? `Issue ${issueKey}`
-      : 'Issue context unavailable';
-    if (issueKey) {
-      try {
-        const lastAudit = await invoke('getLastAudit', { issueKey });
-        if (lastAudit) {
-          renderResult(lastAudit);
-          setStatus('Loaded the latest stored audit.', 'success');
-        }
-      } catch {
-        setStatus('Stored audit state is unavailable.', 'error');
-      }
-    }
-  } catch {
-    issueEl.textContent = 'Issue context unavailable';
-  }
-}
-
-formEl.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const caseId = inputEl.value.trim();
+async function runAuditFlow(caseId) {
   buttonEl.disabled = true;
   resultEl.innerHTML = '';
   setStatus('Running evidence-backed audit… First run may take up to a minute while the evidence workspace is loaded.');
@@ -291,6 +280,52 @@ formEl.addEventListener('submit', async (event) => {
   } finally {
     buttonEl.disabled = false;
   }
+}
+
+async function loadContext() {
+  try {
+    const context = await view.getContext();
+    issueKey = context?.extension?.issue?.key || '';
+    issueEl.textContent = issueKey
+      ? `Issue ${issueKey}`
+      : 'Issue context unavailable';
+    if (issueKey) {
+      let lastAudit = null;
+      try {
+        lastAudit = await invoke('getLastAudit', { issueKey });
+      } catch {
+        setStatus('Stored audit state is unavailable.', 'error');
+      }
+      if (lastAudit) {
+        renderResult(lastAudit);
+        setStatus('Loaded the latest stored audit.', 'success');
+        return;
+      }
+      // Zero-config intake: no stored audit yet, but the issue text carries a
+      // deletion-request reference — run the audit automatically on open.
+      // Read-only detection first; the audit itself is the same runAudit path
+      // as the manual button (including receipt writeback). Remediation work
+      // is never created automatically.
+      try {
+        const detected = await invoke('detectRequestRef', { issueKey });
+        const ref = detected?.requestRef || '';
+        if (ref) {
+          inputEl.value = ref;
+          setStatus(`Detected ${ref} on this issue — running the audit.`, 'success');
+          await runAuditFlow(ref);
+        }
+      } catch {
+        // Detection is best-effort; the picker/manual path remains available.
+      }
+    }
+  } catch {
+    issueEl.textContent = 'Issue context unavailable';
+  }
+}
+
+formEl.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  await runAuditFlow(inputEl.value.trim());
 });
 
 loadContext();

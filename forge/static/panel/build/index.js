@@ -6266,7 +6266,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
     const summary = audit.summary || {};
     const writeback = audit.writeback || {};
     const writebackText = writeback.commented ? `Audit receipt written to ${escapeHtml(writeback.issue_key)}.` : writeback.error ? "Audit completed, but Jira comment writeback failed." : "No Jira comment was written.";
-    const confluenceText = writeback.confluence_page_id ? `Confluence receipt page ${escapeHtml(writeback.confluence_page_id)} updated.` : writeback.confluence_error ? "Confluence receipt writeback failed." : "";
+    const confluenceText = writeback.confluence_page_id ? `Confluence receipt page ${escapeHtml(writeback.confluence_page_id)} updated.` : writeback.confluence_error ? "Confluence receipt writeback failed." : writeback.confluence_configured === false ? "Confluence receipt is not configured on this site \u2014 the full receipt is stored on this issue (comment + property)." : "";
     resultEl.innerHTML = `
     <section class="verdict ${escapeHtml(audit.deletion_status)}">
       <span class="eyebrow">Deletion status</span>
@@ -6327,6 +6327,13 @@ Please see https://iframe-resizer.com/upgrade for more details.
         setStatus(`Selected ${button.dataset.selectCase}. Run the audit when ready.`);
       });
     });
+    if (!inputEl.value.trim()) {
+      const hero = pickerEl.querySelector('[data-select-case="DSR-2026-0011"]') || pickerEl.querySelector(".case-card");
+      if (hero) {
+        hero.classList.add("selected");
+        inputEl.value = hero.dataset.selectCase;
+      }
+    }
   }
   async function loadDemoCases() {
     if (!pickerEl) return;
@@ -6338,29 +6345,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
       renderDemoCases([]);
     }
   }
-  async function loadContext() {
-    try {
-      const context = await import_bridge.view.getContext();
-      issueKey = context?.extension?.issue?.key || "";
-      issueEl.textContent = issueKey ? `Issue ${issueKey}` : "Issue context unavailable";
-      if (issueKey) {
-        try {
-          const lastAudit = await (0, import_bridge.invoke)("getLastAudit", { issueKey });
-          if (lastAudit) {
-            renderResult(lastAudit);
-            setStatus("Loaded the latest stored audit.", "success");
-          }
-        } catch {
-          setStatus("Stored audit state is unavailable.", "error");
-        }
-      }
-    } catch {
-      issueEl.textContent = "Issue context unavailable";
-    }
-  }
-  formEl.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const caseId = inputEl.value.trim();
+  async function runAuditFlow(caseId) {
     buttonEl.disabled = true;
     resultEl.innerHTML = "";
     setStatus("Running evidence-backed audit\u2026 First run may take up to a minute while the evidence workspace is loaded.");
@@ -6373,6 +6358,42 @@ Please see https://iframe-resizer.com/upgrade for more details.
     } finally {
       buttonEl.disabled = false;
     }
+  }
+  async function loadContext() {
+    try {
+      const context = await import_bridge.view.getContext();
+      issueKey = context?.extension?.issue?.key || "";
+      issueEl.textContent = issueKey ? `Issue ${issueKey}` : "Issue context unavailable";
+      if (issueKey) {
+        let lastAudit = null;
+        try {
+          lastAudit = await (0, import_bridge.invoke)("getLastAudit", { issueKey });
+        } catch {
+          setStatus("Stored audit state is unavailable.", "error");
+        }
+        if (lastAudit) {
+          renderResult(lastAudit);
+          setStatus("Loaded the latest stored audit.", "success");
+          return;
+        }
+        try {
+          const detected = await (0, import_bridge.invoke)("detectRequestRef", { issueKey });
+          const ref = detected?.requestRef || "";
+          if (ref) {
+            inputEl.value = ref;
+            setStatus(`Detected ${ref} on this issue \u2014 running the audit.`, "success");
+            await runAuditFlow(ref);
+          }
+        } catch {
+        }
+      }
+    } catch {
+      issueEl.textContent = "Issue context unavailable";
+    }
+  }
+  formEl.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await runAuditFlow(inputEl.value.trim());
   });
   loadContext();
   loadDemoCases();
