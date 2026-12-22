@@ -28,7 +28,7 @@
 | Project-page queue | Done | Owner `PLAT` page lists `PLAT-33514`–`PLAT-33517`; independent `papajams` `KAN` page renders empty state (`No remediation work yet…`); both quick audits return `INCOMPLETE` (4 findings / 4 remediation / 6 verification). |
 | Teamwork Graph connector | Module deployed; live connection pending | `graph:connector` enabled in `forge/manifest.yml`; panel publish action degrades cleanly; org-admin connection and live ingestion/search validation still pending. |
 | Workflow verification gate | Implemented; unit-tested | `jira:workflowValidator` decision extracted to `lib.js`; 9 Node tests total; not yet attached to a live Jira transition. |
-| Clean public product repo | Done | https://github.com/udirobert/ostryn-product; fresh-clone tests pass (54 passed, 1 skipped); includes current connectors, 3.3.0 graph module, metrics, cold-read/pilot docs. |
+| Clean public product repo | Done | https://github.com/sneldao/ostryn-codegeist; fresh-clone tests pass (54 passed, 1 skipped); includes current connectors, 3.3.0 graph module, metrics, cold-read/pilot docs. |
 | Cold read + pilot baseline | Done with honest scope | 4/4 independent synthetic readers stated the deletion-assurance wedge correctly; internal simulated baseline in `docs/pilot-protocol.md`; human cold read and real operator pilot still pending. |
 | Control cases | Done | `DSR-2026-0014` restore risk, `DSR-2026-0001` complete, `DSR-2026-0533` not applicable (internal `case_14`/`case_01`/`case_533`). |
 | Confluence receipt | Done | `SECOPS` space ID `1867776`; page `4194305` contains verdict/hash/evidence details. |

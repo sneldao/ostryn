@@ -151,7 +151,7 @@ A second challenge was safe agency. It is easy to make an agent sound capable of
 - A connector layer (SQLite sandbox, Postgres, S3-compatible SigV4, HTTP/JSON, workspace) with arbitrary-schema support, plus a scripted sandbox closure proof.
 - A workflow verification gate (unit-tested) and a project-page fallback audit queue.
 - Measured impact: 64.2% false-COMPLETE catch rate (163/254), ~1.1 ms/request pipeline, 7/7 verification closure, 0-diff 518-case regression, 54 Python + 9 Node tests.
-- A clean public product repository: https://github.com/udirobert/ostryn-product
+- A clean public product repository: https://github.com/sneldao/ostryn-codegeist
 
 ## What we learned
 
@@ -178,7 +178,7 @@ Audit service health endpoint: `https://ostryn-codegeist.fly.dev/healthz` is ope
 Demo video: https://youtu.be/7Fu1oz6XsWA (older 2.x walkthrough; replace when the fresh URL is live)
 Fresh 3.3.0 walkthrough (2:48, captions): `videos/codegeist-demo/renders/ostryn-codegeist-demo-3.3.0.mp4` — upload to YouTube as public, update the Devpost video field, and replace this line with the public URL before final submission.
 
-Public product repository: https://github.com/udirobert/ostryn-product
+Public product repository: https://github.com/sneldao/ostryn-codegeist
 Cold-read test notes: `docs/cold-read-test.md` (4/4 independent synthetic readers stated the wedge correctly; human cold read still pending)
 
 ## Required explanation of technology requirement

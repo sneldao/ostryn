@@ -1,6 +1,6 @@
 # Ostryn — Codegeist 2026 run sheet
 
-> - **Status:** submission-ready pending final video swap. Forge production app `3.3.0` on all three sites (owner + both papa-account sites), strict FIT-verified Fly service healthy, Teamwork Graph connector module deployed, clean product repo published at https://github.com/udirobert/ostryn-product, and fresh 3.3.0 walkthrough (2:48, captions) recorded locally pending YouTube upload. Branch merged into `main`. See `docs/codegeist-submission-checklist.md` and `docs/evidence-live-canary/`.
+> - **Status:** submission-ready pending final video swap. Forge production app `3.3.0` on all three sites (owner + both papa-account sites), strict FIT-verified Fly service healthy, Teamwork Graph connector module deployed, clean product repo published at https://github.com/sneldao/ostryn-codegeist, and fresh 3.3.0 walkthrough (2:48, captions) recorded locally pending YouTube upload. Branch merged into `main`. See `docs/codegeist-submission-checklist.md` and `docs/evidence-live-canary/`.
 > - **Deadline:** Tuesday, December 22, 2026 at 12:00pm PST (12:00 PT).
 > - **Sibling candidate:** [`fondof`](../../fondof/docs/codegeist-2026.md). Build both in parallel, then submit the stronger one.
 

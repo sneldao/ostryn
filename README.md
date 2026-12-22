@@ -280,7 +280,7 @@ with the 518-case evaluation benchmark removed. The bundled demo dataset keeps
 the public sample set plus the `case_533` control so the service and tests run
 unchanged (54 tests pass in the clean copy; one regression-only test skips by
 design). The clean copy is published at
-https://github.com/udirobert/ostryn-product.
+https://github.com/sneldao/ostryn-codegeist.
 
 ## Cold-read and pilot evidence
 
@@ -341,7 +341,7 @@ Residual gaps trace to generator-internal IDs absent from participant data
 2. Save/submit the final Devpost entry before Dec 22, 2026 12:00 PT and verify the
    public page, install link, product repo, and video render.
 3. Push the merged `main` branch to `personal` (the clean product copy is already
-   built/published at https://github.com/udirobert/ostryn-product; rebuild with
+   built/published at https://github.com/sneldao/ostryn-codegeist; rebuild with
    `scripts/build_product_repo.sh` after any further edits).
 
 The original HackerRank batch artifacts remain at root `output.csv` (518 rows,
