@@ -1,0 +1,43 @@
+# Live deployment canary — December 22, 2026
+
+Production validation after deploying the WS1/WS2 slice (commit `8143c98`) to Fly
+and Forge, followed by the 3.0.0 project-page deploy and queue hotfix:
+
+- **Service:** `https://ostryn-codegeist.fly.dev`
+  - Fly image `ostryn-codegeist:deployment-01MAFC9VE9YVM7CFXDTJ5DTQ12`
+  - `/healthz` returns 200 with `cases_loaded: 550`, `auth_configured: true`,
+    `strict_auth_required: true`, `fit_required: true`
+  - unauthenticated `/v1/preflight` and `/v1/workspace/examples/incomplete` return 401
+- **Forge:** production deployed from `8143c98` using Node 24 and
+  `npx forge deploy -e production --no-verify` (owner account; documented
+  `app.rovo` client-schema workaround).
+- **Owner site (`one-atlas-vkpd.atlassian.net`, issue `PLAT-33510`):**
+  - Panel preflight all clear under strict FIT (`550 demo cases loaded`).
+  - Built-in workspace closure demo: `Load incomplete example` → `INCOMPLETE`;
+    `Load remediated example` → `COMPLETE`, verification `PASS` 3/3 checks,
+    `INCOMPLETE → COMPLETE`, receipt fingerprint changed.
+  - Stored audit then restored to hero `DSR-2026-0011` (`case_11`) → `INCOMPLETE`,
+    4 findings.
+- **Independent account (`papajams.atlassian.net`, issue `KAN-1`):**
+  - Panel preflight all clear under strict FIT and the new example buttons render.
+  - This installation remains `Version 2 / Outdated app`; upgrade or fresh install
+    is needed to pick up the 3.0.0 project page.
+- **3.0.0 project page (`one-atlas-vkpd`, upgraded to `Version 3 / Up-to-date`):**
+  - `Ostryn deletion audit queue` renders existing remediation items
+    `PLAT-33514`–`PLAT-33517`.
+  - **Hero: incomplete** quick action returned `INCOMPLETE` with 4 findings /
+    4 remediation / 6 verification checks under strict FIT.
+  - Queue search fixed to Jira's current `POST /rest/api/3/search/jql`.
+
+Files:
+
+- `2026-12-22-workspace-closure.txt` / `.png` — owner-site snapshot of the live
+  closure result (`COMPLETE`, verification PASS, comparison).
+- `2026-12-22-hero-restored.txt` — owner-site snapshot after restoring the hero
+  `DSR-2026-0011` audit.
+- `2026-12-22-papajams-fit-panel.txt` — independent-account panel snapshot under
+  strict FIT.
+- `2026-12-22-project-page-queue.txt` — owner-site snapshot of the 3.0.0 project
+  page showing the remediation queue and the **Hero: incomplete** audit result.
+
+These snapshots contain only fictional demo data and stable references.

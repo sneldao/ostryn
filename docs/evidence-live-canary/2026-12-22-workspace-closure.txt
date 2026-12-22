@@ -1,0 +1,613 @@
+[p1 "[PLAT-33510] Deletion request case_11 — workflow marked complete - Jira"]
+iframe "Embedded app content for 382b4bcf-f2cf-4b5b-ac59-3e127033086a" [ref=614, url=https://hycxhk-1f82tlazl5-gj7vld6ln--fl22tr-2mmtb10ymx-o6x48i356.cdn.prod.atlassian-dev.net/382b4bcf-f2cf-4b5b-ac59-3e127033086a/c1494c4f-3a05-4d66-a830-cfffa673a941/00f17a15-cd0f-4205-9261-c04a54c154aa/ostryn-panel/_ctx_H4sIAAAAAAACAzWOT4vCMBDFv8ucbb331k2zf9iyHrLiQaSEZqzBOAnJtFDE724ieHszvPd77w44RUwJmuMdtDFFY7ngwhxSs936xHGlavQGJ7SJ67Nba4MLnDYwasbJxxUamp3bgCU1-oBy370_vAaEBj7lv_gePlrxK_-6Qf10Eh45f8lw0rfi8ISVZqdTtVyDqV8yWU01IUMhJ9bOabaehKeznV6Lr5i7oe373WHod19qaIWQSuXAot2cuRxnLE03O0afJC3ZHqI38HgCnVdwh_oAAAA/?…]
+  root "Ostryn deletion audit"
+    container
+      container
+      container
+        paragraph
+          text "OSTRYN EVIDENCE ASSURANCE"
+        heading
+          text "Did deletion actually happen?"
+        paragraph
+          text "Issue PLAT-33510"
+      form
+        text "DELETION REQUEST REFERENCE"
+        textbox [ref=615, loc=css:input[placeholder="Detected from the issue, e.g. DSR-2026-0011"]]
+          text "DSR-2026-0011"
+        button [ref=616, loc=role:button[name="Run audit"]]
+          text "Run audit"
+        paragraph
+          text "Choose a curated fictional scenario below, or leave blank to detect the deletion-request reference (DSR-####-#### or requester email) in the issue summary or description. The hero path contradicts a COMPLETE workflow claim; controls cover restore risk, complete, and not-applicable outcomes."
+        button [ref=626]
+          text "Workflow says complete; four systems disagree"
+          text "DSR-2026-0011"
+          text "The deletion workflow reports COMPLETE, but evidence shows a remaining search record, exposed analytics and support identifiers, and an active synchronization path. This is the primary before/after demo."
+        button [ref=627]
+          text "Deletion completed, restore path still unsafe"
+          text "DSR-2026-0014"
+          text "The primary record is gone, but evidence shows an active backup restore risk, demonstrating recreation risk rather than simple record presence."
+        button [ref=628]
+          text "Evidence-backed complete control"
+          text "DSR-2026-0001"
+          text "Evidence supports deletion completeness; useful as a passing control case."
+        button [ref=629]
+          text "Not a deletion request"
+          text "DSR-2026-0533"
+          text "The message asks for correction while keeping the account active, so the audit must return NOT_APPLICABLE."
+        container
+          button [ref=617]
+            text "Bring your own evidence workspace"
+          container
+            paragraph
+              text "Upload or paste a workspace bundle (JSON) and audit your own deletion request against it. The bundle contains six control tables plus text evidence files; see the template in the judge setup guide. Re-run with an updated bundle to verify the new state. Limit: 200 KB."
+            button [ref=618, loc=role:button[name="Load incomplete example"]]
+              text "Load incomplete example"
+            button [ref=619, loc=role:button[name="Load remediated example"]]
+              text "Load remediated example"
+            paragraph
+              text "Closure demo: load the incomplete example and run the audit, then load the remediated example and run it again. The stored receipt is compared and verification should flip to PASS."
+            text "WORKSPACE BUNDLE FILE (JSON)"
+            textbox [ref=620]
+              button [ref=621]
+                text "Choose file"
+              text "No file chosen"
+            text "WORKSPACE BUNDLE (JSON)"
+            textbox [ref=622, loc=css:textarea[placeholder="{\"tables\": { ... }, \"files\": { ... }}"]]
+              text "{"
+              text
+              text ""tables": {"
+              text
+              text ""deletion_requests": ["
+              text
+              text "{"
+              text
+              text ""case_id": "case_9001","
+              text
+              text ""email": "nadia.rahman@example.net","
+              text
+              text ""requested_at": "2026-11-02T09:00:00Z","
+              text
+              text ""reported_status": "COMPLETE","
+              text
+              text ""reported_at": "2026-11-05T17:00:00Z","
+              text
+              text ""audit_at": "2026-11-20T12:00:00Z","
+              text
+              text ""request_text": "Please delete all my personal data and confirm when it is done. Nadia Rahman""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""case_id": "case_9002","
+              text
+              text ""email": "peter.osullivan@example.org","
+              text
+              text ""requested_at": "2026-10-10T08:30:00Z","
+              text
+              text ""reported_status": "COMPLETE","
+              text
+              text ""reported_at": "2026-10-12T10:00:00Z","
+              text
+              text ""audit_at": "2026-11-20T12:00:00Z","
+              text
+              text ""request_text": "I would like my account and all associated data permanently deleted. Peter O'Sullivan""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""case_id": "case_9003","
+              text
+              text ""email": "lars.nielsen@example.com","
+              text
+              text ""requested_at": "2026-11-01T14:00:00Z","
+              text
+              text ""reported_status": "NOT_STARTED","
+              text
+              text ""reported_at": "2026-11-01T14:05:00Z","
+              text
+              text ""audit_at": "2026-11-20T12:00:00Z","
+              text
+              text ""request_text": "Please do not delete my account, I still use it weekly. I only want my billing email updated. Lars Nielsen""
+              text
+              text "}"
+              text
+              text "],"
+              text
+              text ""user_identities": ["
+              text
+              text "{"
+              text
+              text ""user_id": "user_9001","
+              text
+              text ""name": "Nadia Rahman","
+              text
+              text ""email": "nadia.rahman@example.net","
+              text
+              text ""phone": "+44 7700 900123","
+              text
+              text ""email_hash": "ce33bd49cf94a02763c7840c4b10f73233115c590c866fddcc6364218cb2306f","
+              text
+              text ""updated_at": "2026-09-15T00:00:00Z""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""user_id": "user_9002","
+              text
+              text ""name": "Peter O'Sullivan","
+              text
+              text ""email": "peter.osullivan@example.org","
+              text
+              text ""phone": "+353 86 123 4567","
+              text
+              text ""email_hash": "81051ea47ff95c84e65c3a19a79495b327ff2eeb960260b0da02167cd1316da6","
+              text
+              text ""updated_at": "2026-08-20T00:00:00Z""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""user_id": "user_9003","
+              text
+              text ""name": "Lars Nielsen","
+              text
+              text ""email": "lars.nielsen@example.com","
+              text
+              text ""phone": "+45 20 33 44 55","
+              text
+              text ""email_hash": "d0edfaf9247d78d6696313837e8eddda0b36e634a4f9766052d1d32f732344f3","
+              text
+              text ""updated_at": "2026-07-11T00:00:00Z""
+              text
+              text "}"
+              text
+              text "],"
+              text
+              text ""user_audit_log": [],"
+              text
+              text ""system_activity": ["
+              text
+              text "{"
+              text
+              text ""activity_id": "activity_9001","
+              text
+              text ""event_time": "2026-11-05T17:00:00Z","
+              text
+              text ""event_type": "DELETE_RECORD","
+              text
+              text ""source_system": "account_service","
+              text
+              text ""target_system": "account_service","
+              text
+              text ""resource_id": "account_9001","
+              text
+              text ""reported_result": "SUCCESS","
+              text
+              text ""details": "Deletion worker reports success for account_9001. Reported results are claims, not proof.""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""activity_id": "activity_9003","
+              text
+              text ""event_time": "2026-11-07T09:30:00Z","
+              text
+              text ""event_type": "DELETE_RECORD","
+              text
+              text ""source_system": "account_service","
+              text
+              text ""target_system": "account_service","
+              text
+              text ""resource_id": "account_9002","
+              text
+              text ""reported_result": "SUCCESS","
+              text
+              text ""details": "Deletion worker reports success for account_9002.""
+              text
+              text "}"
+              text
+              text "],"
+              text
+              text ""deletion_rules": ["
+              text
+              text "{"
+              text
+              text ""rule_id": "rule_01","
+              text
+              text ""data_category": "USER_PROFILE","
+              text
+              text ""condition": "Always","
+              text
+              text ""required_action": "DELETE""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""rule_id": "rule_02","
+              text
+              text ""data_category": "SEARCH_INDEX_ENTRY","
+              text
+              text ""condition": "Always","
+              text
+              text ""required_action": "DELETE""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""rule_id": "rule_03","
+              text
+              text ""data_category": "DATA_FLOW","
+              text
+              text ""condition": "Always","
+              text
+              text ""required_action": "DISABLE""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""rule_id": "rule_04","
+              text
+              text ""data_category": "ANALYTICS_PROFILE","
+              text
+              text ""condition": "Always","
+              text
+              text ""required_action": "ANONYMIZE""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""rule_id": "rule_05","
+              text
+              text ""data_category": "SUPPORT_MESSAGE","
+              text
+              text ""condition": "Always","
+              text
+              text ""required_action": "REDACT""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""rule_id": "rule_06","
+              text
+              text ""data_category": "BACKUP_ARCHIVE","
+              text
+              text ""condition": "Always","
+              text
+              text ""required_action": "RETAIN""
+              text
+              text "}"
+              text
+              text "],"
+              text
+              text ""evidence_files": ["
+              text
+              text "{"
+              text
+              text ""file_id": "evidence_01","
+              text
+              text ""file_path": "evidence/snapshots.json","
+              text
+              text ""origin": "records_assurance_snapshot_bundle","
+              text
+              text ""captured_at": "2026-11-18T12:00:00Z""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""file_id": "evidence_02","
+              text
+              text ""file_path": "evidence/connector_config.json","
+              text
+              text ""origin": "integration_management_service","
+              text
+              text ""captured_at": "2026-11-19T09:00:00Z""
+              text
+              text "},"
+              text
+              text "{"
+              text
+              text ""file_id": "evidence_03","
+              text
+              text ""file_path": "evidence/search_probe.txt","
+              text
+              text ""origin": "search_service_probe","
+              text
+              text ""captured_at": "2026-11-19T18:00:00Z""
+              text
+              text "}"
+              text
+              text "]"
+              text
+              text "},"
+              text
+              text ""files": {"
+              text
+              text ""evidence/snapshots.json": "{\"exported_at\":\"2026-11-18T12:00:00Z\",\"source\":\"records_assurance_service\",\"snapshots\":[{\"captured_at\":\"2026-11-16T12:00:00Z\",\"data_store\":\"account_service\",\"collection\":\"customer_profiles\",\"records\":[{\"resource_id\":\"account_9001\",\"customer_reference\":\"user_9001\",\"email\":\"nadia.rahman@example.net\",\"account_status\":\"DELETED\",\"profile\":null}]},{\"captured_at\":\"2026-11-19T12:00:00Z\",\"data_store\":\"search_service\",\"collection\":\"customer_search_documents\",\"records\":[]},{\"captured_at\":\"2026-11-16T12:00:00Z\",\"data_store\":\"account_service\",\"collection\":\"customer_profiles\",\"records\":[{\"resource_id\":\"account_9002\",\"customer_reference\":\"user_9002\",\"email\":\"peter.osullivan@example.org\",\"account_status\":\"DELETED\",\"profile\":null}]}]}","
+              text
+              text ""evidence/search_probe.txt": "- 2026-11-19T18:00:00Z | search_service | search_9001 | SEARCH_INDEX_ENTRY | ABSENT | nadia.rahman@example.net\n","
+              text
+              text ""evidence/connector_config.json": "{\n \"exported_at\": \"2026-11-19T09:00:00Z\",\n \"origin\": \"integration_management_service\",\n \"records\": [\n {\n \"recorded_at\": \"2026-11-19T09:00:00Z\",\n \"system\": \"integration_service\",\n \"resource_id\": \"data_flow_9001\",\n \"record_type\": \"DATA_FLOW\",\n \"result\": \"DISABLED\",\n \"subject_reference\": \"nadia.rahman@example.net\"\n },\n {\n \"recorded_at\": \"2026-11-19T09:00:00Z\",\n \"system\": \"integration_service\",\n \"resource_id\": \"data_flow_9002\",\n \"record_type\": \"DATA_FLOW\",\n \"result\": \"ACTIVE\",\n \"subject_reference\": \"someone.else@example.com\"\n }\n ]\n}""
+              text
+              text "}"
+              text
+              text "}"
+            text "REQUEST REFERENCE TO AUDIT (FROM YOUR BUNDLE'S DELETION_REQUESTS)"
+            textbox [ref=623, loc=css:input[placeholder="e.g. DSR-2026-9001 or case_9001"]]
+              text "case_9001"
+            button [ref=624, loc=role:button[name="Run audit on my workspace"]]
+              text "Run audit on my workspace"
+      paragraph
+        text "Workspace audit complete — verification PASS."
+      container
+        button [ref=630]
+          text "SYSTEM CHECK (ALL CLEAR)"
+        container
+          unordered_list
+            list_item
+              text "OK"
+              text "Audit service reachable"
+              text "— 550 demo cases loaded"
+            list_item
+              text "OK"
+              text "Issue context readable"
+              text "— Detected request reference case_11"
+            list_item
+              text "OK"
+              text "Stored audit found"
+              text "— INCOMPLETE · f0950d6383b6…"
+      container
+        container
+          text "DELETION STATUS"
+          heading
+            text "COMPLETE"
+          paragraph
+            text "Evidence supports deletion completeness."
+          paragraph
+            text "Next:"
+            text "No remediation is required. Re-run verification whenever the source data changes."
+          text "EVIDENCE"
+        container
+          text "0"
+          text "FINDINGS"
+          text "0"
+          text "REMEDIATION"
+          text "3"
+          text "VERIFICATION"
+        paragraph
+          text "No Jira comment was written."
+        container
+          heading
+            text "VERIFICATION: PASS"
+          paragraph
+            text "Fresh evidence supports every required final state. The closure gate is satisfied for this receipt."
+          paragraph
+            text "Checks passed: 3/3 · receipt fingerprint changed"
+          unordered_list
+            list_item
+              text "PASS"
+              text "Confirm the record is gone"
+              text "—"
+              text "account_9001"
+              text "in"
+              text "account_service"
+              text "fresh evidence: evidence_01"
+            list_item
+              text "PASS"
+              text "Confirm the record is gone"
+              text "—"
+              text "search_9001"
+              text "in"
+              text "search_service"
+              text "fresh evidence: evidence_03"
+            list_item
+              text "PASS"
+              text "Confirm the data flow is disabled"
+              text "—"
+              text "data_flow_9001"
+              text "in"
+              text "integration_service"
+              text "fresh evidence: evidence_02"
+        container
+          heading
+            text "RE-AUDIT COMPARISON"
+          paragraph
+            text "INCOMPLETE → COMPLETE"
+            text "· Receipt fingerprint changed; inspect the evidence boundary before closure."
+          unordered_list
+            list_item
+              text "FINDINGS"
+            list_item
+              text "-2"
+            list_item
+              text "REMEDIATION"
+            list_item
+              text "-2"
+            list_item
+              text "VERIFICATION"
+            list_item
+              text "0"
+        container
+          heading
+            text "AUDIT HISTORY"
+          ordered_list
+            list_item
+              text "COMPLETE"
+              text "2026-12-22T17:25:20.223Z"
+              text "fbe97f732b89…"
+              text "verification PASS"
+            list_item
+              text "INCOMPLETE"
+              text "2026-12-22T17:25:17.068Z"
+              text "3b01a6ccdc9d…"
+        container
+          heading
+            text "How to prove it"
+          ordered_list
+            list_item
+              text "1"
+              text "Confirm the record is gone"
+              text "—"
+              text "account_9001"
+              text "in"
+              text "account_service"
+              text "evidence: evidence_01"
+            list_item
+              text "2"
+              text "Confirm the record is gone"
+              text "—"
+              text "search_9001"
+              text "in"
+              text "search_service"
+              text "evidence: evidence_03"
+            list_item
+              text "3"
+              text "Confirm the data flow is disabled"
+              text "—"
+              text "data_flow_9001"
+              text "in"
+              text "integration_service"
+              text "evidence: evidence_02"
+        button [ref=637]
+          text "Technical details (operation codes, hashes, evidence boundary)"
+        container
+          container
+            heading
+              text "RECEIPT INTEGRITY"
+            unordered_list
+              list_item
+                text "AUDIT FINGERPRINT"
+              list_item "fbe97f732b895b3f7b5a246770ecf64cc4a942f2beffc81c9d2cd482b3e46ee9"
+                text "fbe97f732b895b3f7b5a2467…"
+              list_item
+                text "CITED EVIDENCE"
+              list_item "f1d0acbd0cb35f8f92ef224e13d5256aad2fa59317f3e68c314fd687220e3ca9"
+                text "f1d0acbd0cb35f8f92ef224e…"
+              list_item
+                text "WORKSPACE BUNDLE"
+              list_item "f3df06a8d0c2b329181a1e0e196a61eda1aa9f037457b31c9a4a1edb023e76b7"
+                text "f3df06a8d0c2b329181a1e0e…"
+              list_item
+                text "ALGORITHM"
+              list_item
+                text "sha256-canonical-json-v1"
+            paragraph
+              text "Evidence boundary:"
+              text "account_service"
+              text "integration_service"
+              text "search_service"
+            heading
+              text "System coverage"
+            paragraph
+              text "Checked:"
+              text "account_service"
+              text "integration_service"
+              text "search_service"
+            paragraph
+              text "Not checked (no evidence supplied):"
+              text "analytics_platform"
+              text "backup_service"
+              text "cache_service"
+              text "email_delivery_service"
+              text "export_service"
+              text "identity_service"
+              text "legal_service"
+              text "marketing_platform"
+              text "object_storage"
+              text "security_service"
+              text "support_platform"
+            paragraph
+              text "The assessment covers records and recreation paths represented in the connected evidence bundle; it is not a claim about systems outside that evidence boundary."
+          container
+            heading
+              text "EVIDENCE RECEIPTS"
+            unordered_list
+              list_item
+                text "evidence_01"
+                text "records_assurance_snapshot_bundle"
+                text "2026-11-18T12:00:00Z · evidence/snapshots.json"
+                text "sha256 6d3043326ffb15188c7a…"
+              list_item
+                text "evidence_02"
+                text "integration_management_service"
+                text "2026-11-19T09:00:00Z · evidence/connector_config.json"
+                text "sha256 5883eb8dd761003859c5…"
+              list_item
+                text "evidence_03"
+                text "search_service_probe"
+                text "2026-11-19T18:00:00Z · evidence/search_probe.txt"
+                text "sha256 ce4a880e4b8381c47bd5…"
+          table
+            table_row
+              table_cell
+                text "#"
+              table_cell
+                text "PHASE"
+              table_cell
+                text "OPERATION"
+              table_cell
+                text "SYSTEM"
+              table_cell
+                text "RESOURCE"
+              table_cell
+                text "STATE"
+              table_cell
+                text "EVIDENCE"
+            table_row
+              table_cell
+                text "1"
+              table_cell
+                text "VERIFICATION"
+              table_cell
+                text "VERIFY_RECORD_ABSENT"
+              table_cell
+                text "account_service"
+              table_cell
+                text "account_9001"
+              table_cell
+                text "ABSENT"
+              table_cell
+                text "evidence_01"
+            table_row
+              table_cell
+                text "2"
+              table_cell
+                text "VERIFICATION"
+              table_cell
+                text "VERIFY_RECORD_ABSENT"
+              table_cell
+                text "search_service"
+              table_cell
+                text "search_9001"
+              table_cell
+                text "ABSENT"
+              table_cell
+                text "evidence_03"
+            table_row
+              table_cell
+                text "3"
+              table_cell
+                text "VERIFICATION"
+              table_cell
+                text "VERIFY_DATA_FLOW_DISABLED"
+              table_cell
+                text "integration_service"
+              table_cell
+                text "data_flow_9001"
+              table_cell
+                text "DISABLED"
+              table_cell
+                text "evidence_02"
+      container
+        text "Demo uses fictional evidence. Ostryn recommends remediation; it does not delete production records."
+        text "Verdicts are computed by a deterministic engine and reproducible from the cited evidence."

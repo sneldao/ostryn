@@ -146,27 +146,25 @@ These are operator/deployment details, not secrets to place in Devpost:
 | Component | Variable | Purpose |
 |---|---|---|
 | Audit service | `OSTRYN_REQUIRE_AUTH=true` | Fail closed when the service token is missing. |
-| Audit service | `OSTRYN_CODEGEIST_TOKEN` | Shared service token expected by the API. |
-| Forge app | `OSTRYN_SERVICE_TOKEN` | Same token value, sent through `x-ostryn-service-token`. |
-| Forge app | `OSTRYN_SERVICE_BASE_URL` | Deployed audit-service base URL substituted into the manifest remote. |
+| Audit service | `OSTRYN_REQUIRE_FIT=true` | **Production setting.** Require a verified Atlassian Forge Invocation Token (JWKS signature, `forge/invocation-token` issuer, app audience, expiry); rejects static-token-only calls with 401. |
+| Audit service | `OSTRYN_FORGE_APP_ID` | Optional comma-separated FIT audience override; defaults to the manifest app ID plus bare UUID. |
+| Audit service | `OSTRYN_CODEGEIST_TOKEN` | Legacy shared token fallback, used only when FIT is not required. |
+| Forge app | `OSTRYN_SERVICE_TOKEN` | Legacy header token (`x-ostryn-service-token`); not a substitute for Atlassian's FIT when `OSTRYN_REQUIRE_FIT=true`. |
+| Forge app | `OSTRYN_SERVICE_BASE_URL` | Documented audit-service base URL (the manifest remote is currently hardcoded to `https://ostryn-codegeist.fly.dev`). |
 | Forge app | `OSTRYN_CONFLUENCE_SPACE_ID` | Optional receipt-page space. |
 
 ## 9.5 Current deployed version
 
-- Production and development both run app version `3.0.0` (2026-12-22).
-- `3.0.0` adds the project-page audit queue, Rovo/MCP `verify-remediation`
-  action, and Teamwork Graph read scopes, so it is a **major version**: sites
-  with an earlier installation need `forge install --upgrade` or a fresh install from the link above to pick up
-  the project page. Fresh installs from the link get `3.0.0`.
-- A fresh-account canary for the `3.0.0` project page is still required before
-  treating this version as judge-verified.
+- Production runs app version `3.0.0` (deployed 2026-12-22T17:30Z; latest code hotfix redeployed for the project-page queue search endpoint). `3.0.0` adds the project-page audit queue, Rovo/MCP `verify-remediation` action, and Teamwork Graph read scopes.
+- Owner site `one-atlas-vkpd.atlassian.net` was upgraded to `Version 3 / Up-to-date` (accepting the graph-read scopes). Its project page is live at `/jira/software/projects/PLAT/apps/382b4bcf-f2cf-4b5b-ac59-3e127033086a/c1494c4f-3a05-4d66-a830-cfffa673a941`: the remediation queue renders existing `ostryn-remediation` items `PLAT-33514`–`PLAT-33517`, and the **Hero: incomplete** quick action returned `INCOMPLETE` with 4 findings / 4 remediation / 6 verification checks under strict FIT. The queue resolver uses Jira's current `POST /rest/api/3/search/jql` endpoint. Evidence: `docs/evidence-live-canary/2026-12-22-project-page-queue.txt`.
+- Existing sites still on `Version 2 / Outdated app` (`papajams.atlassian.net`, `papasworkspace-25857694.atlassian.net`) need `forge install --upgrade` or a fresh install from the link to pick up `3.0.0`; the `papajams` version-2 panel passed strict FIT preflight. A fresh-account canary of the `3.0.0` project page is still required before treating the project page as fully judge-verified.
 
 ## 10. Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Panel says the remote service failed | Service URL or token mismatch | Check the deployed service `/healthz`, then verify both token variables. |
-| 401 from audit service | Wrong/missing token | Set the same token in the service and Forge variables. |
+| 401 from audit service | Wrong/missing token, or FIT rejected | With production `OSTRYN_REQUIRE_FIT=true`, confirm the call comes through Forge Remote (Atlassian injects the FIT bearer) and that the app ID matches `OSTRYN_FORGE_APP_ID`/manifest app ID; otherwise for legacy mode set the same token in the service and Forge variables. |
 | 503 from audit service | Strict auth enabled without server token | Configure `OSTRYN_CODEGEIST_TOKEN` on the service. |
 | No demo scenarios render | `/v1/demo-cases` unreachable | Expand the panel's **System check** preflight; confirm the Forge Remote base URL and auth header. |
 | Re-run and verify says stored audit came from a workspace | Workspace audits are not persisted as evidence | Update the workspace bundle and run the workspace audit again; the panel compares the new receipt automatically. |
@@ -220,7 +218,8 @@ After production deployment, create the judge link in the Atlassian Developer Co
 The Forge app ID is `382b4bcf-f2cf-4b5b-ac59-3e127033086a`; distribution console: `https://developer.atlassian.com/console/myapps/382b4bcf-f2cf-4b5b-ac59-3e127033086a/manage/distribution`.
 
 - Public installation link: https://developer.atlassian.com/console/install/382b4bcf-f2cf-4b5b-ac59-3e127033086a?signature=AYABeH0d4J3meYYv%2FzSD4IgSPv8AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBzyRZMDXjBWtrjavEJd8w%2FAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDBBBaIpm9r4I0aTEBQIBEIA7R5I2OKCzS6Z4YGhsjwRPgBNvLSmHidW0DMfYQFNbwqQmtYtfgC6bjBOAGL4ctzC5NU9X2ax%2FmX5zhMoAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH27JBoi863WBGDrL1467fWAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMxnMiFDcqY%2BAxEolfAgEQgDvlC%2BNCbhu%2BZF86X8D9H2LwTSC9CnLtReQ6nEle8RYEchND6Th6%2BgFcPLpAIaMu7I0nmEvIuBLVfff8tAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAel0eMV7tViWnULfMVwjsvkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyeR65Dgn3g%2FA%2FbzO0CARCAO%2Bx8Zpfaw4NAMav7vCPRUPzubx%2B64b%2F3wF8qhzD4fVfSfJN3CDPLz%2BVDoH6ZWs%2FvcGhovhwT0gqfFLnAAgAAAAAMAAAQAAAAAAAAAAAAAAAAAOpMPSNeR9z6YfCJuXGgFDv%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKA19qxq9M3r2Xfik%2F8SCUQCUc1BbfsA%2BabCwWzk65WTR%2F%2F1O4b9wHi8eC8o2TaqWFVev9lilEIOqpIz4E8ymB4vHw%3D&product=jira&product=confluence
-- Audit service: `https://ostryn-codegeist.fly.dev`
+- Audit service: `https://ostryn-codegeist.fly.dev` (Fly image from commit `8143c98`; `/healthz` reports `fit_required:true`)
+- Production deploy + strict FIT validation (Dec 22, 2026): unauthenticated `/v1/preflight` and `/v1/workspace/examples/incomplete` return 401. Live owner-site panel preflight and the built-in workspace closure demo (`Load incomplete example` → `INCOMPLETE`; `Load remediated example` → `COMPLETE`, verification `PASS` 3/3, changed receipt fingerprint) passed under strict FIT; the independent `papajams` site panel also passed preflight with the new example buttons. Evidence: `docs/evidence-live-canary/`.
 - Internal validation site: `one-atlas-vkpd.atlassian.net` (Jira and Confluence installed)
 - Internal validation project: `PLAT` / Platform Development
 - Confluence receipt space validated: `SECOPS`, space ID `1867776`

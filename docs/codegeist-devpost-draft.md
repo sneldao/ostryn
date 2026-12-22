@@ -53,15 +53,16 @@ Ostryn recommends and tracks remediation. It does **not** delete production reco
 Ostryn is implemented as an Atlassian Forge app with:
 
 - a **Jira issue panel** for the operator-facing audit workflow;
+- a **project-page audit queue** for remediation work and quick fallback audits;
 - **Forge Remote** integration with the deletion-audit service;
 - Jira writeback through issue comments, issue properties, remediation work items, and issue links;
 - optional Confluence audit-receipt pages;
 - a **Rovo agent** for evidence-boundary-aware audit assistance;
 - a reusable **Rovo skill** encoding the audit-review workflow;
-- read-only versus consequential **Rovo actions**; and
-- a **rovo:mcp** module exposing narrow audit, stored-receipt, and remediation-planning tools to agents.
+- read-only versus consequential **Rovo actions**, including verification; and
+- a **rovo:mcp** module exposing narrow audit, stored-receipt, remediation-planning, and verification tools to agents.
 
-The remote audit service uses authenticated access and strict fail-closed token validation. The demo workspace contains only fictional data.
+The remote audit service verifies Atlassian Forge Invocation Tokens (JWKS signature, issuer, app audience, expiry) and enforces strict fail-closed FIT authentication in production; the legacy shared token remains only a local/transitional fallback. The demo workspace contains only fictional data.
 
 ## Why it is different
 
@@ -93,11 +94,13 @@ The original benchmark evaluation of the engine reached 100% deletion-status acc
 
 The app ships with a curated fictional workspace, and it also accepts **your own**: paste a workspace bundle (JSON: control tables + text evidence files, under 200 KB) into the panel's "Bring your own evidence workspace" section, name any request in it, and the same deterministic engine audits it end-to-end. A template with three worked examples (incomplete with an active data flow, complete, not-applicable) is in the judge setup guide. Every workspace is fingerprinted (SHA-256 over tables + file bytes), and the fingerprint appears on the receipt.
 
+The panel also ships two one-click examples (**Load incomplete example** / **Load remediated example**). Run the first to get `INCOMPLETE` with an active data flow and leftover search record, then the second to show the fresh receipt flip to `COMPLETE` with verification `PASS` on 3/3 checks — no JSON editing required. The repo also includes a seedable SQLite sandbox (`code/sandbox.py demo`) that proves the same closure loop with explicitly confirmed remediation.
+
 ## Verifiable without trusting us
 
 The audit engine is deterministic. That means the remote service's answer is not a claim you must accept: `python3 code/verify_workspace.py --bundle workspace.json --case case_9001 --receipt receipt.json` recomputes the verdict, ordered steps, and audit hash from the evidence bundle alone and compares. Exit 0 = the receipt reproduces exactly. The receipt carries the audit hash, per-file evidence hashes, and the workspace bundle hash, so anyone holding the bundle can check the service's work independently.
 
-**What leaves Atlassian:** the Forge app sends the request descriptor and the workspace bundle to the audit service over Forge Remote's signed invocation; the service returns a minimized receipt (stable references, resource and evidence IDs, no direct identifiers). Nothing is persisted server-side beyond a short-lived in-process cache; deleting the Jira issue deletes the stored receipt. Token auth fails closed if the service token is not configured. The tradeoff is named deliberately: Forge Remote keeps the deterministic engine testable and versioned outside the Forge function runtime, and the verification command above makes that boundary auditable rather than trusted.
+**What leaves Atlassian:** the Forge app sends the request descriptor and the workspace bundle to the audit service over Forge Remote's signed invocation; the service returns a minimized receipt (stable references, resource and evidence IDs, no direct identifiers). The service does not persist or cache uploaded workspace bundles after the request completes; deleting the Jira issue deletes the stored receipt. Production verifies Atlassian's Forge Invocation Token (JWKS signature, issuer, app audience, expiry) and rejects unauthenticated calls (401); the legacy shared token remains only as a local fallback when FIT is not required. The tradeoff is named deliberately: Forge Remote keeps the deterministic engine testable and versioned outside the Forge function runtime, and the verification command above makes that boundary auditable rather than trusted.
 
 ## Trust, privacy, and safety posture
 
@@ -105,7 +108,7 @@ The audit engine is deterministic. That means the remote service's answer is not
 - Direct identifiers are minimized in receipts and agent output.
 - The evidence boundary is explicit: Ostryn reports what the configured evidence supports rather than claiming universal proof.
 - Cited evidence includes file hashes, media types, capture metadata, and bundle fingerprints.
-- The remote service requires a shared token and can fail closed if token configuration is missing.
+- The remote service verifies Atlassian's Forge Invocation Token and enforces strict fail-closed FIT authentication in production; the legacy shared token is transitional/local only.
 - Read-only audit actions are separated from remediation creation.
 - Remediation creation is operator-triggered and idempotent; Ostryn does not receive authority to delete production data.
 
@@ -121,6 +124,8 @@ The production Forge app was validated on a live Atlassian Cloud demo site, and 
 - the Ostryn Rovo agent read the stored audit, ran a fresh read-only audit, explained the evidence boundary, required confirmation for remediation, and reused existing work;
 - the MCP audit tool was visible in Rovo Studio connected-app tools and added successfully to a draft custom validation agent.
 
+On December 22, 2026 the production app was redeployed from the WS1/WS2 slice and re-validated with strict FIT enforcement: owner-site and independent-site panel preflight passed under `OSTRYN_REQUIRE_FIT=true`, and the built-in workspace closure demo returned `INCOMPLETE → COMPLETE` with verification `PASS` (3/3 checks) on fresh evidence. Production Forge app 3.0.0 adds a project-page audit queue and Rovo/MCP verification action; the upgraded owner site's project page renders existing remediation work and returns `INCOMPLETE` from its quick audit action under strict FIT. Evidence: `docs/evidence-live-canary/`.
+
 ## Challenges
 
 The hardest product problem was scope honesty. A deletion audit can sound like absolute proof, but real assurance is always bounded by the connectors and evidence snapshots available at the audit time. The app therefore treats the evidence boundary and receipt integrity as first-class product surfaces instead of hiding them in documentation.
@@ -133,6 +138,7 @@ A second challenge was safe agency. It is easy to make an agent sound capable of
 - A deterministic audit contract with canonical audit, cited-evidence, and workspace-bundle fingerprints.
 - Contrasting judge-runnable outcomes rather than a single scripted happy path.
 - A Rovo/MCP surface with explicit evidence-boundary and confirmation behavior.
+- A verified Forge Invocation Token trust path and a one-click `INCOMPLETE → COMPLETE` workspace closure demo with fresh-evidence verification PASS.
 - A small authenticated remote service suitable for a constrained hackathon deployment.
 
 ## What we learned
@@ -144,7 +150,7 @@ The valuable unit is not an AI answer; it is an evidence-backed operational deci
 Production directions include:
 
 - tenant-configurable connectors for customer systems of record;
-- live post-remediation evidence collection and verification;
+- customer-hosted post-remediation evidence collection and verification at production scale;
 - customer-managed evidence retention and deployment options;
 - optional Teamwork Graph objects for deletion requests, evidence receipts, systems, owners, and remediation state;
 - richer JSM intake and customer-visible privacy-status patterns; and

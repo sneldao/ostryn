@@ -14,7 +14,7 @@ install-tested from a second Atlassian account on December 18, 2026 — see
 The Forge app was built during the Codegeist submission period on top of the Ostryn
 deterministic audit engine. The app adds a Jira issue panel (**Ostryn deletion audit**),
 Forge Remote integration with the hosted audit service
-(`https://ostryn-codegeist.fly.dev`, strict token auth), Jira writeback (receipt
+(`https://ostryn-codegeist.fly.dev`, strict FIT-verified Forge Remote auth), Jira writeback (receipt
 comments, issue properties, idempotent remediation work items, issue links), optional
 Confluence audit-receipt pages, a Rovo agent + reusable skill, Rovo actions, and a
 `rovo:mcp` module. Demo requests are referenced by operator-facing request refs
@@ -144,7 +144,10 @@ Atlassian's JWKS, the `forge/invocation-token` issuer, the app-id audience, and
 expiry (`service/forge_auth.py`). Set `OSTRYN_REQUIRE_FIT=true` on the remote
 service, with `OSTRYN_FORGE_APP_ID` overriding the default app audience when
 needed, to reject requests without a valid FIT. The legacy shared token remains
-only as a transitional/local fallback when FIT is not required.
+only as a transitional/local fallback when FIT is not required. The production
+service has enforced `OSTRYN_REQUIRE_FIT=true` since the Dec 22, 2026 deploy,
+verified live from both the owner site and the independent `papajams` site
+(evidence: `docs/evidence-live-canary/`).
 
 Run tests:
 
@@ -317,6 +320,8 @@ Residual gaps trace to generator-internal IDs absent from participant data
 ### Remaining
 
 1. Package `code.zip` (excludes `dataset/`, `.venv/`, `runs/`) and submit
+2. Build the clean public product copy with `scripts/build_product_repo.sh`
+   (output defaults to `dist/ostryn-product`, described by `PRODUCT_MANIFEST.md`)
 
 ---
 

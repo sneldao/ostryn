@@ -1065,8 +1065,19 @@ export async function workflowValidator(payload = {}) {
 resolver.define('searchRemediationQueue', async ({ payload, context }) => {
   const jql = 'labels = "ostryn-remediation" ORDER BY created DESC';
   const response = await api.asApp().requestJira(
-    route`/rest/api/3/search?jql=${encodeURIComponent(jql)}&fields=summary,status,assignee,parent,created&maxResults=25`,
-    { method: 'GET', headers: { Accept: 'application/json' } },
+    route`/rest/api/3/search/jql`,
+    {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        jql,
+        fields: ['summary', 'status', 'assignee', 'parent', 'created'],
+        maxResults: 25,
+      }),
+    },
   );
   if (!response.ok) {
     throw new Error(

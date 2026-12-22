@@ -10,7 +10,7 @@ uptime work beyond keeping the deployment current and sharing enabled.
 | Component | Where | Health check |
 |---|---|---|
 | Forge app `382b4bcf-f2cf-4b5b-ac59-3e127033086a` | Atlassian (production env) | Installation link opens; installed sites stay up to date automatically |
-| Audit service | Fly.io app `ostryn-codegeist` (1 × shared-cpu-1x 512MB, region `iad`, `auto_stop_machines = "off"`, `min_machines_running = 1`, `/healthz` check every 15s) | `curl https://ostryn-codegeist.fly.dev/healthz` → `{"ok":true,...,"auth_configured":true,"strict_auth_required":true}` |
+| Audit service | Fly.io app `ostryn-codegeist` (1 × shared-cpu-1x 512MB, region `iad`, `auto_stop_machines = "off"`, `min_machines_running = 1`, `/healthz` check every 15s) | `curl https://ostryn-codegeist.fly.dev/healthz` → `{"ok":true,"cases_loaded":550,...,"auth_configured":true,"strict_auth_required":true,"fit_required":true,"fit_audiences":[...]}` |
 | Public install link | Developer console → Distribution → Sharing ("sharing with anyone") | Link opens the install landing page; keep sharing ON — the link stops working for new installs if sharing is turned off |
 | Demo video | https://youtu.be/7Fu1oz6XsWA | Embed renders on the Devpost page |
 | Devpost submission | https://devpost.com/software/ostryn | Editable until Dec 22, 2026 12:00 PT |
@@ -71,11 +71,20 @@ If the machine was accidentally stopped/scaled to zero: `fly scale count 1 -a os
 
 ## Secrets
 
+- Production enforces `OSTRYN_REQUIRE_FIT=true`: the service verifies Atlassian's
+  Forge Invocation Token (JWKS signature, issuer `forge/invocation-token`, app-id
+  audience, expiry) on every Forge Remote call. The Forge platform injects that
+  bearer automatically; `OSTRYN_FORGE_APP_ID` can override the default audience
+  (manifest app ID + bare UUID) if needed.
 - `OSTRYN_CODEGEIST_TOKEN` lives in Fly secrets and in Forge env variables
   (`OSTRYN_SERVICE_TOKEN`, encrypted). Never print, commit, screenshot, or paste it.
-- Rotation: set a new value in Fly (`fly secrets set OSTRYN_CODEGEIST_TOKEN=... -a ostryn-codegeist`),
-  then update the Forge variable, then redeploy the Forge app (`forge deploy -e production`,
-  owner account), then re-test one panel audit.
+  With FIT enforced it is not accepted as a substitute for a FIT, and remains only
+  for local/transitional fallback if FIT is disabled.
+- Rotation of the legacy token: set a new value in Fly
+  (`fly secrets set OSTRYN_CODEGEIST_TOKEN=... -a ostryn-codegeist`), then update
+  the Forge variable and redeploy the Forge app. This is only needed if
+  `OSTRYN_REQUIRE_FIT` is turned off; FIT-authenticated production calls do not use
+  the static token.
 
 ## Forge app updates during judging
 
@@ -112,6 +121,40 @@ DSR quickstart in `docs/codegeist-judge-setup.md` §3–§6.
   panel visible on owner site issue PLAT-33510 post-deploy. The named API token
   remains valid in the Atlassian account for redeploys during judging; revoke
   it after Codegeist judging ends.
+
+## WS1/WS2 live deploy record — 2026-12-22
+
+- Source commit: `8143c98` ("WS1/WS2 slice: connectors, closed-loop verification,
+  FIT auth, workspace examples").
+- Fly: `fly deploy --remote-only -a ostryn-codegeist --ha=false --now` succeeded;
+  image `ostryn-codegeist:deployment-01MAFC9VE9YVM7CFXDTJ5DTQ12`. `/healthz` →
+  200 with `cases_loaded: 550`, `auth_configured: true`,
+  `strict_auth_required: true`, `fit_required: true`; unauthenticated
+  `/v1/preflight` and `/v1/workspace/examples/incomplete` → 401.
+- Forge: production deployed from this tree with Node 24 and
+  `npx forge deploy -e production --no-verify` (owner account, same documented
+  `app.rovo` client-schema workaround). New panel, `getWorkspaceExample`, workflow
+  validator, and verification resolvers are live.
+- Forge production is now app `3.0.0` (deployed 2026-12-22T17:30Z; latest code
+  hotfix redeployed for the queue). Owner site `one-atlas-vkpd` was upgraded to
+  `Version 3 / Up-to-date` (accepted graph-read scopes). Project page
+  `https://one-atlas-vkpd.atlassian.net/jira/software/projects/PLAT/apps/382b4bcf-f2cf-4b5b-ac59-3e127033086a/c1494c4f-3a05-4d66-a830-cfffa673a941`
+  loaded existing remediation items `PLAT-33514`–`PLAT-33517`, and **Hero:
+  incomplete** returned `INCOMPLETE` under strict FIT. The queue resolver was
+  fixed from deprecated `/rest/api/3/search` (410) to `POST /rest/api/3/search/jql`
+  and re-verified live. `papajams` and `papasworkspace` installations remain
+  `Version 2 / Outdated` until upgraded or freshly installed.
+- Devpost live About section updated 2026-12-22 and verified on the public page
+  to include the one-click closure demo, strict FIT verification, project-page
+  queue, and verification gate.
+- Live canary on owner site `one-atlas-vkpd` issue `PLAT-33510`: panel preflight
+  all clear under strict FIT (550 cases), then the built-in workspace closure demo
+  (`Load incomplete example` → `INCOMPLETE`; `Load remediated example` →
+  `COMPLETE`, verification `PASS` 3/3 checks, receipt fingerprint changed).
+  The issue's stored audit was then restored to hero `DSR-2026-0011`/`case_11`
+  (`INCOMPLETE`, 4 findings). Evidence: `docs/evidence-live-canary/`.
+- Independent account canary on `papajams.atlassian.net` issue `KAN-1`: panel
+  preflight all clear under strict FIT and the new example buttons render.
 
 ## Service warmth (WS1)
 

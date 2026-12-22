@@ -35,7 +35,7 @@ cp -R "$ROOT/fixtures/codegeist" "$OUT/fixtures/codegeist"
 # --- Forge app without node_modules -------------------------------------------
 (cd "$ROOT/forge" && tar -cf - \
     --exclude node_modules --exclude .perch \
-    manifest.yml package.json package-lock.json src skills static test) \
+    manifest.yml manifest.teamwork-graph.example.yml package.json package-lock.json src skills static test) \
   | (cd "$OUT/forge" && tar -xf -)
 
 # --- public docs only ----------------------------------------------------------
@@ -47,7 +47,11 @@ done
 
 # --- evaluation evidence -------------------------------------------------------
 for f in impact_metrics.md evaluation_report.md usage_report.md; do
-  [ -f "$ROOT/evaluation/$f" ] && cp "$ROOT/evaluation/$f" "$OUT/evaluation/"
+  if [ -f "$ROOT/evaluation/$f" ]; then
+    cp "$ROOT/evaluation/$f" "$OUT/evaluation/"
+  elif [ -f "$ROOT/code/evaluation/$f" ]; then
+    cp "$ROOT/code/evaluation/$f" "$OUT/evaluation/"
+  fi
 done
 
 # --- demo dataset without the 518-case evaluation benchmark ----------------------
@@ -84,10 +88,10 @@ rm -rf "$OUT/code/evaluation" 2>/dev/null || true
 
 # --- privacy guard ---------------------------------------------------------------
 SECRET_RE='sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY'
-if grep -rIl --exclude-dir=forge --exclude=build_product_repo.sh -E "$SECRET_RE" \
+if grep -rIl --exclude-dir=node_modules --exclude=build_product_repo.sh -E "$SECRET_RE" \
      "$OUT" >/dev/null 2>&1; then
   echo "ERROR: possible secret material found in $OUT; aborting" >&2
-  grep -rIl --exclude-dir=forge --exclude=build_product_repo.sh -E "$SECRET_RE" "$OUT" >&2
+  grep -rIl --exclude-dir=node_modules --exclude=build_product_repo.sh -E "$SECRET_RE" "$OUT" >&2
   exit 1
 fi
 if grep -q "case_533" "$OUT/dataset/deletion_requests.csv" && \
@@ -103,11 +107,14 @@ cat > "$OUT/PRODUCT_MANIFEST.md" <<'EOF'
 Built by `scripts/build_product_repo.sh` from the development repository.
 
 Included: deterministic audit engine (`code/`), evidence connectors (SQLite
-sandbox, Postgres, S3-compatible, HTTP/JSON), closed-loop verification
-(`code/verification.py`), seedable sandbox (`code/sandbox.py`), audit service
-(`service/`), Forge app (`forge/` — panel, project-page queue, Rovo
-agent/skill/actions/MCP, workflow verification gate, Teamwork Graph
-connector), judge docs, tests, and measured impact metrics.
+sandbox, Postgres tenant, S3-compatible bundle, SSRF-safe HTTP/JSON endpoint,
+workspace bundle), closed-loop verification (`code/verification.py`), seedable
+sandbox (`code/sandbox.py`), audit service with FIT verification (`service/`,
+`service/forge_auth.py`), Forge app (`forge/` — issue panel with plain-language
+findings, re-run verification and audit history, project-page audit queue, Rovo
+agent/skill/actions/MCP with verify-remediation, workflow verification gate,
+built-in incomplete/remediated workspace examples, and graph handlers/example
+connector manifest), judge docs, tests, and impact metrics.
 
 Dataset: the packaged fictional demo workspace ships as `dataset/` minus the
 518-case evaluation benchmark — only the public sample set plus the
