@@ -1384,3 +1384,47 @@ branch=main
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=/Users/udingethe/Dev/hackerrank-ostryn
 parent_agent=none
+
+## [2026-12-22T14:05:00Z] ego-browser: owner step-up verification needed for Forge API token
+
+User Prompt (verbatim, secrets redacted):
+use ego browser (ego skill) to get the api key for the right account?
+
+Agent Response Summary:
+Loaded ego-browser skill and ran `ego-browser skill` (guide v2.3.1). Opened task space "ostryn-forge-token" to https://id.atlassian.com/manage-profile/security/api-tokens. The browser is signed in as the right account (ungethe@gmail.com, the Forge app owner) but Atlassian requires step-up verification: an 8-digit code emailed to ungethe@gmail.com. Handed the task space to the user (user_control) to enter the code; no credentials guessed and no token value handled yet. On resume: create/reuse a Forge API token via page DOM, write it directly to a local temp file without printing it, run forge login --read-token, then forge deploy, then delete the token file.
+
+Actions:
+* skill ego-browser; shell ego-browser skill
+* ego-browser nodejs: createTaskSpace("ostryn-forge-token"), goto API tokens page -> step-up (#sent), snapshot confirmed account ungethe@gmail.com
+* ego-browser nodejs: task.handOff()
+
+Context:
+tool=opencode
+model=muse-ember-1.1-free
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=/Users/udingethe/Dev/hackerrank-ostryn
+parent_agent=none
+
+## [2026-12-22T14:30:00Z] ego-browser owner token -> Forge production deployed, WS0 closed
+
+User Prompt (verbatim, secrets redacted):
+done, handed back to you
+
+Agent Response Summary:
+Resumed ego task space ostryn-forge-token via takeOverTaskSpace; verified API tokens page for ungethe@gmail.com (existing codegeist/forge-codegeist tokens unviewable). Probed fs write, clicked Create API token, created token "forge-deploy-ostryn" (expires 2026-12-29), extracted the 192-char value via page.evaluate directly to /tmp/ostryn-forge-token.txt (mode 600, value never printed), ran forge login --read-token (Logged in as Udi Ngethe), deleted the token file, and deployed production successfully from the dc7d5ec tree. Panel smoke: Ostryn panel visible on PLAT-33510 post-deploy. Finished the ego task space (keep []). Updated runbook WS0 record and plan S0.3/S0.4 to done. WS0 is fully closed; the named API token remains in the Atlassian account for judging-period redeploys and should be revoked afterwards.
+
+Actions:
+* ego-browser nodejs: takeOverTaskSpace, snapshot tokens page; fs probe; Create API token flow; evaluate-extract to file (len only)
+* forge login -u ungethe@gmail.com --read-token --non-interactive < token-file (success); rm token file
+* forge deploy -e production --no-verify (Deployed OK)
+* ego-browser: panel check on PLAT-33510 (visible), task.finish({keep:[]})
+* edit docs/codegeist-ops-runbook.md, docs/codegeist-frontrunner-plan.md; git commit follow-up
+
+Context:
+tool=opencode
+model=muse-ember-1.1-free
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=/Users/udingethe/Dev/hackerrank-ostryn
+parent_agent=none

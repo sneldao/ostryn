@@ -102,14 +102,16 @@ DSR quickstart in `docs/codegeist-judge-setup.md` §3–§6.
 - Fly: redeployed from `dc7d5ec` — image
   `ostryn-codegeist:deployment-01MAEW3HBYYEGBGR7VCXGBMX9F`. Smoke: `/healthz`
   200 (`cases_loaded: 550`, strict auth), workspace route 401 fail-closed.
-- Forge: redeploy of the same tree was **blocked** — `forge deploy -e production
-  --no-verify` returned `DEPLOY_REJECTED: Permission denied` because this CLI
-  session is not logged in as the app owner. Production therefore still runs the
-  Dec 21 v2.4.0 build, whose source is the working tree committed as `dc7d5ec`
-  (modulo formatting-only pre-commit fixes). To close WS0 fully: owner login
-  (`forge login -u ungethe@gmail.com --read-token --non-interactive` per
-  judge-setup §10.2), then `forge deploy -e production --no-verify`, then one
-  panel smoke audit on the owner site.
+- Forge: first redeploy attempt returned `DEPLOY_REJECTED: Permission denied`
+  (non-owner CLI session). Closed later on 2026-12-22: created a fresh owner API
+  token (`forge-deploy-ostryn`, id.atlassian.com, expires 2026-12-29) via
+  ego-browser without printing the value, `forge login -u ungethe@gmail.com
+  --read-token --non-interactive` OK ("Logged in as Udi Ngethe"), token file
+  deleted, then `forge deploy -e production --no-verify` OK ("Deployed ostryn to
+  the production environment") from the `dc7d5ec` tree. Panel smoke: Ostryn
+  panel visible on owner site issue PLAT-33510 post-deploy. The named API token
+  remains valid in the Atlassian account for redeploys during judging; revoke
+  it after Codegeist judging ends.
 
 ## Fallback if the service cannot be restored quickly
 

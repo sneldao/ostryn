@@ -32,15 +32,15 @@ starts until the tree is clean.
       `code/verify_workspace.py` reproduces `case_9001` receipt hash exit 0,
       `npm run build` in `forge/` (Node 24) + `node --check` OK, pre-commit
       (gitleaks/ruff) pass.
-- [~] S0.3 Redeploy from the committed tree only: Fly ✅ redeployed from
+- [x] S0.3 Redeploy from the committed tree only: Fly ✅ redeployed from
       `dc7d5ec` (image `deployment-01MAEW3HBYYEGBGR7VCXGBMX9F`, healthz/auth
-      smoke OK). Forge production ⚠️ blocked: `DEPLOY_REJECTED: Permission denied`
-      — CLI session is not the app owner. Needs owner login, then
-      `forge deploy -e production --no-verify`. SHA/image recorded in
-      `docs/codegeist-ops-runbook.md` (WS0 freeze record).
-- [~] S0.4 Smoke from a second account/site again post-redeploy: Fly smoke ✅;
-      panel smoke pending the Forge owner redeploy (production still serves the
-      Dec 21 v2.4.0 build from the same source tree).
+      smoke OK). Forge production ✅ deployed 2026-12-22 after owner login via
+      a fresh ego-browser-created API token (`forge-deploy-ostryn`; value never
+      printed, temp file deleted): `forge deploy -e production --no-verify` OK.
+      SHA/image recorded in `docs/codegeist-ops-runbook.md` (WS0 freeze record).
+- [x] S0.4 Smoke post-redeploy: Fly ✅; Ostryn panel visible on owner site
+      PLAT-33510 after the Forge deploy ✅ (full audit re-run behavior unchanged
+      from Dec 21 proof on the same source).
 - **Rollback:** if S0.2 fails, revert panel/service to HEAD (Dec 18 v2) and ship
   that — a known-good submitted app beats an unreproducible one.
 - **Acceptance:** `git status` clean; deployed Fly image and Forge version trace
