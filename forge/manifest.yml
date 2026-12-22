@@ -45,6 +45,14 @@ modules:
         - audit-deletion-request
         - get-stored-audit
         - create-remediation-plan
+  jira:workflowValidator:
+    - key: ostryn-verification-gate
+      name: Ostryn deletion verification gate
+      description: Blocks closing an Ostryn deletion request until a fresh
+        evidence-backed re-audit passes every verification check.
+      function: workflowValidator
+      errorMessage: Ostryn verification has not passed for this deletion request.
+        Run "Re-run and verify" in the Ostryn panel and wait for PASS before closing.
   action:
     - key: audit-deletion-request
       name: Audit deletion request
@@ -109,6 +117,8 @@ modules:
       handler: index.getStoredAudit
     - key: createRemediationPlan
       handler: index.createRemediationPlan
+    - key: workflowValidator
+      handler: index.workflowValidator
 resources:
   - key: ostryn-panel
     path: static/panel/build

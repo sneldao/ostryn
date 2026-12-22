@@ -6,7 +6,8 @@
   "scripts": {
     "build": "npm run build:panel",
     "build:panel": "esbuild static/panel/src/index.js --bundle --outfile=static/panel/build/index.js --format=iife --target=es2022",
-    "lint": "forge lint"
+    "lint": "forge lint",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@forge/api": "8.5.1",

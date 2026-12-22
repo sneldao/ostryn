@@ -57,15 +57,45 @@ Repeat the audit on the other seeded issues:
 - `DSR-2026-0001` should be `COMPLETE` with verification evidence.
 - `DSR-2026-0533` should be `NOT_APPLICABLE` with no deletion steps.
 
-## 6.5 Bring your own evidence workspace (optional, 5 minutes)
+## 6.5 Closed-loop verification (recommended 2-minute proof)
+
+1. After an `INCOMPLETE` audit, run **Create remediation work** if you want the
+   owned Jira items (idempotent on re-run).
+2. Fix the underlying source data (or apply the sandbox remediation below).
+3. In the panel choose **Re-run and verify**. Ostryn re-collects evidence,
+   re-audits, and shows PASS/FAIL per verification check with fresh evidence.
+4. A PASS updates the stored receipt and audit history. The `jira:workflowValidator`
+   blocks closing an `INCOMPLETE` issue until verification has passed; a
+   non-Ostryn issue is never blocked.
+5. If a step fails, the panel shows which check failed and which fresh evidence
+   is missing; remediation remains open.
+
+### Seedable sandbox tenant (local, one command)
+
+```bash
+python3 code/sandbox.py demo --db runs/sandbox_tenant.sqlite
+```
+
+The demo seeds INCOMPLETE, COMPLETE, NOT_APPLICABLE, and decoy cases; audits the
+incomplete case; applies remediation with explicit confirmation; re-collects at
+a later cutoff; and asserts the flip to `COMPLETE` with all verification checks
+passing and a new receipt hash. This is the reproducible proof that changing
+source data changes the verdict.
+
+## 6.6 Bring your own evidence workspace (optional, 5 minutes)
 
 The curated scenarios are one tour. To audit **your own** case:
 
-1. Open the panel's **Bring your own evidence workspace** section.
-2. Paste a workspace bundle: JSON with six control tables (`deletion_requests`, `user_identities`, `user_audit_log`, `system_activity`, `deletion_rules`, `evidence_files`) plus text evidence files (`csv`, `json`, `log`, `sql`, `txt`). Limit 200 KB.
-3. Start from the template at `fixtures/codegeist/workspace_template.json` in the submission repo: it contains three worked cases (`case_9001` incomplete with an active data flow + leftover search record, `case_9002` complete, `case_9003` not-applicable).
+1. Open the panel's **Bring your own evidence workspace** section. The fastest demo is to click **Load incomplete example**, run the audit, then click **Load remediated example** and run it again: the comparison should show `INCOMPLETE → COMPLETE` and verification `PASS` on fresh evidence.
+2. Upload or paste a workspace bundle: JSON with six control tables (`deletion_requests`, `user_identities`, `user_audit_log`, `system_activity`, `deletion_rules`, `evidence_files`) plus text evidence files (`csv`, `json`, `log`, `sql`, `txt`). Limit 200 KB.
+3. Start from the template at `fixtures/codegeist/workspace_template.json` in the submission repo (or the remediated companion `fixtures/codegeist/workspace_template_remediated.json`): it contains three worked cases (`case_9001` incomplete with an active data flow + leftover search record, `case_9002` complete, `case_9003` not-applicable).
 4. Enter the request reference (e.g. `case_9001`) and run the audit. The verdict, ordered steps, evidence hashes, and system coverage matrix all come from your bundle.
-5. Verify it yourself: `python3 code/verify_workspace.py --bundle workspace.json --case case_9001 --receipt receipt.json` reproduces the audit hash without the remote service.
+5. Edit the bundle to fix the reported state and run the audit again: the panel compares the new receipt with the stored one and shows verification PASS/FAIL per check.
+6. Verify it yourself: `python3 code/verify_workspace.py --bundle workspace.json --case case_9001 --receipt receipt.json` reproduces the audit hash without the remote service.
+
+Customer-hosted evidence can also be collected through the HTTP/JSON connector
+(`code/connectors/http_json.py`), which enforces a host allowlist, private-IP
+SSRF rejection, no redirects, timeouts, and a response-size cap.
 
 Authoring notes: evidence files are parsed for `resource_id` values (`account_N`, `search_N`, `data_flow_N`, …), identifiers seen with them link them to the request's subject, and `deletion_rules` must cover every data category your evidence contains. Reported workflow results are treated as claims, never proof.
 
@@ -104,7 +134,9 @@ These are operator/deployment details, not secrets to place in Devpost:
 | Panel says the remote service failed | Service URL or token mismatch | Check the deployed service `/healthz`, then verify both token variables. |
 | 401 from audit service | Wrong/missing token | Set the same token in the service and Forge variables. |
 | 503 from audit service | Strict auth enabled without server token | Configure `OSTRYN_CODEGEIST_TOKEN` on the service. |
-| No demo scenarios render | `/v1/demo-cases` unreachable | Confirm the Forge Remote base URL and auth header. |
+| No demo scenarios render | `/v1/demo-cases` unreachable | Expand the panel's **System check** preflight; confirm the Forge Remote base URL and auth header. |
+| Re-run and verify says stored audit came from a workspace | Workspace audits are not persisted as evidence | Update the workspace bundle and run the workspace audit again; the panel compares the new receipt automatically. |
+| Workflow transition blocked | `INCOMPLETE` audit has no passing verification | Run **Re-run and verify** in the Ostryn panel and wait for PASS before closing. |
 | Confluence receipt absent | Optional integration not configured | Core audit is still valid; configure a space ID to enable the receipt. |
 | Rovo cannot see tools | App connection/Rovo availability not ready | Reinstall/connect the app and confirm the site has Rovo enabled. |
 

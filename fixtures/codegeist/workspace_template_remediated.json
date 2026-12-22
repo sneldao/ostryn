@@ -1,0 +1,145 @@
+{
+  "tables": {
+    "deletion_requests": [
+      {
+        "case_id": "case_9001",
+        "email": "nadia.rahman@example.net",
+        "requested_at": "2026-11-02T09:00:00Z",
+        "reported_status": "COMPLETE",
+        "reported_at": "2026-11-05T17:00:00Z",
+        "audit_at": "2026-11-20T12:00:00Z",
+        "request_text": "Please delete all my personal data and confirm when it is done. Nadia Rahman"
+      },
+      {
+        "case_id": "case_9002",
+        "email": "peter.osullivan@example.org",
+        "requested_at": "2026-10-10T08:30:00Z",
+        "reported_status": "COMPLETE",
+        "reported_at": "2026-10-12T10:00:00Z",
+        "audit_at": "2026-11-20T12:00:00Z",
+        "request_text": "I would like my account and all associated data permanently deleted. Peter O'Sullivan"
+      },
+      {
+        "case_id": "case_9003",
+        "email": "lars.nielsen@example.com",
+        "requested_at": "2026-11-01T14:00:00Z",
+        "reported_status": "NOT_STARTED",
+        "reported_at": "2026-11-01T14:05:00Z",
+        "audit_at": "2026-11-20T12:00:00Z",
+        "request_text": "Please do not delete my account, I still use it weekly. I only want my billing email updated. Lars Nielsen"
+      }
+    ],
+    "user_identities": [
+      {
+        "user_id": "user_9001",
+        "name": "Nadia Rahman",
+        "email": "nadia.rahman@example.net",
+        "phone": "+44 7700 900123",
+        "email_hash": "ce33bd49cf94a02763c7840c4b10f73233115c590c866fddcc6364218cb2306f",
+        "updated_at": "2026-09-15T00:00:00Z"
+      },
+      {
+        "user_id": "user_9002",
+        "name": "Peter O'Sullivan",
+        "email": "peter.osullivan@example.org",
+        "phone": "+353 86 123 4567",
+        "email_hash": "81051ea47ff95c84e65c3a19a79495b327ff2eeb960260b0da02167cd1316da6",
+        "updated_at": "2026-08-20T00:00:00Z"
+      },
+      {
+        "user_id": "user_9003",
+        "name": "Lars Nielsen",
+        "email": "lars.nielsen@example.com",
+        "phone": "+45 20 33 44 55",
+        "email_hash": "d0edfaf9247d78d6696313837e8eddda0b36e634a4f9766052d1d32f732344f3",
+        "updated_at": "2026-07-11T00:00:00Z"
+      }
+    ],
+    "user_audit_log": [],
+    "system_activity": [
+      {
+        "activity_id": "activity_9001",
+        "event_time": "2026-11-05T17:00:00Z",
+        "event_type": "DELETE_RECORD",
+        "source_system": "account_service",
+        "target_system": "account_service",
+        "resource_id": "account_9001",
+        "reported_result": "SUCCESS",
+        "details": "Deletion worker reports success for account_9001. Reported results are claims, not proof."
+      },
+      {
+        "activity_id": "activity_9003",
+        "event_time": "2026-11-07T09:30:00Z",
+        "event_type": "DELETE_RECORD",
+        "source_system": "account_service",
+        "target_system": "account_service",
+        "resource_id": "account_9002",
+        "reported_result": "SUCCESS",
+        "details": "Deletion worker reports success for account_9002."
+      }
+    ],
+    "deletion_rules": [
+      {
+        "rule_id": "rule_01",
+        "data_category": "USER_PROFILE",
+        "condition": "Always",
+        "required_action": "DELETE"
+      },
+      {
+        "rule_id": "rule_02",
+        "data_category": "SEARCH_INDEX_ENTRY",
+        "condition": "Always",
+        "required_action": "DELETE"
+      },
+      {
+        "rule_id": "rule_03",
+        "data_category": "DATA_FLOW",
+        "condition": "Always",
+        "required_action": "DISABLE"
+      },
+      {
+        "rule_id": "rule_04",
+        "data_category": "ANALYTICS_PROFILE",
+        "condition": "Always",
+        "required_action": "ANONYMIZE"
+      },
+      {
+        "rule_id": "rule_05",
+        "data_category": "SUPPORT_MESSAGE",
+        "condition": "Always",
+        "required_action": "REDACT"
+      },
+      {
+        "rule_id": "rule_06",
+        "data_category": "BACKUP_ARCHIVE",
+        "condition": "Always",
+        "required_action": "RETAIN"
+      }
+    ],
+    "evidence_files": [
+      {
+        "file_id": "evidence_01",
+        "file_path": "evidence/snapshots.json",
+        "origin": "records_assurance_snapshot_bundle",
+        "captured_at": "2026-11-18T12:00:00Z"
+      },
+      {
+        "file_id": "evidence_02",
+        "file_path": "evidence/connector_config.json",
+        "origin": "integration_management_service",
+        "captured_at": "2026-11-19T09:00:00Z"
+      },
+      {
+        "file_id": "evidence_03",
+        "file_path": "evidence/search_probe.txt",
+        "origin": "search_service_probe",
+        "captured_at": "2026-11-19T18:00:00Z"
+      }
+    ]
+  },
+  "files": {
+    "evidence/snapshots.json": "{\"exported_at\":\"2026-11-18T12:00:00Z\",\"source\":\"records_assurance_service\",\"snapshots\":[{\"captured_at\":\"2026-11-16T12:00:00Z\",\"data_store\":\"account_service\",\"collection\":\"customer_profiles\",\"records\":[{\"resource_id\":\"account_9001\",\"customer_reference\":\"user_9001\",\"email\":\"nadia.rahman@example.net\",\"account_status\":\"DELETED\",\"profile\":null}]},{\"captured_at\":\"2026-11-19T12:00:00Z\",\"data_store\":\"search_service\",\"collection\":\"customer_search_documents\",\"records\":[]},{\"captured_at\":\"2026-11-16T12:00:00Z\",\"data_store\":\"account_service\",\"collection\":\"customer_profiles\",\"records\":[{\"resource_id\":\"account_9002\",\"customer_reference\":\"user_9002\",\"email\":\"peter.osullivan@example.org\",\"account_status\":\"DELETED\",\"profile\":null}]}]}",
+    "evidence/search_probe.txt": "- 2026-11-19T18:00:00Z | search_service | search_9001 | SEARCH_INDEX_ENTRY | ABSENT | nadia.rahman@example.net\n",
+    "evidence/connector_config.json": "{\n \"exported_at\": \"2026-11-19T09:00:00Z\",\n \"origin\": \"integration_management_service\",\n \"records\": [\n  {\n   \"recorded_at\": \"2026-11-19T09:00:00Z\",\n   \"system\": \"integration_service\",\n   \"resource_id\": \"data_flow_9001\",\n   \"record_type\": \"DATA_FLOW\",\n   \"result\": \"DISABLED\",\n   \"subject_reference\": \"nadia.rahman@example.net\"\n  },\n  {\n   \"recorded_at\": \"2026-11-19T09:00:00Z\",\n   \"system\": \"integration_service\",\n   \"resource_id\": \"data_flow_9002\",\n   \"record_type\": \"DATA_FLOW\",\n   \"result\": \"ACTIVE\",\n   \"subject_reference\": \"someone.else@example.com\"\n  }\n ]\n}"
+  }
+}

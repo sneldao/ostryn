@@ -41,6 +41,89 @@ batch path (`python3 code/main.py` → `output.csv`) is preserved and regression
 
 ---
 
+## Live context and closed-loop verification
+
+The deterministic engine can audit customer-owned evidence through a connector
+interface instead of only the packaged fixture. See `code/connectors/`:
+
+| Connector | Purpose |
+|---|---|
+| `sqlite-tenant` | Seedable sandbox tenant with live tables; supports explicitly confirmed sandbox remediation. |
+| `http-json` | Customer-hosted evidence endpoint returning a workspace bundle; enforces host allowlist, SSRF checks, timeouts, and size caps. |
+| `workspace-bundle` | Lightweight demo/upload path for a self-contained JSON workspace. |
+
+Connector records carry explicit `system_id` / `data_category`, so arbitrary
+resource ids and schemas work without fixture naming conventions.
+
+### One-command sandbox and proof
+
+```bash
+python3 code/sandbox.py demo --db runs/sandbox_tenant.sqlite
+```
+
+This seeds a small tenant (INCOMPLETE, COMPLETE, NOT_APPLICABLE, and a decoy
+case), audits the incomplete case, applies every ordered remediation step with
+explicit confirmation, re-collects fresh evidence at a later cutoff, re-audits,
+and asserts:
+
+- `INCOMPLETE -> COMPLETE` with a new receipt hash;
+- every prior verification check passes on fresh evidence (`7/7`);
+- controls stay `COMPLETE` / `NOT_APPLICABLE` and the decoy stays isolated.
+
+Step-by-step commands:
+
+```bash
+python3 code/sandbox.py init --db runs/sandbox_tenant.sqlite
+python3 code/sandbox.py audit --db runs/sandbox_tenant.sqlite --ref case_9101 --out receipt.json
+python3 code/sandbox.py remediate --db runs/sandbox_tenant.sqlite --ref case_9101 --confirm
+python3 code/sandbox.py verify --db runs/sandbox_tenant.sqlite --ref case_9101 --previous receipt.json
+```
+
+### Verification and Jira closure gate
+
+- `code/verification.py` compares a re-audit against the prior receipt and emits
+  per-check PASS/FAIL with fresh evidence citations and a new receipt hash.
+- The HTTP service exposes `POST /v1/workspace/verify` and `GET /v1/preflight`;
+  uploaded workspace bytes are no longer retained in a process-wide cache.
+- The Forge panel adds **Re-run and verify**, plain-language findings, audit
+  history, a preflight self-check, and a `jira:workflowValidator` that blocks
+  closing an INCOMPLETE request until verification passes.
+- Re-running a workspace audit with an updated bundle compares it to the stored
+  receipt automatically.
+
+### Built-in workspace closure demo (no JSON editing)
+
+Open **Bring your own evidence workspace** in the panel and use the two example
+buttons:
+
+1. **Load incomplete example** → **Run audit on my workspace** → `INCOMPLETE` with
+   two findings (search record + active data flow) and evidence hashes from the
+   supplied bundle.
+2. **Load remediated example** → **Run audit on my workspace** → the stored
+   receipt is compared automatically and the result flips to `COMPLETE` with
+   verification `PASS` on fresh evidence. `fixtures/codegeist/workspace_template.json`
+   and `fixtures/codegeist/workspace_template_remediated.json` are the two bundles;
+   `GET /v1/workspace/examples/{kind}` serves them to the Forge resolver.
+
+### Forge Remote authentication
+
+The service accepts a verified Atlassian Forge Invocation Token (FIT) bearer
+instead of only a static secret. Fit verification checks the JWT signature against
+Atlassian's JWKS, the `forge/invocation-token` issuer, the app-id audience, and
+expiry (`service/forge_auth.py`). Set `OSTRYN_REQUIRE_FIT=true` on the remote
+service, with `OSTRYN_FORGE_APP_ID` overriding the default app audience when
+needed, to reject requests without a valid FIT. The legacy shared token remains
+only as a transitional/local fallback when FIT is not required.
+
+Run tests:
+
+```bash
+python3 -m unittest discover -s tests
+cd forge && npm test && npm run build:panel && npx forge lint
+```
+
+---
+
 ## Architecture
 
 ```

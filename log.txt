@@ -1515,3 +1515,372 @@ branch=main
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=/Users/udingethe/Dev/hackerrank-ostryn
 parent_agent=none
+
+## [2026-12-22T16:34:15Z] SESSION START
+
+tool=Codebuff
+model=DeepSeek V4.1 Flash Fast
+Repo Root: /Users/udingethe/Dev/hackathons/ostryn
+Branch: main
+Worktree: main
+Parent Agent: none
+Language: py
+Time Remaining: 3h 25m
+
+## [2026-12-22T16:34:15Z] Judge-perspective critique of Codegeist entry
+
+User Prompt (verbatim, secrets redacted):
+i am participating in https://codegeist2026.devpost.com/?ref_feature=challenge&ref_medium=discover with this project and need an outside opinion from the judges perspective as to why this project does not win 1st place
+
+Agent Response Summary:
+Inspected the Ostryn Codegeist submission, Devpost page, Forge manifest/panel/service code, current live endpoints, and internal runbook/premortem. Provided an outside judge's critique of why it likely will not win 1st place: static fictional evidence workspace with no live tenant context, fragile/opaque first-run judge path, thin product loop that stops at remediation tickets, external Fly service trust/architecture tradeoff, prototype-grade panel UX, weak fit with Teamwork Graph context theme, and presentation/repo issues. No code changes made.
+
+Actions:
+* reviewed README, Devpost live page, rules, Codegeist runbooks, judge setup, premortem, manifest, panel source, fixtures, tests, and install evidence screenshots
+* checked live health endpoint (200) and unauthenticated audit endpoint (401)
+* appended SESSION START + per-turn entries to log.txt
+
+Context:
+tool=Codebuff
+model=DeepSeek V4.1 Flash Fast
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-22T16:42:21Z] Plan to address judge critique and reach 9/10
+
+User Prompt (verbatim, secrets redacted):
+share a plan to address all those issues and get us to 9/1 level across the board please
+
+Agent Response Summary:
+Produced a prioritized two-track plan: a ~3-hour deadline sprint focused on judge-blocking reliability, Devpost clarity/install link, honest framing, current-flow video, and judge-facing repo hygiene; plus a longer 9/10 roadmap covering live tenant connectors and evidence intake, closed-loop remediation verification, Forge-native hardened architecture, product-grade design depth, Teamwork Graph and Rovo/MCP depth, impact evidence, and presentation. Mapped each workstream to the five Codegeist criteria with acceptance tests and sequencing; noted that true 9/10 across the board cannot be reached before the 12:00 PT deadline because live connectors, closure loop, and Teamwork Graph are multi-day/weeks. No code changes made.
+
+Actions:
+* computed time remaining to 2026-12-22 12:00 PT
+* appended per-turn entry to log.txt
+
+Context:
+tool=Codebuff
+model=DeepSeek V4.1 Flash Fast
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-22T16:43:46Z] Clarification: deadline not a constraint for the plan
+
+User Prompt (verbatim, secrets redacted):
+i dont care about the deadline
+
+Agent Response Summary:
+Adjusted the plan to be deadline-independent: dropped the 3-hour sprint framing and produced a full phased roadmap to reach 9/10 across all five judging criteria, mapped to each previously identified weakness with acceptance tests, dependencies, and effort estimates. No code changes made.
+
+Actions:
+* appended per-turn entry to log.txt
+
+Context:
+tool=Codebuff
+model=DeepSeek V4.1 Flash Fast
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-22T16:57:37Z] SESSION START
+
+tool=pi
+model=deepseek-v4p1-flash-1214-ultrafast
+Repo Root: /Users/udingethe/Dev/hackathons/ostryn
+Branch: codegeist/ws1-ws2-slice
+Worktree: main
+Parent Agent: none
+Language: py
+Time Remaining: not configured
+
+## [2026-12-22T16:59:59Z] Put the 9/10 roadmap into practice: WS1/WS2 slice + Phase 0 fixes
+
+User Prompt (verbatim, secrets redacted):
+help me put this plan into practice please: I'm reading "9/1" as 9+/10 across all five Codegeist criteria (Technology, Design, Impact, Innovation, Presentation). Since the deadline isn't a constraint, here is the full plan. I'm deliberately not organizing it around the next few hours.
+
+The honest starting point
+
+A 9/10 submission isn't earned by adding features or polishing copy. It's earned when a skeptical judge can say, without being told:
+> "I installed it, pointed it at my own context, watched it find a real discrepancy, remediate it, prove the follow-up state, and it's obviously not a PII scanner."
+
+
+Today's artifact is strong on engineering and trust literacy, but it's capped around 6.5–7/10 overall because three things are missing at the core:
+1. Real context — it audits a bundled fictional dataset, not data from the judge's/customer's systems.
+2. A completed loop — it reports and creates tickets; it never verifies the result changed.
+3. Product surface — one panel with raw operation codes is not a finished workflow app.
+
+Everything else — Teamwork Graph, Rovo depth, reliability, clean packaging, impact evidence — amplifies those three. So the plan treats those as the spine and sequences the rest around them.
+
+Current judge-view estimate vs 9+/10 target
+
+┌───────────────────────┬───────────────┬───────────────────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Criterion             │ Today (judge  │ Why capped                                                    │ What 9+/10 requires                                                                         │
+│                       │ view)         │                                                               │                                                                                             │
+├───────────────────────┼───────────────┼───────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Technological         │ 7             │ Fixture lookup, external shared-token service, no live data   │ Judge-owned/sandbox data path, signed Forge Remote or Forge-native engine, Teamwork Graph,  │
+│ Implementation        │               │ path                                                          │ tests + observability + security                                                            │
+│ Design                │ 4–5           │ Single panel, raw op names, hashes above evidence, no         │ Native Jira workflow with plain-language findings, admin/config, audit history, queue,      │
+│                       │               │ config/history/queue                                          │ accessible states, validated with users                                                     │
+│ Potential Impact      │ 6–7           │ No measured workflow outcome; stops at ticket creation        │ Measured pilot: time-to-evidence, false-COMPLETE catch rate, verified closure; design       │
+│                       │               │                                                               │ partner/case study                                                                          │
+│ Innovation / Idea     │ 7             │ Wedge is asserted in copy, not visible in behavior; no        │ Product visibly demonstrates recreation-risk + policy + verification closure; graph memory; │
+│                       │               │ Teamwork Graph; thin Rovo/MCP                                 │ agent ecosystem                                                                             │
+│ Presentation          │ 5–6           │ Stale video, dense Devpost, buried install link, cluttered    │ Scannable Devpost, current 3-min live demo, clean product repo, fresh-install success in <5 │
+│                       │               │ repo                                                          │ min                                                                                         │
+└───────────────────────┴───────────────┴───────────────────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────┘
+
+────────────────────────────────────────────────────────────────────────────────
+
+Workstreams mapped to every issue
+
+WS1 — Real context and live evidence intake (fixes issue #1)
+
+Goal: The default path audits evidence from the judge's/customer's environment, not four fixture cases.
+
+Build
+- Connector framework under  code/connectors/ : a stable interface ( collect(subject) -> evidence ,  validate_config() ,  verify_state() ), a connector spec so third parties can add sources.
+- Ship 2–3 real reference connectors a judge can run quickly:
+- Postgres/SQL source (snapshot queries for profiles, analytics, search, etc.);
+- S3-compatible bucket/export connector;
+- HTTP/JSON evidence endpoint (customer-hosted or mock service);
+- plus Jira issue fields/comments/attachments and Confluence pages as evidence/input.
+- Replace the six-table JSON textarea with a real evidence intake: ZIP/multipart upload accepting PDF/PNG/SQL/JSON/logs, or connector configuration; keep the existing text bundle format as a lightweight "demo mode."
+- Jira/JSM intake: read summary, description, comments, attachments, reporter, request-type fields; capture policy and system ownership from Confluence or admin config instead of hardcoding.
+- Extend  code/identity.py ,  code/evidence.py , and  code/audit.py  to work on arbitrary resource IDs/schemas and connector-supplied policy. Do not depend on generator patterns ( worker-batch ,  account_N  conventions) on the default path.
+- Ship a seedable sandbox (one command creates a small Postgres/S3 demo tenant) with INCOMPLETE, COMPLETE, NOT_APPLICABLE cases and a decoy. Keep the 518-case benchmark as a regression suite only.
+
+Acceptance
+- On a clean site, a judge connects or uploads their own data and gets a verdict computed solely from it.
+- Changing the source data changes the verdict; no fixture/Dsr lookup is involved.
+- Malformed/missing schemas fail with actionable errors.
+- Full existing regression suite still passes.
+
+Effort: 1.5–2.5 weeks.
+
+────────────────────────────────────────────────────────────────────────────────
+
+WS2 — Closed-loop remediation and verification (fixes issue #3)
+
+Goal: The product proves the state changed, not just that work was requested.
+
+Build
+- Verification runs that re-collect evidence from the same sources after remediation; compare each resource against policy; emit pass/fail per verification step with fresh evidence citations and a new receipt.
+- Audit history/timeline per request (versioned snapshots, not just the latest issue property), so re-audits show what changed and why.
+- Jira workflow gating: a Forge workflow validator/condition (or automation) that blocks closure while verification is incomplete/failing; issue status synced to verification state.
+- Richer remediation work: derive owners from system catalog/project roles, due dates/SLAs/priority from policy, labels, acceptance criteria tied to verification step IDs; idempotent creation stays.
+- Safe remediation path: optional operator-confirmed remediation actions through the connector (e.g., delete/redact/anonymize in the sandbox, trigger a deletion job via webhook), with explicit confirmation and hard safety boundaries. Real production systems remain human-executed, but the demo can prove the full flip.
+- Full receipt export: PDF/JSON + Confluence report covering request → evidence → policy → verdict → remediation → verification.
+
+Acceptance
+- Scripted proof: run audit → INCOMPLETE; fix source in sandbox; re-collect → re-audit flips to COMPLETE with new hash; Jira issue/comment/Confluence reflect the change; closure transition blocked until pass.
+- Audit history shows before/after with evidence boundary and cutoff.
+- No duplicate remediation items; all state transitions tested.
+
+Effort: 1.5–2 weeks.
+
+────────────────────────────────────────────────────────────────────────────────
+
+WS3 — Atlassian context depth: Teamwork Graph, Rovo, MCP (fixes issue #6)
+
+Goal: Earn "Build with context," not just a Jira button.
+
+Build
+-  graph:connector : ingest minimized audit receipts and deletion-request/system/owner/remediation state as  atlassian:document  objects associated with the Jira issue; test org-admin connection and graph search.
+- Consume Teamwork Graph API insights in the panel/agent (e.g., related requests, system owners, prior work).
+- Deepen Rovo: agent + reusable skill + actions with real tool chain (start audit from issue context, inspect evidence, summarize findings, plan remediation, record verification evidence) and explicit confirmation on consequential actions.
+- Open-source  skill.md  with third-party agent setup instructions; verify from an actual non-Atlassian MCP client end to end.
+- JSM request intake and customer-visible status pattern; Confluence policy/evidence pages.
+- Check whether multiple bonus prizes can be selected; claim Best Agents + MCP (and Teamwork Graph once live).
+
+Acceptance
+- Teamwork Graph search returns the receipt linked to its Jira issue.
+- Third-party MCP client completes audit → stored receipt end to end.
+- Rovo answers from live evidence and respects confirmation boundaries.
+- Clean-site setup documented and tested.
+
+Effort: 1–2 weeks.
+
+────────────────────────────────────────────────────────────────────────────────
+
+WS4 — Trust and production architecture (fixes issue #4)
+
+Goal: A privacy product should not look like "send your evidence to one Fly machine with a shared secret."
+
+Build
+Choose one primary path:
+- Preferred for 9/10: port the deterministic core to TypeScript/WASM and run the core audit path inside Forge functions (Runs on Atlassian; no external egress), keeping Python for optional heavy offline tooling; or
+- Hardened remote: replace the static shared token with verified Atlassian-signed Forge Remote invocations (per Atlassian's remote auth guidance), offer customer-hosted/regional deployment, and document the boundary.
+
+Also:
+- Remove the in-memory LRU cache that retains uploaded workspace bytes; process per request or store only minimized receipts.
+- Per-tenant isolation, encryption in transit/at rest, data retention + uninstall cleanup, no raw PII in logs/receipts.
+- Rate limits, request-size limits, SSRF-safe connector fetching, egress allowlist, secret rotation, dependency/secret scanning, audit logging.
+- Threat model, privacy notice, DPA-style terms, incident runbook, Marketplace review readiness.
+
+Acceptance
+- No static shared secret on the critical path.
+- External egress eliminated (or signed-verified with a customer-hosted option).
+- Security checklist and load test pass; uninstall removes tenant data; no PII in receipts/logs.
+
+Effort: 1.5–3 weeks, depending on Forge-native port.
+
+────────────────────────────────────────────────────────────────────────────────
+
+WS5 — Product-grade design (fixes issue #5)
+
+Goal: A privacy operator can use it without a demo script.
+
+Build
+- Verdict-first hierarchy: plain-language outcome, one-sentence "why," next action; technical operation codes and integrity hashes collapsed under "technical details."
+- Plain-language findings and remediation/verification phases ("Search index still contains a record…", "Disable sync path before deleting the dependent record").
+- Native Atlassian design language (UI Kit/design tokens), keyboard/screen-reader access, contrast, responsive layout, real loading/empty/error/degraded states.
+- Product surfaces: admin/config (connectors, policy, owners, retention), project page queue/dashboard, audit history, evidence viewer with previews, report export.
+- Zero-config onboarding: one-click demo, connect-a-source wizard, no magic IDs.
+- Usability research with 5 privacy/legal/support operators on realistic tasks; target <2 minutes to first verdict and an ease score of 6+/7.
+
+Acceptance
+- A new user completes audit → remediation → verification without reading docs.
+- No screen shows only raw operation codes.
+- Accessibility audit passes; 3 external design reviewers score ≥8/10; usability tasks pass.
+
+Effort: 1–2 weeks.
+
+────────────────────────────────────────────────────────────────────────────────
+
+WS6 — Impact evidence
+
+Goal: Replace illustrative math with measured outcomes.
+
+Build
+- Define target org and baseline workflow; run a timed pilot with 1–2 design partners or a realistic sandbox simulation.
+- Measure: time to gather evidence per request, false-COMPLETE detection rate, time to verified closure, remediation cycle time, operator effort saved.
+- Publish a short case study with method, sample size, and clearly labeled estimates; put a measurable KPI view in the product.
+- Replace the "$2.4M" borrowed fiction with a transparent ROI model.
+
+Acceptance
+- Reproducible before/after numbers; partner quote or LOI if possible; numbers consistent across product, Devpost, and docs.
+
+Effort: 3–5 days (longer if a design partner is involved).
+
+────────────────────────────────────────────────────────────────────────────────
+
+WS7 — Differentiation and category ownership
+
+Goal: No cold judge calls it "a PII scanner" or "an audit-log viewer."
+
+Build
+- Productize the category: deletion assurance across systems of record and recreation paths, with verifiable closure.
+- Make the wedge visible in the product: recreation-risk findings, policy treatments (retention/tombstone/redaction), and verification closure are first-class UI, not fixture trivia.
+- Publish a comparison matrix (PII scanners, immutable audit logs, workflow checklist apps), a technical white paper, the reproducible verifier, and a public synthetic benchmark separate from the original challenge data (keep that as an appendix).
+- Cold-test the pitch: 10 people read the Devpost/use the app; all should be able to state the difference correctly.
+
+Acceptance: 10/10 cold readers state the difference correctly without prompting.
+
+Effort: 3–4 days.
+
+────────────────────────────────────────────────────────────────────────────────
+
+WS8 — Presentation, packaging, reliability (fixes issues #2 and #7)
+
+Goal: The judge's first 10 minutes are effortless and match the story.
+
+Build
+- Clean product repository/release (split  ostryn  or create a product-only public repo): product code, fixtures, judge docs, README only. Remove HackerRank challenge artifacts, the 518 dataset, Appwrite/Respan history, internal runbooks, competitive analysis/premortem, and personal emails/site names from the public view.
+- Devpost above the fold: one-line tagline, three outcome bullets, panel screenshot/GIF, install link, 3-step quickstart with copy-paste issue lines, demo video. Move hashes, benchmark details, and architecture lower; keep one honest evidence-boundary statement.
+- Current demo video (≤3 min): fresh install, create issue, auto-run on open, verdict with plain-language findings, remediation work, sandbox remediation → re-audit flip to COMPLETE, verification gate, Rovo/Teamwork Graph/MCP, controls. Captions; no stale UI.
+- Reliability:
+- Root-cause and fix the panel not rendering on newly created issues; add fallback entry surfaces (project page/admin console) so a judge never dead-ends.
+- Fix "Confluence receipt writeback failed" when Confluence simply isn't connected; show clear "not configured" copy.
+- Add a panel preflight self-check (service reachable, auth, evidence loaded) with actionable errors.
+- Automated canary from an independent account on every deploy: install → create issue → verdict; uptime monitoring/status page; install-link up-front and re-validated.
+- Acceptance: a fresh evaluator following only the Devpost reaches a correct verdict in under 5 minutes with zero assistance; no tester blocked; 99.9% uptime during judging; no contradictory/stale docs; all links live.
+
+Effort: 4–6 days.
+
+────────────────────────────────────────────────────────────────────────────────
+
+Phasing and gates
+
+┌───────┬──────────────────────────────────────────────────────────────────────────────────────┬────────────────────────────────────────────────────────────────────────────┬─────────────────────────┐
+│ Phase │ Focus                                                                                │ Exit gate                                                                  │ Estimate (solo,         │
+│       │                                                                                      │                                                                            │ full-time)              │
+├───────┼──────────────────────────────────────────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────┼─────────────────────────┤
+│ 0     │ Clean-up fallback: panel reliability, error copy, clean repo, Devpost/video refresh, │ Fresh evaluator succeeds in <5 min; current app is a clean 7+ baseline     │ 2–4 days                │
+│       │ canary                                                                               │                                                                            │                         │
+│ 1     │ WS1 live context + connectors + policy config                                        │ Audit computed from judge-supplied data; fixture path is demo-only         │ 1.5–2.5 weeks           │
+│ 2     │ WS2 closure loop + verification gating                                               │ Scripted INCOMPLETE → remediate → COMPLETE proof in Jira                   │ 1.5–2 weeks             │
+│ 3     │ WS3 Teamwork Graph/Rovo/MCP + WS4 trust architecture                                 │ TG search works; signed/no-shared-token architecture; third-party MCP test │ 2–3 weeks               │
+│       │                                                                                      │ passes                                                                     │                         │
+│ 4     │ WS5 product design + admin/queue/history + usability testing                         │ Task-based usability passes; 3 external design reviews ≥8/10               │ 1–2 weeks               │
+│ 5     │ WS6 impact pilot + WS7 differentiation + WS8 final packaging & cold review           │ All five rubric rows meet 9/10 evidence; cold reviewers pass               │ 1–1.5 weeks             │
+└───────┴──────────────────────────────────────────────────────────────────────────────────────┴────────────────────────────────────────────────────────────────────────────┴─────────────────────────┘
+
+Total: ~6–9 weeks full-time solo (longer part-time), parallelizable across 2–3 people as: (WS1+WS2), (WS3+WS4), (WS5+WS8).
+
+What I'd do first (the next 5 working sessions)
+
+1. Root-cause the fresh-issue panel failure and add a fallback surface + canary — never let a judge dead-end again.
+2. Build the connector interface + a seedable Postgres/S3 sandbox and make it the default demo path.
+3. Implement the remediation → re-collection → re-audit → COMPLETE flip and Jira closure gate.
+4. Implement the Teamwork Graph connector and validate a third-party MCP client end to end.
+5. Rebuild the panel hierarchy/plain-language findings and split the clean product repo/Devpost/video.
+
+Guardrails
+
+- Keep the deterministic core; don't replace exact state/policy logic with LLM judgment.
+- Every change ships with tests and a clean-site verification; no new Forge module ships without a fresh-account test.
+- Publish only measured numbers; label estimates; never claim universal proof.
+- Keep demo evidence fictional; minimize real identifiers everywhere.
+- Don't add more docs/claims — add working surface area and verified outcomes.
+
+If you want, I can start with the Phase 0 reliability fixes or jump straight into the connector/re-audit proof of concept.
+
+Agent Response Summary:
+Implemented a runnable vertical slice of the roadmap on branch codegeist/ws1-ws2-slice: a connector framework (SQLite tenant, HTTP/JSON, workspace) plus a one-command seedable sandbox that proves INCOMPLETE -> confirmed remediation -> fresh re-collection -> COMPLETE with passing per-check verification and a new receipt hash. Generalized the deterministic engine for arbitrary resource ids/schemas via explicit system_id/data_category and removed the workspace path's accidental dependency on the packaged dataset; added verification/history/preflight service endpoints and Forge panel plain-language hierarchy, re-run verification, audit history, preflight self-check, file upload, Confluence not-configured copy, and a jira:workflowValidator closure gate. All 35 Python tests, 5 Node tests, forge lint, and the 518-case offline regression (0 diffs) pass.
+
+Actions:
+* added code/connectors/{base,workspace,sqlite_tenant,http_json}.py and code/connectors/__init__.py
+* added code/sandbox.py and code/verification.py
+* extended code/evidence.py, code/audit.py, code/workspace.py, code/datasource.py for arbitrary schemas and workspace isolation
+* added service endpoints POST /v1/workspace/verify and GET /v1/preflight; removed workspace LRU cache
+* added forge/src/lib.js, forge/test/lib.test.mjs, resolvers verifyRemediation/getAuditHistory/preflight, workflowValidator + manifest gate
+* rebuilt panel source/build with plain-language steps, verification results, history, preflight, workspace file upload, CSS
+* added tests/test_connectors.py and HTTP tests; updated README.md and docs/codegeist-judge-setup.md
+* ran python unittest (35 OK), node --test (5 OK), npm run build:panel, npx forge lint, code/sandbox.py demo, and offline 518-case regression diff (0)
+
+Context:
+tool=pi
+model=deepseek-v4p1-flash-1214-ultrafast
+branch=codegeist/ws1-ws2-slice
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-22T17:04:52Z] Execute WS1/WS2 slice + FIT auth + workspace closure demo
+
+User Prompt (verbatim, secrets redacted):
+get going with all those steps please
+
+Agent Response Summary:
+Continued the in-progress slice on branch codegeist/ws1-ws2-slice and closed the two remaining gaps I owned: added verified Forge Invocation Token (FIT) JWT authentication to the audit service with strict-mode enforcement option, and added a built-in incomplete/remediated workspace example pair served to the Forge panel so a judge can demonstrate INCOMPLETE -> COMPLETE verification without hand-editing JSON. Added the remediated workspace fixture, service example endpoint, Forge resolver, panel buttons, unit/HTTP tests, and README/judge-setup docs. Verified with 48 Python tests, 5 Node tests, node syntax checks, panel rebuild, forge lint, and the sandbox closure demo. No secrets logged or committed.
+
+Actions:
+* added service/forge_auth.py and FIT verification tests in tests/test_forge_auth.py
+* updated service/main.py auth dependency, health/preflight, workspace example endpoint, and no-cache docstring
+* added fixtures/codegeist/workspace_template_remediated.json
+* added getWorkspaceExample resolver and panel example buttons; rebuilt panel bundle via npm run build:panel
+* extended tests/test_codegeist_http.py for example flip and no-cache audit behavior
+* updated README.md, docs/codegeist-judge-setup.md, requirements-codegeist.txt
+
+Context:
+tool=Codebuff
+model=DeepSeek V4.1 Flash Fast
+branch=codegeist/ws1-ws2-slice
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none

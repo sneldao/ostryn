@@ -20,7 +20,13 @@ import json
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
+try:  # optional: the deterministic engine and sandbox run without .env support
+    from dotenv import load_dotenv
+except ImportError:  # pragma: no cover - minimal environments
+
+    def load_dotenv(*_args, **_kwargs) -> bool:
+        return False
+
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATASET = REPO_ROOT / "dataset"

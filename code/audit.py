@@ -133,7 +133,26 @@ def _nonnull(v: Any) -> bool:
 
 
 def category_of(rid: str, obs: list[E.Obs], worker_ops: set[str]) -> str:
-    """Map a resource to a deletion_rules.csv data_category."""
+    """Map a resource to a deletion_rules.csv data_category.
+
+    Connector-supplied evidence may carry an explicit `data_category` field for
+    arbitrary resource ids/schemas; that wins over the legacy prefix map."""
+    explicit = sorted(
+        {
+            str(o.fields.get("data_category")).strip().upper()
+            for o in obs
+            if o.fields.get("data_category")
+            and str(o.fields.get("data_category")).strip()
+        }
+    )
+    if len(explicit) == 1:
+        return explicit[0]
+    if len(explicit) > 1:
+        # latest observation decides when a resource changes category
+        latest = max(obs, key=lambda o: o.obs_at)
+        value = str(latest.fields.get("data_category") or "").strip().upper()
+        if value:
+            return value
     p = E.prefix_of(rid)
     rtypes = {str(o.fields.get("record_type", "")).upper() for o in obs} - {""}
     for rt in ("SUPPORT_ATTACHMENT", "SUPPORT_MESSAGE"):
@@ -413,7 +432,7 @@ class Auditor:
             rids: set[str] = set()
             for t in self.ident[c.case_id].link_tokens:
                 rids |= tok_to_rids.get(t, set())
-            links[c.case_id] = {r for r in rids if E.RESOURCE_RE.fullmatch(r)}
+            links[c.case_id] = set(rids)
         # a subject with several requests: each resource belongs to the earliest
         # request whose audit window already covers it
         by_user: dict[str, list[Case]] = defaultdict(list)
@@ -633,6 +652,14 @@ class Auditor:
         allobs = self.by_rid.get(rid, [])
         cat = category_of(rid, allobs, self.worker_ops.get(rid, set()))
         tr = treatment_of(cat, self.rules)
+        sys_id = next(
+            (
+                o.system_id
+                for o in sorted(allobs, key=lambda x: x.obs_at, reverse=True)
+                if o.system_id and o.system_id != "unknown"
+            ),
+            E.system_of(rid),
+        )
         seen = [
             o for o in allobs if o.avail_at <= c.audit_at and o.obs_at <= c.audit_at
         ]
@@ -646,7 +673,7 @@ class Auditor:
             o = bad[0] if bad else top[0][0]
             ok = not bad
             # prefer the evidence file with the latest availability among equals
-            return ResourceView(rid, E.system_of(rid), cat, tr, ok, o.evidence_id)
+            return ResourceView(rid, sys_id, cat, tr, ok, o.evidence_id)
         if tr == "RETAIN":
             # retained records are verified when evidence at or before audit_at
             # shows them; on an INCOMPLETE case the verification is a future
@@ -655,10 +682,10 @@ class Auditor:
                 o for o in allobs if o.avail_at <= c.audit_at and o.obs_at <= c.audit_at
             ]
             ev = max(cand, key=lambda o: o.obs_at).evidence_id if cand else ""
-            return ResourceView(rid, E.system_of(rid), cat, tr, True, ev)
-        if E.prefix_of(rid) == "account":
+            return ResourceView(rid, sys_id, cat, tr, True, ev)
+        if E.prefix_of(rid) == "account" or cat == "USER_PROFILE":
             ev = self._omission_absence(rid, c)
-            return ResourceView(rid, E.system_of(rid), cat, tr, True, ev)
+            return ResourceView(rid, sys_id, cat, tr, True, ev)
         return None
 
     def _omission_absence(self, rid: str, c: Case) -> str:

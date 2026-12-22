@@ -1,5 +1,10 @@
 import ResolverImport from '@forge/resolver';
 import api, { invokeRemote, route } from '@forge/api';
+import {
+  appendAuditHistory,
+  buildVerification,
+  compareAudits,
+} from './lib.js';
 
 const Resolver = ResolverImport.default || ResolverImport;
 const resolver = new Resolver();
@@ -142,6 +147,18 @@ async function invokeWorkspaceAuditService(workspace, requestRef) {
   });
 }
 
+async function invokeWorkspaceExampleService(kind) {
+  const safeKind = String(kind || '').trim().toLowerCase();
+  if (!['incomplete', 'remediated'].includes(safeKind)) {
+    throw new Error('Unknown workspace example. Choose incomplete or remediated.');
+  }
+  return callRemoteService('Workspace example service', {
+    path: `/v1/workspace/examples/${safeKind}`,
+    method: 'GET',
+    headers: remoteHeaders(),
+  });
+}
+
 function extractAdfText(node) {
   if (!node) return '';
   if (typeof node === 'string') return node;
@@ -204,6 +221,27 @@ function auditCommentDocument(audit) {
     receiptHash,
     scope,
     ...findings,
+    'Demo evidence is fictional. Ostryn recommends remediation but does not delete production records.',
+  ];
+  return {
+    version: 1,
+    type: 'doc',
+    content: lines.filter(Boolean).map(paragraph),
+  };
+}
+
+function verificationCommentDocument(issueKey, verification) {
+  const lines = [
+    `Ostryn verification for ${issueKey}: ${verification.verification_status}`,
+    `Prior receipt ${String(verification.compared_to?.audit_hash || '').slice(0, 16)}… (${verification.compared_to?.deletion_status}) vs current ${String(verification.current?.audit_hash || '').slice(0, 16)}… (${verification.current?.deletion_status}).`,
+    `Checks passed: ${verification.summary?.passed || 0}/${verification.summary?.total || 0}.`,
+    ...(verification.checks || []).map(
+      (check) =>
+        `${check.passed ? 'PASS' : 'FAIL'} ${check.operation} ${check.resource_id} in ${check.system_id}${check.evidence_id ? ` (evidence: ${check.evidence_id})` : ''}`,
+    ),
+    verification.verification_status === 'PASS'
+      ? 'Verification passed: the closure gate is satisfied for this receipt.'
+      : 'Verification failed: closure remains blocked until every check passes on fresh evidence.',
     'Demo evidence is fictional. Ostryn recommends remediation but does not delete production records.',
   ];
   return {
@@ -301,7 +339,11 @@ async function upsertConfluenceReceipt(issueKey, audit, priorReceipt = {}) {
     body: JSON.stringify(payload),
   });
   if (!response.ok) {
-    throw new Error(`Confluence receipt writeback returned ${response.status}`);
+    const error = new Error(
+      `Confluence receipt writeback returned ${response.status}`,
+    );
+    error.status = response.status;
+    throw error;
   }
   const page = await response.json();
   return {
@@ -450,39 +492,13 @@ async function putAuditProperty(issueKey, storedAudit) {
   }
 }
 
-function comparisonSummary(audit) {
-  const summary = audit?.summary || {};
-  return {
-    status: audit?.deletion_status || null,
-    audit_hash: audit?.integrity?.audit_hash || null,
-    stored_at: audit?.stored_at || null,
-    findings: Number(summary.finding_count || 0),
-    remediations: Number(summary.remediation_count || 0),
-    verifications: Number(summary.verification_count || 0),
-  };
-}
-
-function compareAudits(previousAudit, currentAudit) {
-  if (!previousAudit?.case_id || previousAudit.case_id !== currentAudit.case_id) {
-    return null;
-  }
-  const previous = comparisonSummary(previousAudit);
-  const current = comparisonSummary(currentAudit);
-  return {
-    previous_status: previous.status,
-    current_status: current.status,
-    status_changed: previous.status !== current.status,
-    previous_audit_hash: previous.audit_hash,
-    current_audit_hash: current.audit_hash,
-    receipt_changed: previous.audit_hash !== current.audit_hash,
-    previous_stored_at: previous.stored_at,
-    finding_count_delta: current.findings - previous.findings,
-    remediation_count_delta: current.remediations - previous.remediations,
-    verification_count_delta: current.verifications - previous.verifications,
-  };
-}
-
-async function writeAuditProperty(issueKey, audit, receipt = {}, comparison = null) {
+async function writeAuditProperty(
+  issueKey,
+  audit,
+  receipt = {},
+  comparison = null,
+  extra = {},
+) {
   const storedAudit = {
     ...audit,
     receipt_comment_id: receipt.comment_id || null,
@@ -490,8 +506,10 @@ async function writeAuditProperty(issueKey, audit, receipt = {}, comparison = nu
     remediation_plan:
       receipt.remediation_plan?.case_id === audit.case_id
         ? receipt.remediation_plan
-        : null,
+        : audit.remediation_plan || null,
     comparison,
+    audit_history: extra.audit_history ?? audit.audit_history ?? null,
+    verification: extra.verification ?? audit.verification ?? null,
     stored_at: new Date().toISOString(),
     writeback: {
       issue_key: issueKey,
@@ -547,6 +565,8 @@ async function runAudit(requestRefValue, issueKey, { writeback = true } = {}) {
     if (comparison) {
       result.comparison = comparison;
     }
+    const auditHistory = appendAuditHistory(priorAudit?.audit_history, audit);
+    result.audit_history = auditHistory;
     let receiptCommentId = priorAudit?.receipt_comment_id || null;
     try {
       receiptCommentId = await writeAuditComment(
@@ -585,6 +605,11 @@ async function runAudit(requestRefValue, issueKey, { writeback = true } = {}) {
           console.error('Ostryn Confluence receipt create failed', retryError);
           result.writeback.confluence_error = 'confluence_failed';
         }
+      } else if ([401, 403, 404].includes(Number(error?.status || 0))) {
+        // Confluence is not connected/authorized on this site: that is a
+        // configuration state, not a writeback failure to alarm the operator.
+        result.writeback.confluence_configured = false;
+        result.writeback.confluence_not_configured = true;
       } else {
         console.error('Ostryn Confluence receipt writeback failed', error);
         result.writeback.confluence_error = 'confluence_failed';
@@ -605,6 +630,7 @@ async function runAudit(requestRefValue, issueKey, { writeback = true } = {}) {
           remediation_plan: priorAudit?.remediation_plan,
         },
         comparison,
+        { audit_history: auditHistory },
       );
       result.writeback.property_updated = true;
     } catch (error) {
@@ -682,14 +708,42 @@ resolver.define('runWorkspaceAudit', async ({ payload, context }) => {
   }
   const audit = await invokeWorkspaceAuditService(workspace, requestRef);
   if (issueKey && audit && audit.case_id) {
-    // workspace audits are writeback-light: store state, skip comment spam
+    // workspace audits are writeback-light: store state + history, skip comment spam
     try {
-      await writeAuditProperty(issueKey, audit, {}, null);
+      const priorAudit = await readAuditProperty(issueKey);
+      const comparison = compareAudits(priorAudit, audit);
+      const verification =
+        priorAudit && priorAudit.case_id === audit.case_id
+          ? buildVerification(priorAudit, audit)
+          : null;
+      const auditHistory = appendAuditHistory(
+        priorAudit?.audit_history,
+        audit,
+        verification,
+      );
+      const result = {
+        ...audit,
+        comparison,
+        verification,
+        audit_history: auditHistory,
+      };
+      await writeAuditProperty(
+        issueKey,
+        audit,
+        { remediation_plan: priorAudit?.remediation_plan },
+        comparison,
+        { audit_history: auditHistory, verification },
+      );
+      return result;
     } catch (error) {
       console.error('Ostryn workspace audit property writeback failed', error);
     }
   }
   return audit;
+});
+
+resolver.define('getWorkspaceExample', async ({ payload }) => {
+  return invokeWorkspaceExampleService(payload?.kind);
 });
 
 async function createRemediationPlanForIssue(issueKey) {
@@ -792,6 +846,218 @@ resolver.define('createRemediationPlan', async ({ payload, context }) => {
     payload.issueKey || context?.extension?.issue?.key || null;
   return createRemediationPlanForIssue(issueKey);
 });
+
+async function verifyRemediationForIssue(issueKey) {
+  if (!issueKey) {
+    throw new Error('Jira issue context is required.');
+  }
+  const stored = await readAuditProperty(issueKey);
+  if (!stored) {
+    throw new Error('Run the audit before verifying remediation.');
+  }
+  const boundary = stored.assessment_scope?.workspace_bundle || {};
+  if (boundary.fictional_data === false) {
+    throw new Error(
+      'This stored audit came from a pasted workspace bundle. Re-run the workspace audit with your updated bundle to verify the new state.',
+    );
+  }
+  const current = await runAudit(stored.case_id, null, { writeback: false });
+  const verification = buildVerification(stored, current);
+  const comparison = compareAudits(stored, current);
+  const history = appendAuditHistory(
+    stored.audit_history,
+    current,
+    verification,
+  );
+  const result = {
+    ...current,
+    verification,
+    comparison,
+    audit_history: history,
+    remediation_plan: stored.remediation_plan || null,
+  };
+  let verificationCommentId = null;
+  try {
+    const response = await api.asApp().requestJira(
+      route`/rest/api/3/issue/${issueKey}/comment`,
+      {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          body: verificationCommentDocument(issueKey, verification),
+        }),
+      },
+    );
+    if (response.ok) {
+      const body = await response.json();
+      verificationCommentId = body.id || null;
+    }
+  } catch (error) {
+    console.error('Ostryn verification comment writeback failed', error);
+  }
+  try {
+    await writeAuditProperty(
+      issueKey,
+      current,
+      {
+        comment_id: stored.receipt_comment_id || verificationCommentId,
+        confluence: stored.confluence_receipt,
+        remediation_plan: stored.remediation_plan,
+      },
+      comparison,
+      { audit_history: history, verification },
+    );
+  } catch (error) {
+    console.error('Ostryn verification property writeback failed', error);
+  }
+  return result;
+}
+
+resolver.define('verifyRemediation', async ({ payload, context }) => {
+  const issueKey = payload.issueKey || context?.extension?.issue?.key || null;
+  return verifyRemediationForIssue(issueKey);
+});
+
+resolver.define('getAuditHistory', async ({ payload, context }) => {
+  const issueKey = payload.issueKey || context?.extension?.issue?.key || null;
+  if (!issueKey) {
+    return { issue_key: null, history: [] };
+  }
+  try {
+    const stored = await readAuditProperty(issueKey);
+    return {
+      issue_key: issueKey,
+      history: stored?.audit_history || [],
+      verification: stored?.verification || null,
+    };
+  } catch (error) {
+    console.error('Ostryn audit history read failed', error);
+    return { issue_key: issueKey, history: [], error: String(error?.message || error) };
+  }
+});
+
+resolver.define('preflight', async ({ payload, context }) => {
+  const issueKey = payload.issueKey || context?.extension?.issue?.key || null;
+  const checks = [];
+  let serviceOk = false;
+  try {
+    const health = await callRemoteService('Audit service health', {
+      path: '/healthz',
+      method: 'GET',
+      headers: remoteHeaders(),
+    });
+    serviceOk = Boolean(health?.ok);
+    checks.push({
+      id: 'service',
+      ok: serviceOk,
+      label: 'Audit service reachable',
+      detail: serviceOk
+        ? `${health.cases_loaded || 0} demo cases loaded`
+        : 'Service responded without ok',
+    });
+  } catch (error) {
+    checks.push({
+      id: 'service',
+      ok: false,
+      label: 'Audit service reachable',
+      detail: String(error?.message || error),
+      action:
+        'Verify the Forge Remote URL and service token, then reload the panel.',
+    });
+  }
+  let detectedRef = null;
+  if (issueKey) {
+    try {
+      detectedRef = await detectCaseIdFromIssue(issueKey);
+      checks.push({
+        id: 'issue',
+        ok: true,
+        label: 'Issue context readable',
+        detail: detectedRef
+          ? `Detected request reference ${detectedRef}`
+          : 'No request reference in the issue text; pick a scenario or enter one.',
+      });
+    } catch (error) {
+      checks.push({
+        id: 'issue',
+        ok: false,
+        label: 'Issue context readable',
+        detail: String(error?.message || error),
+        action: 'Check Jira read permission and reload the panel.',
+      });
+    }
+  } else {
+    checks.push({
+      id: 'issue',
+      ok: false,
+      label: 'Issue context',
+      detail: 'No issue key in panel context.',
+      action: 'Open this panel from a Jira issue.',
+    });
+  }
+  let stored = null;
+  if (issueKey) {
+    try {
+      stored = await readAuditProperty(issueKey);
+    } catch (error) {
+      checks.push({
+        id: 'stored',
+        ok: false,
+        label: 'Stored audit readable',
+        detail: String(error?.message || error),
+        action: 'Run the audit again; the panel will retry the property write.',
+      });
+    }
+  }
+  if (stored) {
+    checks.push({
+      id: 'stored',
+      ok: true,
+      label: 'Stored audit found',
+      detail: `${stored.deletion_status} · ${String(stored.integrity?.audit_hash || '').slice(0, 12)}…`,
+    });
+  }
+  return {
+    ok: checks.every((check) => check.ok) || serviceOk,
+    issue_key: issueKey,
+    detected_ref: detectedRef,
+    has_stored_audit: Boolean(stored),
+    confluence_configured: Boolean(process.env.OSTRYN_CONFLUENCE_SPACE_ID),
+    checks,
+  };
+});
+
+export async function workflowValidator(payload = {}) {
+  const issueKey =
+    payload?.issue?.key ||
+    payload?.issueKey ||
+    payload?.context?.extension?.issue?.key ||
+    null;
+  if (!issueKey) {
+    return { result: true };
+  }
+  try {
+    const stored = await readAuditProperty(issueKey);
+    if (!stored) return { result: true };
+    if (stored.deletion_status !== 'INCOMPLETE') return { result: true };
+    if (stored.verification?.verification_status === 'PASS') {
+      return { result: true };
+    }
+    return {
+      result: false,
+      message:
+        'Ostryn verification has not passed for this deletion request. Run "Re-run and verify" in the Ostryn panel and wait for PASS before closing.',
+    };
+  } catch (error) {
+    console.log(
+      `[ostryn] workflowValidator failed for ${issueKey}: ${String(error?.message || error)}`,
+    );
+    return { result: true };
+  }
+}
 
 export const handler = resolver.getDefinitions();
 

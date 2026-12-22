@@ -97,6 +97,16 @@ def system_of(resource_id: str) -> str:
     return PREFIX_SYSTEM.get(prefix_of(resource_id), "unknown")
 
 
+def _system_from_record(rec: dict[str, Any], resource_id: str) -> str:
+    """Prefer an explicit system on the evidence record (arbitrary schemas and
+    connector-supplied resources) over the legacy resource-id prefix map."""
+    for key in ("system_id", "data_store", "system"):
+        value = rec.get(key)
+        if value is not None and str(value).strip():
+            return str(value).strip()
+    return system_of(resource_id)
+
+
 @dataclass
 class Obs:
     evidence_id: str
@@ -184,7 +194,7 @@ def _parse_sql(text: str, fid: str, avail: str) -> list[Obs]:
                     avail,
                     cap,
                     rid,
-                    system_of(rid),
+                    _system_from_record(rec, rid),
                     rec,
                     _tokens_from(rec),
                     "sql",
@@ -256,7 +266,7 @@ def _parse_json(text: str, fid: str, avail: str) -> list[Obs]:
             if fid not in PROFILES_COVERAGE or cap > PROFILES_COVERAGE[fid][0]:
                 PROFILES_COVERAGE[fid] = (cap, non_empty)
     out = []
-    for t, _store, node in acc:
+    for t, store, node in acc:
         rec = _flatten(node)
         # search query results: documents list carries the identity
         hits = node.get("hits")
@@ -274,7 +284,9 @@ def _parse_json(text: str, fid: str, avail: str) -> list[Obs]:
                 avail,
                 t or top_t,
                 rid,
-                system_of(rid),
+                _system_from_record(rec, rid)
+                if any(rec.get(k) for k in ("system_id", "data_store", "system"))
+                else (store or system_of(rid)),
                 rec,
                 _tokens_from(rec),
                 "json",
@@ -359,7 +371,12 @@ def _parse_log(text: str, fid: str, avail: str) -> list[Obs]:
                 if k != "resource_id":
                     merged.setdefault(k, v)
             rid = kv.get("resource_id")
-            if rid and RESOURCE_RE.fullmatch(rid):
+            if rid and (
+                RESOURCE_RE.fullmatch(rid)
+                or kv.get("system")
+                or kv.get("system_id")
+                or kv.get("data_category")
+            ):
                 # later lines for the same resource overwrite earlier ones
                 rid_ts[rid] = (ts, {**rid_ts.get(rid, ("", {}))[1], **kv})
         for rid, (ts, kv) in rid_ts.items():
@@ -599,6 +616,10 @@ def load_manifest() -> list[dict]:
 
 
 def load_all(vision: dict[str, dict] | None = None) -> tuple[list[Obs], list[dict]]:
+    # Coverage maps are keyed by file_id and reused across workspaces; clear
+    # them for each load so one workspace cannot inherit another's proofs.
+    SQL_COVERAGE.clear()
+    PROFILES_COVERAGE.clear()
     activity = load_activity()
     aliases = activity_aliases(activity)
     obs: list[Obs] = []

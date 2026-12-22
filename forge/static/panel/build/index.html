@@ -25,7 +25,14 @@
         <div class="case-picker" data-case-picker></div>
         <details class="workspace-section" data-workspace-section>
           <summary>Bring your own evidence workspace</summary>
-          <p class="hint">Paste a workspace bundle (JSON) and audit your own deletion request against it. The bundle contains six control tables plus text evidence files; see the template in the judge setup guide. Limit: 200&nbsp;KB.</p>
+          <p class="hint">Upload or paste a workspace bundle (JSON) and audit your own deletion request against it. The bundle contains six control tables plus text evidence files; see the template in the judge setup guide. Re-run with an updated bundle to verify the new state. Limit: 200&nbsp;KB.</p>
+          <div class="workspace-examples">
+            <button type="button" data-workspace-example="incomplete">Load incomplete example</button>
+            <button type="button" data-workspace-example="remediated">Load remediated example</button>
+          </div>
+          <p class="hint">Closure demo: load the incomplete example and run the audit, then load the remediated example and run it again. The stored receipt is compared and verification should flip to PASS.</p>
+          <label for="workspace-file">Workspace bundle file (JSON)</label>
+          <input id="workspace-file" data-workspace-file type="file" accept=".json,application/json">
           <label for="workspace-json">Workspace bundle (JSON)</label>
           <textarea id="workspace-json" data-workspace-json rows="8" spellcheck="false" placeholder='{"tables": { ... }, "files": { ... }}'></textarea>
           <label for="workspace-ref">Request reference to audit (from your bundle's deletion_requests)</label>
@@ -35,6 +42,7 @@
       </form>
 
       <p data-status class="status" data-tone="info">Ready.</p>
+      <details class="preflight" data-preflight></details>
       <section data-result aria-live="polite"></section>
 
       <footer>

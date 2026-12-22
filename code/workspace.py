@@ -220,7 +220,7 @@ class WorkspaceAuditService(AuditService):
         datasource.use_workspace(source)
         try:
             # rules are loaded from the workspace's deletion_rules table
-            from audit import load_rules, load_cases, Auditor
+            from audit import Auditor, category_of, load_cases, load_rules
 
             rules = load_rules()
             if not rules:
@@ -228,12 +228,7 @@ class WorkspaceAuditService(AuditService):
                     "workspace deletion_rules table is empty; add one row per "
                     "data_category in your evidence (data_category, required_action)"
                 )
-            # AuditService.__init__ calls datasource.init(source), which resets
-            # src to the packaged backend; re-point src at the workspace and
-            # rebuild every workspace-derived member afterwards.
-            super().__init__(source="workspace")
-            datasource.use_workspace(source)
-
+            self.fixture_dir = None
             self.cases = load_cases("deletion_requests")
             self.by_id = {c.case_id: c for c in self.cases}
             if len(self.by_id) != len(self.cases):
@@ -261,8 +256,6 @@ class WorkspaceAuditService(AuditService):
             # DELETE: every category present in the workspace evidence must
             # have a deletion_rules row (DATA_FLOW/BACKUP_ARCHIVE treatments are
             # engine-implicit and need no row).
-            from audit import category_of
-
             implicit = {"DATA_FLOW", "BACKUP_ARCHIVE"}
             used = {
                 category_of(rid, obs, self.auditor.worker_ops.get(rid, set()))
@@ -278,6 +271,17 @@ class WorkspaceAuditService(AuditService):
             self.rules = rules
             self.auditor.rules = rules
             self.files = files
+            self.evidence_manifest = {
+                row["file_id"]: {
+                    "file_path": row.get("file_path", ""),
+                    "origin": row.get("origin", ""),
+                    "captured_at": row.get("captured_at", ""),
+                }
+                for row in tables.get("evidence_files", [])
+                if row.get("file_id")
+            }
+            self.fixture_manifest = {}
+            self.ref_to_case = {}
             self.fingerprint = workspace_fingerprint(tables, files)
             self.evidence_boundary = {
                 "source_type": "judge-supplied evidence workspace",

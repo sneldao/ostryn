@@ -6141,13 +6141,42 @@ Please see https://iframe-resizer.com/upgrade for more details.
   var buttonEl = document.querySelector("[data-run-button]");
   var pickerEl = document.querySelector("[data-case-picker]");
   var statusEl = document.querySelector("[data-status]");
+  var preflightEl = document.querySelector("[data-preflight]");
   var resultEl = document.querySelector("[data-result]");
   var workspaceSectionEl = document.querySelector("[data-workspace-section]");
   var workspaceJsonEl = document.querySelector("[data-workspace-json]");
+  var workspaceFileEl = document.querySelector("[data-workspace-file]");
   var workspaceRefEl = document.querySelector("[data-workspace-ref]");
   var workspaceRunEl = document.querySelector("[data-workspace-run]");
   var engineNoteEl = document.querySelector("[data-engine-note]");
   var WORKSPACE_BUNDLE_LIMIT = 200 * 1024;
+  var PHASE_LABELS = {
+    FINDING: "What remains",
+    REMEDIATION: "What to fix",
+    VERIFICATION: "How to prove it"
+  };
+  var OP_LABELS = {
+    REPORT_REMAINING_RECORD: "A record that should have been deleted still exists",
+    REPORT_EXPOSED_PII: "Identifiers that must be redacted are still exposed",
+    REPORT_ACTIVE_DATA_FLOW: "An active data flow can copy or recreate this data",
+    REPORT_RESTORE_RISK: "A backup restore path can bring this data back",
+    DISABLE_DATA_FLOW: "Disable the data flow before deleting dependent records",
+    BLOCK_RESTORE: "Block the backup from restoring this data",
+    DELETE_RECORD: "Delete the record",
+    REDACT_RECORD: "Redact the identifying fields",
+    ANONYMIZE_RECORD: "Anonymize the record",
+    VERIFY_RECORD_ABSENT: "Confirm the record is gone",
+    VERIFY_RECORD_PRESENT: "Confirm the required retained record still exists",
+    VERIFY_RECORD_REDACTED: "Confirm identifying fields were removed",
+    VERIFY_RECORD_ANONYMIZED: "Confirm the record can no longer be linked to the user",
+    VERIFY_DATA_FLOW_DISABLED: "Confirm the data flow is disabled",
+    VERIFY_RESTORE_BLOCKED: "Confirm the backup can no longer be restored"
+  };
+  var NEXT_ACTION = {
+    COMPLETE: "No remediation is required. Re-run verification whenever the source data changes.",
+    INCOMPLETE: "Create remediation work, fix the owning systems, then re-run and verify the fresh evidence.",
+    NOT_APPLICABLE: "No deletion action is required for this request."
+  };
   var issueKey = "";
   function escapeHtml(value) {
     return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
@@ -6155,6 +6184,9 @@ Please see https://iframe-resizer.com/upgrade for more details.
   function setStatus(message, tone = "info") {
     statusEl.textContent = message;
     statusEl.dataset.tone = tone;
+  }
+  function opLabel(operation) {
+    return OP_LABELS[operation] || "Policy action required";
   }
   function renderSteps(steps) {
     if (!steps?.length) {
@@ -6169,19 +6201,19 @@ Please see https://iframe-resizer.com/upgrade for more details.
             <li>
               <span class="step-no">${step.step_no}</span>
               <span>
-                <strong>${escapeHtml(step.operation)}</strong>
-                <code>${escapeHtml(step.resource_id)}</code> in
+                <strong>${escapeHtml(opLabel(step.operation))}</strong>
+                \u2014 <code>${escapeHtml(step.resource_id)}</code> in
                 <code>${escapeHtml(step.system_id)}</code>
                 ${step.evidence_id ? `<span class="evidence">evidence: ${escapeHtml(step.evidence_id)}</span>` : ""}
               </span>
             </li>`
       ).join("");
-      return `<section class="phase"><h3>${phase}</h3><ol>${rows}</ol></section>`;
+      return `<section class="phase"><h3>${PHASE_LABELS[phase]}</h3><ol>${rows}</ol></section>`;
     }).join("");
   }
   function renderEvidence(evidence) {
     if (!evidence?.length) {
-      return "";
+      return '<p class="muted">No external evidence citations for this outcome.</p>';
     }
     const rows = evidence.map(
       (item) => `
@@ -6249,29 +6281,95 @@ Please see https://iframe-resizer.com/upgrade for more details.
       </dl>
     </section>`;
   }
+  function renderVerification(audit) {
+    const verification = audit.verification;
+    if (!verification) {
+      return "";
+    }
+    const checks = (verification.checks || []).map(
+      (check) => `
+        <li class="verification-check ${check.passed ? "pass" : "fail"}">
+          <span class="check-mark">${check.passed ? "PASS" : "FAIL"}</span>
+          <span>
+            <strong>${escapeHtml(opLabel(check.operation))}</strong>
+            \u2014 <code>${escapeHtml(check.resource_id)}</code> in
+            <code>${escapeHtml(check.system_id)}</code>
+            ${check.evidence_id ? `<span class="evidence">fresh evidence: ${escapeHtml(check.evidence_id)}</span>` : '<span class="evidence">no fresh evidence cited</span>'}
+          </span>
+        </li>`
+    ).join("");
+    const passed = verification.verification_status === "PASS";
+    return `
+    <section class="verification-result ${passed ? "pass" : "fail"}">
+      <h3>Verification: ${escapeHtml(verification.verification_status)}</h3>
+      <p>${passed ? "Fresh evidence supports every required final state. The closure gate is satisfied for this receipt." : "Fresh evidence does not yet support every required final state. Closure remains blocked."}</p>
+      <p class="muted">Checks passed: ${verification.summary?.passed || 0}/${verification.summary?.total || 0}${verification.receipt_changed ? " \xB7 receipt fingerprint changed" : " \xB7 receipt fingerprint unchanged"}</p>
+      ${checks ? `<ul class="verification-checks">${checks}</ul>` : ""}
+    </section>`;
+  }
+  function renderHistory(audit) {
+    const history = audit.audit_history || [];
+    if (!history.length) return "";
+    const rows = history.slice().reverse().map(
+      (entry) => `
+        <li>
+          <span class="history-status ${escapeHtml(entry.deletion_status || "")}">${escapeHtml(entry.deletion_status || "UNKNOWN")}</span>
+          <span>${escapeHtml(entry.stored_at || "")}</span>
+          <code>${escapeHtml(String(entry.audit_hash || "").slice(0, 12))}\u2026</code>
+          ${entry.verification_status ? `<span class="history-verify ${entry.verification_status === "PASS" ? "pass" : "fail"}">verification ${escapeHtml(entry.verification_status)}</span>` : ""}
+        </li>`
+    ).join("");
+    return `
+    <section class="audit-history">
+      <h3>Audit history</h3>
+      <ol>${rows}</ol>
+    </section>`;
+  }
+  function renderTechnicalDetails(audit) {
+    const rawRows = (audit.steps || []).map(
+      (step) => `<tr><td>${step.step_no}</td><td>${escapeHtml(step.phase)}</td><td><code>${escapeHtml(step.operation)}</code></td><td><code>${escapeHtml(step.system_id)}</code></td><td><code>${escapeHtml(step.resource_id)}</code></td><td>${escapeHtml(step.state)}</td><td>${escapeHtml(step.evidence_id || "\u2014")}</td></tr>`
+    ).join("");
+    return `
+    <details class="technical-details">
+      <summary>Technical details (operation codes, hashes, evidence boundary)</summary>
+      ${renderIntegrity(audit)}
+      ${renderEvidence(audit.evidence)}
+      <div class="raw-table-wrap">
+        <table class="raw-table">
+          <thead><tr><th>#</th><th>Phase</th><th>Operation</th><th>System</th><th>Resource</th><th>State</th><th>Evidence</th></tr></thead>
+          <tbody>${rawRows}</tbody>
+        </table>
+      </div>
+    </details>`;
+  }
   function renderRemediationControls(audit) {
     if (audit.deletion_status !== "INCOMPLETE") {
       return "";
     }
     const existingItems = audit.remediation_plan?.items || [];
     const existing = existingItems.length ? `<p class="remediation-keys">Existing work: ${existingItems.map((item) => `<code>${escapeHtml(item.key)}</code>`).join(" ")}</p>` : "";
+    const workspaceAudit = audit.assessment_scope?.workspace_bundle?.fictional_data === false;
+    const verifyButton = workspaceAudit ? '<p class="muted">To verify a workspace audit, update your evidence bundle and run the workspace audit again \u2014 the new receipt is compared with the stored one.</p>' : '<button type="button" data-verify-button>Re-run and verify</button>';
     return `
     <section class="remediation-action">
       <button type="button" data-remediate-button>Create remediation work</button>
       <span>Use the ordered remediation steps without giving Ostryn production-delete authority.</span>
+      ${verifyButton}
+      <span>Verification re-collects evidence, re-audits, and only passes when every check is supported by fresh evidence.</span>
       ${existing}
     </section>`;
   }
   function renderResult(audit) {
     const summary = audit.summary || {};
     const writeback = audit.writeback || {};
-    const writebackText = writeback.commented ? `Audit receipt written to ${escapeHtml(writeback.issue_key)}.` : writeback.error ? "Audit completed, but Jira comment writeback failed." : "No Jira comment was written.";
-    const confluenceText = writeback.confluence_page_id ? `Confluence receipt page ${escapeHtml(writeback.confluence_page_id)} updated.` : writeback.confluence_error ? "Confluence receipt writeback failed." : writeback.confluence_configured === false ? "Confluence receipt is not configured on this site \u2014 the full receipt is stored on this issue (comment + property)." : "";
+    const writebackText = writeback.commented ? `Audit receipt written to ${escapeHtml(writeback.issue_key)}.` : writeback.error ? "Audit completed, but the Jira comment receipt could not be written. The receipt is still stored on this issue." : "No Jira comment was written.";
+    const confluenceText = writeback.confluence_page_id ? `Confluence receipt page ${escapeHtml(writeback.confluence_page_id)} updated.` : writeback.confluence_not_configured || writeback.confluence_configured === false ? "Confluence receipt is not configured on this site \u2014 the full receipt is stored on this issue (comment + property)." : writeback.confluence_error ? "Optional Confluence receipt could not be written; the full receipt is still stored on this issue." : "";
     resultEl.innerHTML = `
     <section class="verdict ${escapeHtml(audit.deletion_status)}">
       <span class="eyebrow">Deletion status</span>
       <h2>${escapeHtml(audit.deletion_status)}</h2>
       <p>${escapeHtml(summary.headline || "")}</p>
+      <p class="next-action"><strong>Next:</strong> ${escapeHtml(NEXT_ACTION[audit.deletion_status] || "Review the findings below.")}</p>
     </section>
     <section class="metrics">
       <div><strong>${summary.finding_count || 0}</strong><span>findings</span></div>
@@ -6279,12 +6377,13 @@ Please see https://iframe-resizer.com/upgrade for more details.
       <div><strong>${summary.verification_count || 0}</strong><span>verification</span></div>
     </section>
     <p class="writeback">${writebackText}</p>
-    ${confluenceText ? `<p class="writeback">${confluenceText}</p>` : ""}
+    ${confluenceText ? `<p class="writeback">${escapeHtml(confluenceText)}</p>` : ""}
+    ${renderVerification(audit)}
     ${renderComparison(audit)}
     ${renderRemediationControls(audit)}
-    ${renderIntegrity(audit)}
-    ${renderEvidence(audit.evidence)}
+    ${renderHistory(audit)}
     ${renderSteps(audit.steps)}
+    ${renderTechnicalDetails(audit)}
   `;
     const remediateButton = resultEl.querySelector("[data-remediate-button]");
     remediateButton?.addEventListener("click", async () => {
@@ -6301,6 +6400,23 @@ Please see https://iframe-resizer.com/upgrade for more details.
       } catch (error) {
         setStatus(error?.message || "Unable to create remediation work.", "error");
         remediateButton.disabled = false;
+      }
+    });
+    const verifyButton = resultEl.querySelector("[data-verify-button]");
+    verifyButton?.addEventListener("click", async () => {
+      verifyButton.disabled = true;
+      setStatus("Re-collecting evidence and verifying\u2026");
+      try {
+        const verified = await (0, import_bridge.invoke)("verifyRemediation", { issueKey });
+        renderResult(verified);
+        const status = verified.verification?.verification_status || "UNKNOWN";
+        setStatus(
+          status === "PASS" ? "Verification passed on fresh evidence." : "Verification did not pass yet \u2014 remediation is still incomplete.",
+          status === "PASS" ? "success" : "error"
+        );
+      } catch (error) {
+        setStatus(error?.message || "Verification failed.", "error");
+        verifyButton.disabled = false;
       }
     });
   }
@@ -6345,6 +6461,47 @@ Please see https://iframe-resizer.com/upgrade for more details.
       renderDemoCases([]);
     }
   }
+  function renderPreflight(result) {
+    if (!preflightEl || !result) return;
+    const checks = result.checks || [];
+    const failed = checks.filter((check) => !check.ok);
+    const rows = checks.map(
+      (check) => `
+        <li class="${check.ok ? "pass" : "fail"}">
+          <span class="check-mark">${check.ok ? "OK" : "ATTENTION"}</span>
+          <span>
+            <strong>${escapeHtml(check.label)}</strong>
+            ${check.detail ? `\u2014 ${escapeHtml(check.detail)}` : ""}
+            ${check.action ? `<span class="evidence">${escapeHtml(check.action)}</span>` : ""}
+          </span>
+        </li>`
+    ).join("");
+    preflightEl.innerHTML = `
+    <summary>System check${failed.length ? ` (${failed.length} item${failed.length === 1 ? "" : "s"} need attention)` : " (all clear)"}</summary>
+    <ul class="preflight-checks">${rows}</ul>`;
+    preflightEl.classList.toggle("has-failures", failed.length > 0);
+  }
+  async function runPreflight() {
+    if (!preflightEl) return null;
+    try {
+      const result = await (0, import_bridge.invoke)("preflight", { issueKey });
+      renderPreflight(result);
+      return result;
+    } catch (error) {
+      renderPreflight({
+        checks: [
+          {
+            id: "preflight",
+            ok: false,
+            label: "Panel self-check failed",
+            detail: String(error?.message || error),
+            action: "Reload the issue panel; if it persists, verify the app installation and remote service."
+          }
+        ]
+      });
+      return null;
+    }
+  }
   async function runAuditFlow(caseId) {
     buttonEl.disabled = true;
     resultEl.innerHTML = "";
@@ -6364,12 +6521,19 @@ Please see https://iframe-resizer.com/upgrade for more details.
       const context = await import_bridge.view.getContext();
       issueKey = context?.extension?.issue?.key || "";
       issueEl.textContent = issueKey ? `Issue ${issueKey}` : "Issue context unavailable";
+      const preflight = await runPreflight();
+      if (preflight && !preflight.ok && !preflight.has_stored_audit) {
+        const firstFailure = (preflight.checks || []).find((check) => !check.ok);
+        if (firstFailure?.action) {
+          setStatus(`${firstFailure.label}: ${firstFailure.action}`, "error");
+        }
+      }
       if (issueKey) {
         let lastAudit = null;
         try {
           lastAudit = await (0, import_bridge.invoke)("getLastAudit", { issueKey });
         } catch {
-          setStatus("Stored audit state is unavailable.", "error");
+          setStatus("Stored audit state is unavailable. You can still run a fresh audit.", "error");
         }
         if (lastAudit) {
           renderResult(lastAudit);
@@ -6389,6 +6553,7 @@ Please see https://iframe-resizer.com/upgrade for more details.
       }
     } catch {
       issueEl.textContent = "Issue context unavailable";
+      setStatus("Issue context unavailable. Use the manual reference field below.", "error");
     }
   }
   formEl.addEventListener("submit", async (event) => {
@@ -6397,11 +6562,44 @@ Please see https://iframe-resizer.com/upgrade for more details.
   });
   loadContext();
   loadDemoCases();
+  var workspaceExampleEls = document.querySelectorAll("[data-workspace-example]");
+  for (const exampleButton of workspaceExampleEls) {
+    exampleButton.addEventListener("click", async () => {
+      const kind = exampleButton.dataset.workspaceExample;
+      exampleButton.disabled = true;
+      setStatus(`Loading the ${kind} example workspace\u2026`);
+      try {
+        const example = await (0, import_bridge.invoke)("getWorkspaceExample", { kind });
+        workspaceJsonEl.value = JSON.stringify(example.workspace, null, 2);
+        workspaceRefEl.value = example.request_ref || "case_9001";
+        setStatus(
+          `Loaded the ${kind} example (${example.request_ref}). ${kind === "incomplete" ? "Run the audit to get the INCOMPLETE baseline, then load the remediated example." : "Run the audit to compare the fresh receipt and verification with the stored one."}`,
+          "success"
+        );
+      } catch (error) {
+        setStatus(error?.message || `Unable to load the ${kind} example.`, "error");
+      } finally {
+        exampleButton.disabled = false;
+      }
+    });
+  }
+  if (workspaceFileEl) {
+    workspaceFileEl.addEventListener("change", async () => {
+      const file = workspaceFileEl.files?.[0];
+      if (!file) return;
+      if (file.size > WORKSPACE_BUNDLE_LIMIT) {
+        setStatus(`Workspace file exceeds the ${Math.round(WORKSPACE_BUNDLE_LIMIT / 1024)} KB limit.`, "error");
+        return;
+      }
+      workspaceJsonEl.value = await file.text();
+      setStatus(`Loaded ${file.name} into the workspace editor.`);
+    });
+  }
   async function runWorkspaceAudit() {
     const raw = workspaceJsonEl.value.trim();
     const requestRef = workspaceRefEl.value.trim();
     if (!raw) {
-      setStatus("Paste a workspace bundle (JSON) first.", "error");
+      setStatus("Paste or upload a workspace bundle (JSON) first.", "error");
       return;
     }
     if (new Blob([raw]).size > WORKSPACE_BUNDLE_LIMIT) {
@@ -6426,7 +6624,10 @@ Please see https://iframe-resizer.com/upgrade for more details.
     try {
       const audit = await (0, import_bridge.invoke)("runWorkspaceAudit", { workspace, requestRef, issueKey });
       renderResult(audit);
-      setStatus("Workspace audit complete.", "success");
+      setStatus(
+        audit.verification ? `Workspace audit complete \u2014 verification ${audit.verification.verification_status}.` : "Workspace audit complete.",
+        audit.verification?.verification_status === "FAIL" ? "error" : "success"
+      );
     } catch (error) {
       setStatus(error?.message || "Workspace audit failed.", "error");
     } finally {
