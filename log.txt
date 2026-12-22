@@ -2233,3 +2233,23 @@ branch=codegeist/ws1-ws2-slice
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=main
 parent_agent=none
+
+## [2026-12-22T19:37:29Z] Final video will be a YouTube link
+
+User Prompt (verbatim, secrets redacted):
+the final video will be a youtube link
+
+Agent Response Summary:
+Acknowledged that the final demo video will be a public YouTube link and asked for the URL when ready. Will hold the pending local commits and concurrent doc edits while video work finishes; once the link is supplied, replace the old youtu.be link across README/docs and the Devpost video field, reconcile the 2:43 v4 vs 2:48 3.3.0 wording, rebuild and push sneldao/ostryn-codegeist, push sneldao/ostryn, and run the final Devpost/link verification. Appended this turn to log.txt and committed only the log, without pushing pending video work.
+
+Actions:
+* appended and committed Codebuff per-turn log entry
+* left concurrent video edits and pending commits untouched
+
+Context:
+tool=Codebuff
+model=DeepSeek V4.1 Flash Fast
+branch=main
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
