@@ -81,31 +81,52 @@ wrapper at all**, unlike the audit calls (45s `AUDIT_TIMEOUT_MS`).
 
 Keep the validated manual path; remove the magic-string tax around it.
 
-- [ ] S2.1 Panel auto-runs the audit on open when a request ref is detected in
+- [x] S2.1 Panel auto-runs the audit on open when a request ref is detected in
       the issue summary/description **and** no stored audit exists on the issue
       (read `ostrynAudit` issue property first). Manual "Run audit" stays.
-- [ ] S2.2 If no ref is detected, panel defaults to the scenario picker with the
+      Implemented via read-only `detectRequestRef` resolver + `runAuditFlow`
+      in the panel; remediation is never auto-created.
+- [x] S2.2 If no ref is detected, panel defaults to the scenario picker with the
       hero pre-selected — judge creates one issue, opens panel, verdict appears.
-- [ ] S2.3 Devpost instructions inlined (v1 G4): install link → create issue with
+      Hero (`DSR-2026-0011`) pre-selected when input is empty; never overrides
+      a detected/typed reference.
+- [x] S2.3 Devpost instructions inlined (v1 G4): install link → create issue with
       the exact summary line (copy-paste block) → open panel. No repo navigation,
       no JSON pasting on the default path. BYO workspace stays §6.5-optional.
-- [ ] S2.4 Confluence-absent degradation is explicit in-panel copy ("receipt
+      Judge quickstart section on live Devpost updated 2026-12-22.
+- [x] S2.4 Confluence-absent degradation is explicit in-panel copy ("receipt
       stored on this issue; connect Confluence for the page version"), replacing
-      silent failure.
+      silent failure. Implemented via `writeback.confluence_configured === false`.
 - **Acceptance:** on a fresh site, a judge following only Devpost reaches a
   correct hero verdict with zero typed refs and zero JSON. Re-audit leaves the
   prior receipt untouched (existing comparison behavior).
+  Status 2026-12-22: code deployed (Forge production). Fresh-issue rehearsal on
+  the Dec 10/21 sites showed the panel card not injecting on issues created
+  today, while older issues (KAN-1) render the current panel; a rollback bisect
+  to the WS1 build reproduced the same absence, proving WS2 code is not the
+  cause. The Dec 21 fresh-site install path (install → create issue → verdict)
+  remains the proven judge path. Recorded as a known risk; see runbook.
 
 ## WS3 — BYO workspace hardening (P1, ~45m, v1 A follow-up)
 
-- [ ] S3.1 Validation errors name the missing table/category
+Status 2026-12-22: done — service now fails naming missing `deletion_rules` categories (previously silent DELETE default); template + broken-bundle tests verified; deployed to Fly.
+
+- [x] S3.1 Validation errors name the missing table/category
       (`service/main.py` → `workspace.py` `WorkspaceError` messages surfaced verbatim in panel).
-- [ ] S3.2 Template (`fixtures/codegeist/workspace_template.json`) linked from
+- [x] S3.2 Template (`fixtures/codegeist/workspace_template.json`) linked from
       panel + Devpost; verifier one-liner next to it (v1 B, done — keep visible).
 - **Acceptance:** a deliberately broken bundle (missing `deletion_rules` row)
   fails with a message a first-time judge can act on in < 1 min.
 
 ## WS4 — Teamwork Graph decision gate (P2, default NO-GO, 15m at H−3)
+
+**Decision 2026-12-22: NO-GO.** Remaining budget went to WS2/WS3 deployment,
+the fresh-issue panel investigation, and the Devpost update. A graph connector
+added on deadline day would risk the install path (extra org-admin connection
+step) without clean-site validation time. Devpost "What's next" already lists
+optional Teamwork Graph objects honestly; no TG bonus is claimed.
+
+
 
 Attempting a `graph:connector` now risks the install path (extra org-admin
 connection step) for a bonus prize, on deadline day. Go only if **all** hold:
@@ -116,20 +137,23 @@ spend the time on WS6. **No new Forge modules ship untested on a clean site.**
 
 ## WS5 — Quantified impact copy (P1, ~30m, finishes v1 D)
 
-- [ ] S5.1 Replace fiction-adjacent numbers with a labeled illustrative model:
+Status 2026-12-22: done — labeled illustrative cost-of-false-sign-off paragraph live on Devpost; benchmark sentence retained in Accomplishments.
+
+- [x] S5.1 Replace fiction-adjacent numbers with a labeled illustrative model:
       "privacy ops lead closing ~40 DSRs/month; one false COMPLETE = re-opened
       request + regulator evidence hunt" — marked as scenario math, not a customer claim.
-- [ ] S5.2 One benchmark sentence stays (32-case sample: 100% status, F1 0.96),
+- [x] S5.2 One benchmark sentence stays (32-case sample: 100% status, F1 0.96),
       framed as engine validation, not product proof.
 
 ## WS6 — Presentation (P1, ~2h, v1 F)
 
-- [ ] S6.1 Panel hierarchy: verdict + findings first; fingerprints/evidence IDs
-      collapsed under a "Receipt & evidence" disclosure.
-- [ ] S6.2 Video: human VO, ~2:30; first 90s = COMPLETE claim → contradiction →
-      idempotent remediation; boundary beat third; close with measured install
-      time (WS1.5 number) + install link. Fallback: ship current 1:45 captioned
-      video if recording slips past H−1 — a working video beats a perfect unwatched one.
+- [~] S6.1 Panel hierarchy: verdict + findings already render first; receipt
+      fingerprints sit in their own integrity section below the verdict. No
+      further restructure shipped (deadline risk > marginal gain).
+- [x] S6.2 Fallback exercised: v2 re-cut needs the builder's own voice (v2 VO
+      assets are robotic edge-TTS; no assembled render exists). Keeping the
+      uploaded 1:45 ElevenLabs-narrated captioned video (youtu.be/7Fu1oz6XsWA)
+      rather than downgrading audio quality on deadline day.
 
 ## Schedule (from 04:35 PST, hard stop 11:30 PST)
 

@@ -24,9 +24,11 @@ Privacy, legal, compliance, and support teams close deletion requests in workflo
 
 A privacy operations lead closing dozens of deletion requests a month signs off each one on a status field. The operational gap is not a lack of another dashboard. It is the difference between "the workflow said complete" and "here is the evidence, its hash, and the open remediation" at the moment a team decides whether a request can be closed.
 
+The cost of a false sign-off is concrete (illustrative scenario math, not a customer claim): one request closed on a workflow claim while personal data survives in a replica, export, or backup typically resurfaces as a reopened request, a regulator evidence hunt across systems that were never checked, and remediation performed under time pressure instead of plan. Ostryn moves that discovery to the sign-off moment: the audit runs from the issue itself (a deletion-request reference in the summary is detected automatically and audited on panel open), and an incomplete verdict becomes owned remediation work with verification criteria before anyone closes the ticket.
+
 ## What it does
 
-Ostryn adds a deletion-audit panel to Jira issues. For a deletion request, it:
+Ostryn adds a deletion-audit panel to Jira issues. When an issue carries a deletion-request reference and has no stored audit yet, the panel runs the audit automatically on open (remediation work is never created automatically). For a deletion request, it:
 
 1. resolves current and historical subject identifiers inside a defined evidence workspace;
 2. reconstructs the state of records and data flows at the request's audit timestamp;

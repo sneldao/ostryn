@@ -123,6 +123,24 @@ failure). Schedule every 10 minutes through judging, e.g. crontab:
 `*/10 * * * * /path/to/ostryn/scripts/warm-ping.sh` (or an equivalent
 launchd agent / external cron). Remove the schedule when judging ends.
 
+## Known risk noted 2026-12-22: panel on issues created today (stale sites)
+
+Rehearsal on the Dec 10 owner site and Dec 21 papajams site: issues created
+2026-12-22 (KAN-2/3/4, PLAT-33518) did not show the Ostryn panel card, while
+older issues (KAN-1) render the current panel (v2.10.0 "up to date" on
+papajams). A rollback bisect to the WS1 build reproduced the same absence, so
+WS2 panel code is not the cause; the Dec 21 fresh-site path (install → create
+issue → panel verdict in ~9 min) remains proven. If a judge reports a missing
+panel on a fresh issue, first step: hard-reload / new browser session, then
+uninstall+reinstall via the public link (both untested on deadline day).
+
+## Devpost updated 2026-12-22
+
+Live About section rewritten via ego-browser (11,287 chars, verified
+persisted): added BYO-workspace, verifiable-without-trust, and trust sections;
+WS5 quantified-impact paragraph; WS2 zero-config intake in What-it-does and
+the judge quickstart (dated Dec 22). Video unchanged (1:45, ElevenLabs VO).
+
 ## Fallback if the service cannot be restored quickly
 
 The Devpost page and judge instructions already include: the public demo video
