@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "npm run build:panel",
+    "build": "npm run build:panel && npm run build:project-page",
     "build:panel": "esbuild static/panel/src/index.js --bundle --outfile=static/panel/build/index.js --format=iife --target=es2022",
+    "build:project-page": "esbuild static/project-page/src/index.js --bundle --outfile=static/project-page/build/index.js --format=iife --target=es2022",
     "lint": "forge lint",
     "test": "node --test test/*.test.mjs"
   },

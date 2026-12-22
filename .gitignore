@@ -34,3 +34,4 @@ node_modules/
 
 # regression expectations (never public)
 /fixtures/codegeist/expected_statuses.json
+dist/

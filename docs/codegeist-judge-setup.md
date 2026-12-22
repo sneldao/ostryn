@@ -99,6 +99,14 @@ SSRF rejection, no redirects, timeouts, and a response-size cap.
 
 Authoring notes: evidence files are parsed for `resource_id` values (`account_N`, `search_N`, `data_flow_N`, …), identifiers seen with them link them to the request's subject, and `deletion_rules` must cover every data category your evidence contains. Reported workflow results are treated as claims, never proof.
 
+## 6.7 Project page queue and fallback
+
+Every Jira project gets an **Ostryn deletion audit queue** page (left nav →
+Project pages). It lists all open `ostryn-remediation` work with status and
+parent request, and provides a fallback audit form: enter an issue key (audit
++ receipt writeback) or a request reference (read-only audit). If an issue
+panel ever fails to render, this page still reaches a verdict.
+
 ## 7. Optional Rovo/MCP path
 
 If Rovo is enabled on the site:
@@ -107,6 +115,25 @@ If Rovo is enabled on the site:
 2. Ask the Ostryn auditor: `Audit the deletion request on this issue`.
 3. Expected behavior: the agent uses the read-only audit tool, reports the evidence-backed status and boundary, and does not claim production deletion authority.
 4. Ask it to create remediation work. Expected behavior: it asks for explicit confirmation before invoking the consequential remediation action.
+5. Ask it to verify remediation (`verify-remediation` action / MCP tool). Expected behavior: it re-audits and reports PASS/FAIL per verification check with fresh evidence IDs; closure is only claimed after PASS. The same tool is exposed through the `rovo:mcp` module for third-party MCP clients.
+
+## 7.5 Optional Teamwork Graph connector
+
+An org admin can connect the **Ostryn deletion audit receipts** connector
+(Admin → Connected apps / Teamwork Graph connectors):
+
+1. Choose which Jira projects' receipts to ingest (comma-separated keys, or
+   empty for all). The connection form validates the keys.
+2. Once connected, stored audit receipts are ingested as Teamwork Graph
+   documents associated with their Jira issues — verdict, fingerprints,
+   systems, verification status. No subject identifiers are ingested.
+3. The panel also offers best-effort graph context; when the connector is not
+   connected it degrades to a clear "unavailable" state and audits are
+   unaffected.
+
+Note: the ingestion and search GraphQL operations follow the Teamwork Graph
+connector API; verify them on first live connection and report any drift — the
+panel surfaces ingestion errors per issue instead of failing silently.
 
 ## 8. Optional Confluence receipt
 

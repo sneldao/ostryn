@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ostryn deletion audit queue</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="./index.js"></script>
+  </head>
+  <body>
+    <main class="project-shell">
+      <header>
+        <p class="eyebrow">Ostryn evidence assurance</p>
+        <h1>Deletion audit queue</h1>
+        <p class="context" data-project>Loading project context…</p>
+      </header>
+
+      <section class="fallback-card">
+        <h2>Run an audit</h2>
+        <p class="hint">Fallback entry surface: enter a Jira issue key to audit and write the receipt back to that issue, or enter a deletion-request reference (DSR-####-####, case id, or requester email) for a read-only audit. Open the issue's Ostryn panel for remediation and verification controls.</p>
+        <form data-queue-form class="audit-form">
+          <label for="queue-target">Issue key or deletion-request reference</label>
+          <div class="input-row">
+            <input id="queue-target" data-queue-target placeholder="e.g. DEMO-1 or DSR-2026-0011" autocomplete="off">
+            <button data-queue-run type="submit">Run audit</button>
+          </div>
+          <div class="quick-refs">
+            <button type="button" data-quick-ref="DSR-2026-0011">Hero: incomplete</button>
+            <button type="button" data-quick-ref="DSR-2026-0014">Restore risk</button>
+            <button type="button" data-quick-ref="DSR-2026-0001">Complete control</button>
+            <button type="button" data-quick-ref="DSR-2026-0533">Not applicable</button>
+          </div>
+        </form>
+        <p data-queue-status class="status" data-tone="info">Ready.</p>
+        <section data-queue-result aria-live="polite"></section>
+      </section>
+
+      <section class="fallback-card">
+        <h2>Open remediation work</h2>
+        <p class="hint">Issues labelled <code>ostryn-remediation</code> created from an incomplete audit.</p>
+        <p data-queue-loading class="muted">Loading remediation queue…</p>
+        <div data-queue-list></div>
+      </section>
+
+      <footer>
+        Demo evidence is fictional. Ostryn recommends remediation; it does not delete production records.
+      </footer>
+    </main>
+  </body>
+</html>

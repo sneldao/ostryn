@@ -1059,6 +1059,226 @@ export async function workflowValidator(payload = {}) {
   }
 }
 
+
+// --- project page: remediation queue + fallback audit form -----------------
+
+resolver.define('searchRemediationQueue', async ({ payload, context }) => {
+  const jql = 'labels = "ostryn-remediation" ORDER BY created DESC';
+  const response = await api.asApp().requestJira(
+    route`/rest/api/3/search?jql=${encodeURIComponent(jql)}&fields=summary,status,assignee,parent,created&maxResults=25`,
+    { method: 'GET', headers: { Accept: 'application/json' } },
+  );
+  if (!response.ok) {
+    throw new Error(
+      `Remediation queue search returned ${response.status}; confirm the app has read:jira-work and that remediation work exists.`,
+    );
+  }
+  const body = await response.json();
+  const items = (body.issues || []).map((issue) => ({
+    key: issue.key,
+    summary: issue.fields?.summary || '',
+    status: issue.fields?.status?.name || '',
+    assignee: issue.fields?.assignee?.displayName || 'Unassigned',
+    parent: issue.fields?.parent?.key || null,
+    created: issue.fields?.created || '',
+    url: `${issue.self?.split('/rest/api')[0] || ''}/browse/${issue.key}`,
+  }));
+  return {
+    query: jql,
+    total: body.total ?? items.length,
+    items,
+  };
+});
+
+// --- Teamwork Graph connector ---------------------------------------------
+// Ingestion pushes minimized audit receipts (verdict, fingerprints, systems,
+// no subject identifiers) as atlassian:document entities associated with the
+// Jira issue, so Rovo and graph search can answer "what happened with this
+// deletion request?" from live org context.
+const TWG_INGEST_MUTATION = `
+  mutation IngestOstrynReceipt($input: IngestionPayloadInput!) {
+    ingestExternalData(input: $input) {
+      success
+    }
+  }
+`;
+
+function minimizedReceiptDocument(issueKey, storedAudit) {
+  const summary = storedAudit?.summary || {};
+  return {
+    id: `ostryn-receipt-${storedAudit?.case_id || 'unknown'}`,
+    schemaVersion: '1',
+    title: `Ostryn deletion audit ${storedAudit?.case_id || ''} (${storedAudit?.deletion_status || 'UNKNOWN'})`,
+    text: [
+      `Jira issue: ${issueKey}`,
+      `Deletion status: ${storedAudit?.deletion_status}`,
+      `Findings: ${summary.finding_count || 0}; remediation steps: ${summary.remediation_count || 0}; verification checks: ${summary.verification_count || 0}.`,
+      `Receipt fingerprint: ${storedAudit?.integrity?.audit_hash || 'not supplied'}.`,
+      `Evidence boundary: ${(storedAudit?.assessment_scope?.checked_systems || []).join(', ') || 'none'}.`,
+      storedAudit?.verification
+        ? `Verification: ${storedAudit.verification.verification_status} (${storedAudit.verification.summary?.passed || 0}/${storedAudit.verification.summary?.total || 0} checks).`
+        : 'No verification run recorded yet.',
+      'Demo evidence is fictional where the workspace is the packaged fixture.',
+    ].join('\n'),
+  };
+}
+
+async function ingestStoredAuditIntoGraph(issueKey, storedAudit) {
+  const payload = {
+    entities: [
+      {
+        // atlassian:document entities are associated with the source Jira issue
+        // so graph search can join receipts with issue and remediation context.
+        type: 'atlassian:document',
+        ari: `ari:cloud:jira::issue/${issueKey}/ostryn-receipt/${storedAudit?.integrity?.audit_hash || 'unknown'}`,
+        data: minimizedReceiptDocument(issueKey, storedAudit),
+        associations: [
+          { ari: `ari:cloud:jira::issue/${issueKey}` },
+        ],
+      },
+    ],
+  };
+  const response = await api
+    .asApp()
+    .requestTeamworkGraph(TWG_INGEST_MUTATION, payload, 'IngestOstrynReceipt');
+  const text = await response.text();
+  let body = null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    body = null;
+  }
+  if (!response.ok || body?.errors?.length) {
+    throw new Error(
+      `Teamwork Graph ingestion returned ${response.status}: ${body?.errors?.[0]?.message || text.slice(0, 200)}`,
+    );
+  }
+  return body?.data?.ingestExternalData?.success ?? true;
+}
+
+export async function graphValidateConnection(payload = {}) {
+  // Validate the admin-supplied connection form. An empty project filter means
+  // all projects; otherwise each value must look like a Jira project key.
+  const raw = String(payload?.config?.projectFilter || '').trim();
+  const keys = raw
+    ? raw.split(',').map((value) => value.trim().toUpperCase()).filter(Boolean)
+    : [];
+  const invalid = keys.filter((key) => !/^[A-Z][A-Z0-9_]{1,19}$/.test(key));
+  if (invalid.length) {
+    throw new Error(
+      `Invalid Jira project keys: ${invalid.join(', ')}. Use comma-separated keys such as DEMO,OPS, or leave empty for all projects.`,
+    );
+  }
+  return { result: 'ok', projects: keys };
+}
+
+export async function graphConnectionChange(payload = {}) {
+  // Called when an org admin connects/updates/disconnects the connector.
+  const eventType = payload?.eventType || payload?.event || 'unknown';
+  console.log(`[ostryn] graph connection change: ${eventType}`);
+  return { result: 'ok', eventType };
+}
+
+export async function graphTaskRunner(payload = {}) {
+  // Task Management runner: ingest the stored audit receipts for issues that
+  // carry one. Failures are reported per issue and never break the task.
+  const issueKeys = (payload?.issueKeys || payload?.data?.issueKeys || []).filter(
+    (key) => /^[A-Z][A-Z0-9_]{1,19}-[0-9]+$/.test(String(key || '')),
+  );
+  const results = [];
+  for (const issueKey of issueKeys) {
+    try {
+      const stored = await readAuditProperty(issueKey);
+      if (!stored) {
+        results.push({ issue_key: issueKey, skipped: 'no stored audit' });
+        continue;
+      }
+      const success = await ingestStoredAuditIntoGraph(issueKey, stored);
+      results.push({ issue_key: issueKey, ingested: Boolean(success) });
+    } catch (error) {
+      console.error(`[ostryn] graph ingestion failed for ${issueKey}`, error);
+      results.push({
+        issue_key: issueKey,
+        error: String(error?.message || error),
+      });
+    }
+  }
+  return { result: 'ok', processed: results.length, results };
+}
+
+resolver.define('ingestAuditReceiptToGraph', async ({ payload, context }) => {
+  const issueKey = payload.issueKey || context?.extension?.issue?.key || null;
+  if (!issueKey) {
+    throw new Error('Jira issue context is required.');
+  }
+  const stored = await readAuditProperty(issueKey);
+  if (!stored) {
+    throw new Error('Run the audit before ingesting its receipt into the graph.');
+  }
+  try {
+    const ingested = await ingestStoredAuditIntoGraph(issueKey, stored);
+    return { issue_key: issueKey, ingested: Boolean(ingested) };
+  } catch (error) {
+    return {
+      issue_key: issueKey,
+      ingested: false,
+      unavailable: true,
+      error: String(error?.message || error),
+      hint: 'Teamwork Graph ingestion requires the connector to be connected by an org admin; the audit itself is unaffected.',
+    };
+  }
+});
+
+resolver.define('searchTeamworkGraph', async ({ payload }) => {
+  // Best-effort graph context lookup: returns related receipts when the
+  // connector is connected, and a clean unavailable state otherwise.
+  const query = String(payload.query || '').trim();
+  if (!query) {
+    return { results: [], unavailable: false };
+  }
+  try {
+    const response = await api.asApp().requestTeamworkGraph(
+      `
+        query SearchOstrynReceipts($query: String!) {
+          search(query: $query) {
+            nodes {
+              id
+              title
+              url
+            }
+          }
+        }
+      `,
+      { query },
+      'SearchOstrynReceipts',
+    );
+    const body = await response.json();
+    if (!response.ok || body?.errors?.length) {
+      return {
+        results: [],
+        unavailable: true,
+        error: body?.errors?.[0]?.message || `graph search returned ${response.status}`,
+      };
+    }
+    const nodes = body?.data?.search?.nodes || [];
+    return {
+      results: nodes.map((node) => ({
+        id: node.id,
+        title: node.title,
+        url: node.url,
+      })),
+      unavailable: false,
+    };
+  } catch (error) {
+    return {
+      results: [],
+      unavailable: true,
+      error: String(error?.message || error),
+      hint: 'Teamwork Graph search requires the connector to be connected by an org admin.',
+    };
+  }
+});
+
 export const handler = resolver.getDefinitions();
 
 function resolveActionIssueKey(payload = {}) {
@@ -1090,4 +1310,8 @@ export async function getStoredAudit(payload = {}) {
 
 export async function createRemediationPlan(payload = {}) {
   return createRemediationPlanForIssue(resolveActionIssueKey(payload));
+}
+
+export async function verifyRemediation(payload = {}) {
+  return verifyRemediationForIssue(resolveActionIssueKey(payload));
 }

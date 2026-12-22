@@ -6,7 +6,7 @@ license: Apache-2.0
 metadata:
   author: Ostryn
   version: "1.0"
-allowed-tools: audit-deletion-request get-stored-audit create-remediation-plan
+allowed-tools: audit-deletion-request get-stored-audit create-remediation-plan verify-remediation
 ---
 
 # Deletion audit review
@@ -25,6 +25,7 @@ Help a privacy operations, legal, compliance, or support operator understand whe
 4. Interpret the result using [references/report-template.md](references/report-template.md).
 5. For an `INCOMPLETE` result, explain the ordered remediation plan and ask whether the user wants remediation work items created. Do not create them until the user explicitly confirms.
 6. Only after explicit confirmation, call `create-remediation-plan` with the issue key. Report created and pre-existing work items separately.
+7. After remediation is reported complete, call `verify-remediation` to re-collect evidence, re-audit, and check every verification step. Report PASS/FAIL per check and never claim closure without a PASS.
 7. Recommend rerunning the audit after the responsible teams complete remediation. Ostryn does not itself delete production records.
 
 ## Tool guidance
@@ -36,6 +37,14 @@ Use this read-only tool to compute the audit. Prefer issue context when availabl
 ### `get-stored-audit`
 
 Use this read-only tool to inspect the latest audit stored on a Jira issue. Treat it as historical state, not proof of the current state, especially if remediation work has progressed since it was stored.
+
+### `verify-remediation`
+
+Re-collects evidence, re-audits the request, and compares every prior
+verification step against fresh evidence. Read-only against source systems;
+writes the verification receipt to the issue. Report the overall PASS/FAIL,
+each failed check with its resource/system, and the fresh evidence IDs. Never
+claim closure until verification passes.
 
 ### `create-remediation-plan`
 

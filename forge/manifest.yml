@@ -7,6 +7,13 @@ modules:
       viewportSize: medium
       title: Ostryn deletion audit
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:projectPage:
+    - key: ostryn-audit-queue
+      resource: ostryn-project-page
+      resolver:
+        function: panel-resolver
+      title: Ostryn deletion audit queue
+      icon: https://developer.atlassian.com/platform/forge/images/icons/project-page-icon.svg
   rovo:agent:
     - key: ostryn-deletion-auditor
       name: Ostryn auditor
@@ -27,6 +34,7 @@ modules:
         - audit-deletion-request
         - get-stored-audit
         - create-remediation-plan
+        - verify-remediation
       skills:
         - deletion-audit-review
   rovo:skill:
@@ -38,6 +46,7 @@ modules:
           - audit-deletion-request
           - get-stored-audit
           - create-remediation-plan
+          - verify-remediation
   rovo:mcp:
     - key: ostryn-mcp
       name: Ostryn audit tools
@@ -45,6 +54,45 @@ modules:
         - audit-deletion-request
         - get-stored-audit
         - create-remediation-plan
+        - verify-remediation
+  graph:connector:
+    - key: ostryn-deletion-audit-graph
+      name: Ostryn deletion audit receipts
+      icons:
+        light: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+        dark: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      objectTypes:
+        - atlassian:document
+      documentationLink: https://devpost.com/software/ostryn
+      capabilities:
+        syncFidelity: upsert
+        supportsIncrementalSync: true
+        replicatesPermissions: false
+      datasource:
+        formConfiguration:
+          instructions:
+            - Connect Ostryn to publish minimized deletion-audit receipts
+              (verdict, fingerprints, systems) as Teamwork Graph documents
+              associated with their Jira issues. No subject identifiers are
+              ingested.
+          form:
+            - key: connection
+              type: header
+              title: Ostryn receipt ingestion
+              description: Choose which Jira projects' audit receipts should be
+                ingested into Teamwork Graph.
+              properties:
+                - key: projectFilter
+                  label: Jira project keys (comma-separated, empty for all)
+                  type: string
+                  isRequired: false
+          validateConnection:
+            function: graphValidateConnection
+        onConnectionChange:
+          function: graphConnectionChange
+      orchestration:
+        taskRunner:
+          function: graphTaskRunner
   jira:workflowValidator:
     - key: ostryn-verification-gate
       name: Ostryn deletion verification gate
@@ -108,6 +156,20 @@ modules:
           required: false
           description: The Jira issue key that already has a stored incomplete Ostryn
             audit. Omit when invoked from the current issue.
+    - key: verify-remediation
+      name: Verify remediation
+      function: verifyRemediation
+      actionVerb: GET
+      description: Re-collect evidence, re-audit, and verify every prior
+        verification check against fresh evidence. Read-only against source
+        systems; writes the verification receipt back to the issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key with a stored Ostryn audit to verify.
+            Omit when invoked from the current issue.
   function:
     - key: panel-resolver
       handler: index.handler
@@ -119,9 +181,17 @@ modules:
       handler: index.createRemediationPlan
     - key: workflowValidator
       handler: index.workflowValidator
+    - key: verifyRemediation
+      handler: index.verifyRemediation
+    - key: graphConnectionChange
+      handler: index.graphConnectionChange
+    - key: graphTaskRunner
+      handler: index.graphTaskRunner
 resources:
   - key: ostryn-panel
     path: static/panel/build
+  - key: ostryn-project-page
+    path: static/project-page/build
 remotes:
   - key: ostryn-service
     baseUrl: https://ostryn-codegeist.fly.dev
@@ -132,6 +202,8 @@ permissions:
     - read:jira-work
     - write:jira-work
     - write:page:confluence
+    - read:graph:document:external
+    - read:graph:issue:jira
 app:
   id: ari:cloud:ecosystem::app/382b4bcf-f2cf-4b5b-ac59-3e127033086a
   runtime:
@@ -148,3 +220,4 @@ app:
       - deletion
       - privacy
       - evidence
+      - verification

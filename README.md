@@ -49,8 +49,28 @@ interface instead of only the packaged fixture. See `code/connectors/`:
 | Connector | Purpose |
 |---|---|
 | `sqlite-tenant` | Seedable sandbox tenant with live tables; supports explicitly confirmed sandbox remediation. |
+| `postgres-tenant` | Customer Postgres (or compatible) database via psycopg 3; shares the tested tenant logic with the SQLite driver. |
+| `s3-bundle` | S3-compatible bucket (AWS SigV4, stdlib-only) holding `workspace.json`; https/SSRF guards, size caps, env-based credentials. |
 | `http-json` | Customer-hosted evidence endpoint returning a workspace bundle; enforces host allowlist, SSRF checks, timeouts, and size caps. |
 | `workspace-bundle` | Lightweight demo/upload path for a self-contained JSON workspace. |
+
+Postgres quick start:
+
+```bash
+pip install 'psycopg[binary]'
+OSTRYN_PG_DSN='postgresql://user:pass@host:5432/tenant' python3 - <<'PY'
+import os, sys
+sys.path.insert(0, "code")
+from connectors.sql_tenant import PostgresTenantConnector
+connector = PostgresTenantConnector(os.environ["OSTRYN_PG_DSN"])
+collection = connector.collect("DSR-2026-0011")
+print(collection.metadata["as_of"], collection.metadata["resource_ids"])
+PY
+```
+
+S3 quick start: set `OSTRYN_S3_BUCKET`, `OSTRYN_S3_PREFIX`, `OSTRYN_S3_REGION`
+and the credential variables, upload the same workspace bundle JSON as
+`<prefix>/workspace.json`, then call `S3BundleConnector().collect(ref)`.
 
 Connector records carry explicit `system_id` / `data_category`, so arbitrary
 resource ids and schemas work without fixture naming conventions.
@@ -90,6 +110,15 @@ python3 code/sandbox.py verify --db runs/sandbox_tenant.sqlite --ref case_9101 -
   closing an INCOMPLETE request until verification passes.
 - Re-running a workspace audit with an updated bundle compares it to the stored
   receipt automatically.
+- A **project page** (`Ostryn deletion audit queue`) lists all open
+  `ostryn-remediation` work and doubles as a fallback entry surface: run an
+  audit by issue key or request reference even if an issue panel ever fails.
+- Rovo exposes `verify-remediation` as an action and MCP tool, and the
+  `deletion-audit-review` skill documents the closed loop.
+- A `graph:connector` ingests minimized audit receipts (verdict, fingerprints,
+  systems — no subject identifiers) as Teamwork Graph documents associated
+  with their Jira issues, so Rovo and graph search can answer from org context.
+  Requires an org-admin connection; audit behavior is unaffected when absent.
 
 ### Built-in workspace closure demo (no JSON editing)
 
@@ -227,6 +256,24 @@ also appended to `runs/usage.jsonl`, which feeds `usage_report.md` (model calls,
 cost). Overrides: `MODEL_BULK`, `MODEL_JUDGE`, `MODEL_VISION`.
 
 ---
+
+## Measured impact
+
+`python3 scripts/impact_metrics.py` writes `evaluation/impact_metrics.md` from
+participant-facing data only. Current measured numbers: **64.2% of workflow
+`COMPLETE` claims are contradicted by evidence** (163/254 across the 518-case
+benchmark), full-pipeline engine cost of **1.1 ms per request**, and the
+scripted closed loop proving `INCOMPLETE -> COMPLETE` with **7/7 verification
+checks passing** on fresh evidence.
+
+## Clean product repository
+
+`scripts/build_product_repo.sh` builds `dist/ostryn-product/` — a product-only
+copy (engine, connectors, service, Forge app, public docs, tests, metrics)
+with the 518-case evaluation benchmark removed. The bundled demo dataset keeps
+the public sample set plus the `case_533` control so the service and tests run
+unchanged (54 tests pass in the clean copy; one regression-only test skips by
+design). Publish that directory as the public product repository.
 
 ## Progress
 
