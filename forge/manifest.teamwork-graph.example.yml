@@ -1,0 +1,58 @@
+# Optional Teamwork Graph connector module for Ostryn.
+#
+# This module is kept out of manifest.yml because Atlassian's deploy validator
+# currently rejects it with "No baseUrl provided in context" for an
+# app-native connector without an external auth remote. Enable it once the
+# connector has been validated against a Teamwork-Graph-enabled app/org.
+#
+# To enable: paste the block below under `modules:` in manifest.yml (same
+# indentation) and deploy. The handler functions graphValidateConnection,
+# graphConnectionChange and graphTaskRunner already exist in src/index.js, and
+# the graph scopes are declared in manifest.yml permissions.
+#
+  graph:connector:
+    - key: ostryn-deletion-audit-graph
+      name: Ostryn deletion audit receipts
+      icons:
+        light: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+        dark: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      objectTypes:
+        - atlassian:document
+      documentationLink: https://devpost.com/software/ostryn
+      capabilities:
+        syncFidelity: upsert
+        supportsIncrementalSync: true
+        replicatesPermissions: false
+      datasource:
+        formConfiguration:
+          instructions:
+            - Connect Ostryn to publish minimized deletion-audit receipts
+              (verdict, fingerprints, systems) as Teamwork Graph documents
+              associated with their Jira issues. No subject identifiers are
+              ingested.
+          form:
+            - key: connection
+              type: header
+              title: Ostryn receipt ingestion
+              description: Choose which Jira projects' audit receipts should be
+                ingested into Teamwork Graph.
+              properties:
+                - key: projectFilter
+                  label: Jira project keys (comma-separated, empty for all)
+                  type: string
+                  isRequired: false
+          validateConnection:
+            function: graphValidateConnection
+        onConnectionChange:
+          function: graphConnectionChange
+      orchestration:
+        taskRunner:
+          function: graphTaskRunner
+  jira:workflowValidator:
+    - key: ostryn-verification-gate
+      name: Ostryn deletion verification gate
+      description: Blocks closing an Ostryn deletion request until a fresh
+        evidence-backed re-audit passes every verification check.
+      function: workflowValidator
+      errorMessage: Ostryn verification has not passed for this deletion request.
+        Run "Re-run and verify" in the Ostryn panel and wait for PASS before closing.

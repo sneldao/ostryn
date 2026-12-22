@@ -117,23 +117,20 @@ If Rovo is enabled on the site:
 4. Ask it to create remediation work. Expected behavior: it asks for explicit confirmation before invoking the consequential remediation action.
 5. Ask it to verify remediation (`verify-remediation` action / MCP tool). Expected behavior: it re-audits and reports PASS/FAIL per verification check with fresh evidence IDs; closure is only claimed after PASS. The same tool is exposed through the `rovo:mcp` module for third-party MCP clients.
 
-## 7.5 Optional Teamwork Graph connector
+## 7.5 Optional Teamwork Graph connector (prepared, pending live validation)
 
-An org admin can connect the **Ostryn deletion audit receipts** connector
-(Admin → Connected apps / Teamwork Graph connectors):
+The receipt-ingestion code and handler functions are in `forge/src/index.js`
+(`graphValidateConnection`, `graphConnectionChange`, `graphTaskRunner`,
+`ingestAuditReceiptToGraph`, `searchTeamworkGraph`), and the graph read scopes
+are declared in `forge/manifest.yml`. The `graph:connector` module block lives
+in `forge/manifest.teamwork-graph.example.yml` rather than `manifest.yml`
+because Atlassian's deploy validator currently rejects the app-native connector
+manifest with `No baseUrl provided in context` (no external auth remote).
 
-1. Choose which Jira projects' receipts to ingest (comma-separated keys, or
-   empty for all). The connection form validates the keys.
-2. Once connected, stored audit receipts are ingested as Teamwork Graph
-   documents associated with their Jira issues — verdict, fingerprints,
-   systems, verification status. No subject identifiers are ingested.
-3. The panel also offers best-effort graph context; when the connector is not
-   connected it degrades to a clear "unavailable" state and audits are
-   unaffected.
-
-Note: the ingestion and search GraphQL operations follow the Teamwork Graph
-connector API; verify them on first live connection and report any drift — the
-panel surfaces ingestion errors per issue instead of failing silently.
+To enable it: paste the example block under `modules:` in `manifest.yml`,
+deploy, and validate ingestion/search against a Teamwork-Graph-enabled org.
+When the connector is not connected, the panel degrades to a clear
+"unavailable" state and audits are unaffected.
 
 ## 8. Optional Confluence receipt
 
@@ -154,6 +151,16 @@ These are operator/deployment details, not secrets to place in Devpost:
 | Forge app | `OSTRYN_SERVICE_BASE_URL` | Deployed audit-service base URL substituted into the manifest remote. |
 | Forge app | `OSTRYN_CONFLUENCE_SPACE_ID` | Optional receipt-page space. |
 
+## 9.5 Current deployed version
+
+- Production and development both run app version `3.0.0` (2026-12-22).
+- `3.0.0` adds the project-page audit queue, Rovo/MCP `verify-remediation`
+  action, and Teamwork Graph read scopes, so it is a **major version**: sites
+  with an earlier installation need `forge install --upgrade` or a fresh install from the link above to pick up
+  the project page. Fresh installs from the link get `3.0.0`.
+- A fresh-account canary for the `3.0.0` project page is still required before
+  treating this version as judge-verified.
+
 ## 10. Troubleshooting
 
 | Symptom | Likely cause | Fix |
@@ -164,6 +171,8 @@ These are operator/deployment details, not secrets to place in Devpost:
 | No demo scenarios render | `/v1/demo-cases` unreachable | Expand the panel's **System check** preflight; confirm the Forge Remote base URL and auth header. |
 | Re-run and verify says stored audit came from a workspace | Workspace audits are not persisted as evidence | Update the workspace bundle and run the workspace audit again; the panel compares the new receipt automatically. |
 | Workflow transition blocked | `INCOMPLETE` audit has no passing verification | Run **Re-run and verify** in the Ostryn panel and wait for PASS before closing. |
+| Project page missing | Site still on an app version before 3.0.0 | Reinstall from the install link or run `forge install --upgrade` for the site. |
+| Teamwork Graph context unavailable | Connector not connected or not yet enabled | Audits still work; enable the connector per §7.5 once validated with the org. |
 | Confluence receipt absent | Optional integration not configured | Core audit is still valid; configure a space ID to enable the receipt. |
 | Rovo cannot see tools | App connection/Rovo availability not ready | Reinstall/connect the app and confirm the site has Rovo enabled. |
 

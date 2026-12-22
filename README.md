@@ -115,10 +115,12 @@ python3 code/sandbox.py verify --db runs/sandbox_tenant.sqlite --ref case_9101 -
   audit by issue key or request reference even if an issue panel ever fails.
 - Rovo exposes `verify-remediation` as an action and MCP tool, and the
   `deletion-audit-review` skill documents the closed loop.
-- A `graph:connector` ingests minimized audit receipts (verdict, fingerprints,
-  systems — no subject identifiers) as Teamwork Graph documents associated
-  with their Jira issues, so Rovo and graph search can answer from org context.
-  Requires an org-admin connection; audit behavior is unaffected when absent.
+- Teamwork Graph ingestion/search handlers and graph scopes are in place; the
+  `graph:connector` module block ships in `forge/manifest.teamwork-graph.example.yml`
+  pending live validation (Atlassian's deploy validator currently rejects the
+  app-native connector manifest). Handlers ingest minimized receipts (verdict,
+  fingerprints, systems — no subject identifiers) as documents associated with
+  their Jira issues; audit behavior is unaffected when absent.
 
 ### Built-in workspace closure demo (no JSON editing)
 
