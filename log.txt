@@ -2206,3 +2206,30 @@ branch=main
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=main
 parent_agent=none
+
+## [2026-12-22T19:32:56Z] Video v5: review lessons + human-story illustrated film
+
+User Prompt (verbatim, secrets redacted):
+i like the pacing, but it feels very very mechanical and
+ presentation like rather than having human stories/narrative -- please review
+ all the vidoes across this directory to learn the lessons of how to design
+ them as well as the unique brand differnetiators that make ostryn differentiated -- in fondof we used images and illustrations that landed on the beat to keep it fast paced and engaging, we also avoided that hallow looking blue backdrop as well as using background music alongside relatable references, statistics and insights
+
+Agent Response Summary:
+Reviewed videos and briefs across fondof (day-2 collage + codegeist judge film), civicord, inkwell, snapflip, earlynotwrong, slopstream, onpoint, recliner and extracted the design lessons (recurring illustrated cast, one visual hit per VO beat, warm paper collage, peer voice, driving music, real captures as proof). Built v5 as a 10-scene human story around Maya, a privacy-ops lead, the ghost, the receipt, the bucket-and-tap, and the closure gate, using inline SVG halftone illustrations on warm paper (no blue gradient), live Jira captures as proof inserts, actual sandbox output, ElevenLabs eleven_v4 George narration with word-synced beats, and an ElevenLabs music_v2 instrumental bed. Rendered in a Daytona sandbox (2:46, 1080p30, 25 MB, -14.6 LUFS), copied mp4 + SRT to ~/Downloads/ostryn-codegeist-demo-v5.mp4, updated README/Devpost references, deleted sandbox.
+
+Actions:
+* reviewed frames/briefs from fondof, inkwell, snapflip, earlynotwrong, slopstream, onpoint, recliner, civicord
+* created videos/codegeist-demo-v5/ (BRIEF, SCRIPT, STORYBOARD, OUTPUT, 10 frame compositions with SVG illustrations, captions, timeline)
+* generated ElevenLabs George narration (148.7s) + music_v2 bed (166s) using an existing workspace key with remaining quota (never logged)
+* rendered in Daytona sandbox sbx_DFnExdW51LUS6oGqvF6tH8-us-east-ash-1 with hyperframes@0.10.58; check ok: true; 4,893 frames in ~74s
+* loudnorm -14.6 LUFS, generated SRT (70 cues), copied final to ~/Downloads; deleted sandbox
+* updated README and Devpost video line; committed docs
+
+Context:
+tool=pi
+model=deepseek-v4p1-flash-1214-ultrafast
+branch=codegeist/ws1-ws2-slice
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
