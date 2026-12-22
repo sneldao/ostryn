@@ -1934,3 +1934,46 @@ branch=codegeist/ws1-ws2-slice
 repo_root=/Users/udingethe/Dev/hackathons/ostryn
 worktree=main
 parent_agent=none
+
+## [2026-12-22T17:50:26Z] Ownership clarification: ungethe owns Ostryn, papajams owns fondof
+
+User Prompt (verbatim, secrets redacted):
+lets address those issues please
+
+my understanding is ostryn is run/owned by ungethe and fondof by papajams - am i wrong?
+
+Agent Response Summary:
+Confirmed the user's understanding against docs/codegeist-ops-runbook.md: Ostryn is owned by ungethe@gmail.com (Forge app 382b4bcf..., Devpost, GitHub), while fondof is owned by papaandthejimjams@gmail.com (Forge app ec8e7120..., submission). The papajams.atlassian.net and papasworkspace-25857694.atlassian.net sites belong to papa/papajams and are independent test/demo sites for Ostryn, not Ostryn-owned infrastructure. Noted the one nuance: the Fly runtime currently runs under papa's Fly account, while the Ostryn submission and Forge app belong to ungethe. No files changed; log entry appended.
+
+Actions:
+* read docs/codegeist-ops-runbook.md ownership section
+* checked git identity, remotes, branch/status, and recent log entries
+* appended Codebuff per-turn log entry
+
+Context:
+tool=Codebuff
+model=DeepSeek V4.1 Flash Fast
+branch=codegeist/ws1-ws2-slice
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
+
+## [2026-12-22T17:51:45Z] Competitiveness rating and win-potential assessment
+
+User Prompt (verbatim, secrets redacted):
+how do you rate our competitiveness now and our potential to win the entire hackathon
+
+Agent Response Summary:
+Gave a calibrated per-criterion assessment after reviewing the latest live state (commit 1391f70: strict FIT auth live, 3.0.0 project page canary on owner site, independent-account canary, Devpost sync). Estimated ~8.0/10 overall (Technology 8.5, Design 7.5, Impact 7.5, Innovation 8.5, Presentation 7-7.5), a strong Apps for Business Teams contender, with lower odds for the overall grand prize while Teamwork Graph, a current demo video, a live workflow-gate proof, and a real pilot remain unproven. Listed the five highest-leverage moves to reach 9/10.
+
+Actions:
+* reviewed git log, canary README, Devpost draft, judge setup
+* appended per-turn entry to log.txt
+
+Context:
+tool=pi
+model=deepseek-v4p1-flash-1214-ultrafast
+branch=codegeist/ws1-ws2-slice
+repo_root=/Users/udingethe/Dev/hackathons/ostryn
+worktree=main
+parent_agent=none
